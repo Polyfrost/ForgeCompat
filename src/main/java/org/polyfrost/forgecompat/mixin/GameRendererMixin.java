@@ -19,6 +19,7 @@ import net.minecraftforge.client.event.GuiScreenEvent;
 import net.minecraftforge.common.MinecraftForge;
 import org.polyfrost.forgecompat.ForgeDimension;
 import org.polyfrost.forgecompat.Hooks;
+import org.polyfrost.forgecompat.RavenHooks;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
@@ -43,6 +44,13 @@ public abstract class GameRendererMixin {
     private boolean forgecompat$fogOverride;
     @Unique
     private boolean forgecompat$normalFog;
+
+    @Inject(method = "pick(F)V", at = @At("HEAD"), cancellable = true)
+    private void forgecompat$ravenPick(float tickDelta, CallbackInfo ci) {
+        if (!RavenHooks.skipNextPick) return;
+        RavenHooks.skipNextPick = false;
+        ci.cancel();
+    }
 
     @Inject(method = "renderSnowAndRain(F)V", at = @At("HEAD"), cancellable = true)
     private void forgecompat$weatherRenderer(float tickDelta, CallbackInfo ci) {
