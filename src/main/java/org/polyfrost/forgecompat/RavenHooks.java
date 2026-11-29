@@ -15,7 +15,7 @@ public final class RavenHooks {
     private static final MethodHandle PICK;
     private static final boolean PRESENT;
     private static volatile boolean ready;
-    public static boolean skipNextPick;
+    public static boolean tickPick;
 
     static {
         MethodHandle[] hooks = find("keystrokesmod.tweaker.ASMEventHandler", "getUnformattedTextForChat", "onEntityMove", "onLivingUpdate", "onAttackTargetEntityWithCurrentItem", "onTick");

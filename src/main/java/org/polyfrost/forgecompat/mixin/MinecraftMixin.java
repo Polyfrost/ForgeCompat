@@ -118,15 +118,13 @@ public class MinecraftMixin {
     }
 
     @Inject(method = "tick()V", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/render/GameRenderer;pick(F)V"))
-    private void forgecompat$ravenPick(CallbackInfo ci) {
-        if (!RavenHooks.active()) return;
-        RavenHooks.pick();
-        RavenHooks.skipNextPick = true;
+    private void forgecompat$ravenPickStart(CallbackInfo ci) {
+        RavenHooks.tickPick = RavenHooks.active();
     }
 
     @Inject(method = "tick()V", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/render/GameRenderer;pick(F)V", shift = At.Shift.AFTER))
     private void forgecompat$ravenPickEnd(CallbackInfo ci) {
-        RavenHooks.skipNextPick = false;
+        RavenHooks.tickPick = false;
     }
 
     @WrapOperation(method = "doUse", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/ClientPlayerInteractionManager;useBlock(Lnet/minecraft/client/entity/living/player/LocalClientPlayerEntity;Lnet/minecraft/client/world/ClientWorld;Lnet/minecraft/item/ItemStack;Lnet/minecraft/util/math/BlockPos;Lnet/minecraft/util/math/Direction;Lnet/minecraft/util/math/Vec3d;)Z"))

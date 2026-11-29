@@ -47,8 +47,10 @@ public abstract class GameRendererMixin {
 
     @Inject(method = "pick(F)V", at = @At("HEAD"), cancellable = true)
     private void forgecompat$ravenPick(float tickDelta, CallbackInfo ci) {
-        if (!RavenHooks.skipNextPick) return;
-        RavenHooks.skipNextPick = false;
+        if (!RavenHooks.tickPick) return;
+        RavenHooks.tickPick = false;
+        RavenHooks.pick();
+        RavenHooks.tickPick = true;
         ci.cancel();
     }
 
