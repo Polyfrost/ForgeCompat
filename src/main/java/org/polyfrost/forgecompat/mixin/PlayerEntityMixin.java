@@ -13,12 +13,14 @@ import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraftforge.common.ForgeHooks;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.entity.item.ItemTossEvent;
 import net.minecraftforge.event.entity.living.LivingAttackEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
+import net.minecraftforge.event.entity.player.PlayerSetSpawnEvent;
 import net.minecraftforge.fml.common.gameevent.TickEvent;
 import net.minecraftforge.fml.common.network.IGuiHandler;
 import net.minecraftforge.fml.common.network.NetworkRegistry;
@@ -114,6 +116,11 @@ public class PlayerEntityMixin {
     @Inject(method = "copyFrom", at = @At("TAIL"))
     private void forgecompat$clone(PlayerEntity original, boolean keepEverything, CallbackInfo ci) {
         MinecraftForge.EVENT_BUS.post(new PlayerEvent.Clone((PlayerEntity) (Object) this, original, !keepEverything));
+    }
+
+    @Inject(method = "setSpawnPoint", at = @At("HEAD"), cancellable = true)
+    private void forgecompat$setSpawn(BlockPos pos, boolean forced, CallbackInfo ci) {
+        if (MinecraftForge.EVENT_BUS.post(new PlayerSetSpawnEvent((PlayerEntity) (Object) this, pos, forced))) ci.cancel();
     }
 
     @Inject(method = "tick", at = @At("HEAD"))
