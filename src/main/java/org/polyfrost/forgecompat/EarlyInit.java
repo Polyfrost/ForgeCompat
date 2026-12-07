@@ -179,6 +179,8 @@ public final class EarlyInit implements LanguageAdapter {
     private static boolean anyModJar(JarTest test) {
         try (DirectoryStream<Path> jars = Files.newDirectoryStream(FabricLoaderImpl.INSTANCE.getModsDirectory().toPath(), "*.jar")) {
             for (Path jar : jars) {
+                // skip hidden files (e.g. AppleDouble)
+                if (jar.getFileName().toString().startsWith(".")) continue;
                 try (ZipFile zip = new ZipFile(jar.toFile())) {
                     if (test.test(zip)) return true;
                 }

@@ -157,6 +157,8 @@ public class ForgeCompat implements PreLaunchEntrypoint {
         boolean essentialApi = false;
         try (DirectoryStream<Path> jars = Files.newDirectoryStream(FabricLoaderImpl.INSTANCE.getModsDirectory().toPath(), "*.jar")) {
             for (Path jar : jars) {
+                // skip hidden files (e.g. AppleDouble)
+                if (jar.getFileName().toString().startsWith(".")) continue;
                 try (ZipFile zip = new ZipFile(jar.toFile())) {
                     Attributes manifest = EarlyInit.manifest(zip);
                     if (!EarlyInit.isForgeMod(zip, manifest)) continue;

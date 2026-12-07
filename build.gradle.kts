@@ -3,6 +3,7 @@ import net.ltgt.gradle.errorprone.errorprone
 plugins {
     id("net.fabricmc.fabric-loom-remap") version "1.17-SNAPSHOT"
     id("ploceus") version "1.17.4"
+    id("me.modmuss50.mod-publish-plugin") version "2.2.0"
     id("net.ltgt.errorprone") version "5.1.1"
     id("com.diffplug.spotless") version "8.11.0"
     checkstyle
@@ -126,5 +127,26 @@ spotless {
     java {
         importOrder("", "javax|java", "\\#")
         removeUnusedImports()
+    }
+}
+
+publishMods {
+    val modrinthToken = providers.gradleProperty("publish.modrinth.token")
+        .orElse(providers.gradleProperty("modrinth.token"))
+
+    file = tasks.remapJar.flatMap { it.archiveFile }
+    displayName = project.version.toString()
+    version = "v${project.version}"
+    changelog = rootProject.file("CHANGELOG.md").takeIf { it.exists() }?.readText() ?: "No changelog provided."
+    type = if ("beta" in project.version.toString()) BETA else STABLE
+    modLoaders.add("ornithe")
+    dryRun = !modrinthToken.isPresent
+
+    modrinth {
+        projectId = "NKspqYSQ"
+        accessToken = modrinthToken
+        minecraftVersions.add("1.8.9")
+        environment = CLIENT_ONLY
+        requires("pylon")
     }
 }
