@@ -46,12 +46,12 @@ public class ForgeHooksClient {
     }
 
     public static void fillNormal(int[] faceData, Direction facing) {
-        float x1 = (float) faceData[3 * 7] - (float) faceData[7];
-        float y1 = (float) faceData[3 * 7 + 1] - (float) faceData[7 + 1];
-        float z1 = (float) faceData[3 * 7 + 2] - (float) faceData[7 + 2];
-        float x2 = (float) faceData[2 * 7] - (float) faceData[0];
-        float y2 = (float) faceData[2 * 7 + 1] - (float) faceData[1];
-        float z2 = (float) faceData[2 * 7 + 2] - (float) faceData[2];
+        float x1 = Float.intBitsToFloat(faceData[3 * 7]) - Float.intBitsToFloat(faceData[7]);
+        float y1 = Float.intBitsToFloat(faceData[3 * 7 + 1]) - Float.intBitsToFloat(faceData[7 + 1]);
+        float z1 = Float.intBitsToFloat(faceData[3 * 7 + 2]) - Float.intBitsToFloat(faceData[7 + 2]);
+        float x2 = Float.intBitsToFloat(faceData[2 * 7]) - Float.intBitsToFloat(faceData[0]);
+        float y2 = Float.intBitsToFloat(faceData[2 * 7 + 1]) - Float.intBitsToFloat(faceData[1]);
+        float z2 = Float.intBitsToFloat(faceData[2 * 7 + 2]) - Float.intBitsToFloat(faceData[2]);
         float nx = y2 * z1 - z2 * y1;
         float ny = z2 * x1 - x2 * z1;
         float nz = x2 * y1 - y2 * x1;
