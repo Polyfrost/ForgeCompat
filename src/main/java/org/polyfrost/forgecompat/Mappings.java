@@ -387,8 +387,10 @@ final class Mappings {
             if (toIntermediary && value instanceof String name) {
                 String srg = srgToInt.get(name);
                 if (srg != null) return srg;
-                String mixinExtras = essentialMixinExtras(name.replace('.', '/'));
-                if (mixinExtras != null) return name.indexOf('/') >= 0 ? mixinExtras : mixinExtras.replace('/', '.');
+                if (name.indexOf('/') < 0) {
+                    String mixinExtras = essentialMixinExtras(name.replace('.', '/'));
+                    if (mixinExtras != null) return mixinExtras.replace('/', '.');
+                }
             }
             return super.mapValue(value);
         }
