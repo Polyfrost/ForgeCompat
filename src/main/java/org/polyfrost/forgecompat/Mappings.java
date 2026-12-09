@@ -304,6 +304,15 @@ final class Mappings {
         return mcpToSrg.getOrDefault(mcp, List.of());
     }
 
+    private static final List<String> ESSENTIAL_MIXINEXTRAS = List.of("gg/essential/lib/mixinextras/", "gg/essential/lib/internal/mixinextras/");
+
+    private static String essentialMixinExtras(String type) {
+        for (String prefix : ESSENTIAL_MIXINEXTRAS) {
+            if (type.startsWith(prefix)) return "com/llamalad7/mixinextras/" + type.substring(prefix.length());
+        }
+        return null;
+    }
+
     private final class HierarchyRemapper extends Remapper {
         private final Map<String, String> classes;
         private final Map<String, String> methods;
@@ -328,7 +337,8 @@ final class Mappings {
             if (type.equals("org/objectweb/asm/ClassWriter")) return "org/polyfrost/forgecompat/CompatClassWriter";
             // Mixin 0.7 shades ASM there, so mixin config plugins of Forge mods name its classes
             if (type.startsWith("org/spongepowered/asm/lib/")) return "org/objectweb/asm/" + type.substring("org/spongepowered/asm/lib/".length());
-            if (type.startsWith("gg/essential/lib/mixinextras/")) return "com/llamalad7/mixinextras/" + type.substring("gg/essential/lib/mixinextras/".length());
+            String mixinExtras = essentialMixinExtras(type);
+            if (mixinExtras != null) return mixinExtras;
             return mcpToInt.get(type);
         }
 
@@ -374,9 +384,13 @@ final class Mappings {
         @Override
         public Object mapValue(Object value) {
             // reflection by srg name, e.g. getDeclaredField("field_110446_Y")
-            if (toIntermediary && value instanceof String) {
-                String srg = srgToInt.get(value);
+            if (toIntermediary && value instanceof String name) {
+                String srg = srgToInt.get(name);
                 if (srg != null) return srg;
+                if (name.indexOf('/') < 0) {
+                    String mixinExtras = essentialMixinExtras(name.replace('.', '/'));
+                    if (mixinExtras != null) return mixinExtras.replace('/', '.');
+                }
             }
             return super.mapValue(value);
         }
