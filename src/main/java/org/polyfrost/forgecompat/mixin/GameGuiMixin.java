@@ -4,6 +4,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.entity.living.player.LocalClientPlayerEntity;
 import net.minecraft.client.gui.GameGui;
 import net.minecraft.client.gui.GuiElement;
 import net.minecraft.client.gui.chat.ChatGui;
@@ -13,6 +14,7 @@ import net.minecraft.client.gui.spectator.SpectatorGui;
 import net.minecraft.client.render.TextRenderer;
 import net.minecraft.client.render.Window;
 import net.minecraft.client.render.platform.GlStateManager;
+import net.minecraft.entity.living.effect.StatusEffect;
 import net.minecraft.scoreboard.Scoreboard;
 import net.minecraft.scoreboard.ScoreboardObjective;
 import net.minecraftforge.client.GuiIngameForge;
@@ -35,6 +37,12 @@ public class GameGuiMixin {
     @Final
     private Minecraft minecraft;
 
+    @Unique
+    private boolean forgecompat$helmetShown;
+
+    @Unique
+    private boolean forgecompat$portalShown;
+
     @Inject(method = "render", at = @At("HEAD"), cancellable = true)
     private void forgecompat$overlayPre(float tickDelta, CallbackInfo ci) {
         GuiIngameForge.left_height = 39;
@@ -42,18 +50,30 @@ public class GameGuiMixin {
         if (!pre(ElementType.ALL, true, null, tickDelta)) ci.cancel();
     }
 
-    @WrapOperation(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GameGui;renderPumpkinOverlay(Lnet/minecraft/client/render/Window;)V"))
-    private void forgecompat$helmet(GameGui gui, Window window, Operation<Void> original, float tickDelta) {
-        if (!pre(ElementType.HELMET, GuiIngameForge.renderHelmet, window, tickDelta)) return;
-        original.call(gui, window);
-        post(ElementType.HELMET, window, tickDelta);
+    @Inject(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/entity/living/player/PlayerInventory;getArmor(I)Lnet/minecraft/item/ItemStack;"))
+    private void forgecompat$helmetPre(float tickDelta, CallbackInfo ci, @Local Window window) {
+        forgecompat$helmetShown = pre(ElementType.HELMET, GuiIngameForge.renderHelmet, window, tickDelta);
     }
 
-    @WrapOperation(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GameGui;renderNauseaOverlay(FLnet/minecraft/client/render/Window;)V"))
-    private void forgecompat$portal(GameGui gui, float delta, Window window, Operation<Void> original, float tickDelta) {
-        if (!pre(ElementType.PORTAL, GuiIngameForge.renderPortal, window, tickDelta)) return;
-        original.call(gui, delta, window);
-        post(ElementType.PORTAL, window, tickDelta);
+    @WrapOperation(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GameGui;renderPumpkinOverlay(Lnet/minecraft/client/render/Window;)V"))
+    private void forgecompat$helmet(GameGui gui, Window window, Operation<Void> original) {
+        if (forgecompat$helmetShown) original.call(gui, window);
+    }
+
+    @Inject(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/entity/living/player/LocalClientPlayerEntity;hasStatusEffect(Lnet/minecraft/entity/living/effect/StatusEffect;)Z"))
+    private void forgecompat$helmetPost(float tickDelta, CallbackInfo ci, @Local Window window) {
+        if (forgecompat$helmetShown) post(ElementType.HELMET, window, tickDelta);
+    }
+
+    @WrapOperation(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/entity/living/player/LocalClientPlayerEntity;hasStatusEffect(Lnet/minecraft/entity/living/effect/StatusEffect;)Z"))
+    private boolean forgecompat$portalPre(LocalClientPlayerEntity player, StatusEffect effect, Operation<Boolean> original, float tickDelta, @Local Window window) {
+        forgecompat$portalShown = GuiIngameForge.renderPortal && !original.call(player, effect) && pre(ElementType.PORTAL, true, window, tickDelta);
+        return !forgecompat$portalShown;
+    }
+
+    @Inject(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/ClientPlayerInteractionManager;hidesGui()Z", ordinal = 0))
+    private void forgecompat$portalPost(float tickDelta, CallbackInfo ci, @Local Window window) {
+        if (forgecompat$portalShown) post(ElementType.PORTAL, window, tickDelta);
     }
 
     @WrapOperation(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GameGui;hasCrosshair()Z"))
