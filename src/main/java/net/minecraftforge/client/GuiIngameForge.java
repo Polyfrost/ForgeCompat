@@ -17,12 +17,9 @@ public class GuiIngameForge extends GameGui {
         super(minecraft);
     }
 
+    // Forge's renderGameOverlay is SRG func_175180_a, which remaps to render, so mod mixins targeting it land here
     @Override
     public void render(float tickDelta) {
-        renderGameOverlay(tickDelta);
-    }
-
-    public void renderGameOverlay(float tickDelta) {
         super.render(tickDelta);
         Window window = new Window(Minecraft.getInstance());
         renderTitle(window.getWidth(), window.getHeight(), tickDelta);
