@@ -36,6 +36,8 @@
     "RenderTargetMixin",
     "ScreenMixin",
     "SoundEngineMixin",
+    "SoundFixEngineMixin",
+    "SoundManagerAccessor",
     "TextRendererMixin",
     "TextRenderUtilsMixin",
     "TransformTargetsMixin",
