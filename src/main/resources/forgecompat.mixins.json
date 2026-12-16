@@ -14,7 +14,6 @@
     "ConnectionMixin",
     "CrashReportMixin",
     "EntityMixin",
-    "EssentialWindowedFullscreenMixin",
     "FaceBakeryMixin",
     "GameGuiMixin",
     "GameOptionsMixin",

@@ -1,4 +1,4 @@
-package org.polyfrost.forgecompat.mixin;
+package org.polyfrost.forgecompat.essentialmixin;
 
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
