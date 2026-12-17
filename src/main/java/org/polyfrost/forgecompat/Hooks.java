@@ -1,9 +1,15 @@
 package org.polyfrost.forgecompat;
 
 import com.google.common.reflect.ClassPath;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.sugar.ref.LocalRef;
 import net.minecraft.block.Block;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.gui.widget.ButtonWidget;
+import net.minecraft.client.sound.SoundPool;
+import net.minecraft.client.sound.instance.SoundInstance;
+import net.minecraft.client.sound.system.SoundEngine;
+import net.minecraft.client.sound.system.SoundManager;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.entity.Entities;
 import net.minecraft.entity.Entity;
@@ -20,10 +26,13 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
+import net.minecraftforge.client.event.sound.PlaySoundEvent;
+import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.fml.common.registry.RegistryDelegate;
 import org.lwjgl.input.Mouse;
 import org.lwjgl.opengl.Display;
 import org.objectweb.asm.Type;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import javax.swing.LookAndFeel;
 import javax.swing.UIManager;
@@ -290,5 +299,18 @@ public final class Hooks {
 
     public static void setRealWorld(ClientWorld world) {
         realWorld = world;
+    }
+
+    public static SoundPool postPlaySound(SoundEngine engine, SoundManager manager, Identifier location, Operation<SoundPool> original, LocalRef<SoundInstance> sound, CallbackInfo ci) {
+        SoundPool pool = original.call(manager, location);
+        PlaySoundEvent event = new PlaySoundEvent(engine, sound.get(), pool == null ? null : pool.getCategory());
+        MinecraftForge.EVENT_BUS.post(event);
+        if (event.result == null) {
+            ci.cancel();
+            return pool;
+        }
+        if (event.result == sound.get() && event.result.getLocation().equals(location)) return pool;
+        sound.set(event.result);
+        return original.call(manager, event.result.getLocation());
     }
 }
