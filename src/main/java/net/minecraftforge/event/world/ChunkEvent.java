@@ -1,27 +1,27 @@
 package net.minecraftforge.event.world;
 
-import net.minecraft.world.chunk.WorldChunk;
+import net.minecraft.world.level.chunk.LevelChunk;
 
 public class ChunkEvent extends WorldEvent {
-    private final WorldChunk chunk;
+    private final LevelChunk chunk;
 
-    public ChunkEvent(WorldChunk chunk) {
+    public ChunkEvent(LevelChunk chunk) {
         super(chunk.getWorld());
         this.chunk = chunk;
     }
 
-    public WorldChunk getChunk() {
+    public LevelChunk getChunk() {
         return chunk;
     }
 
     public static class Load extends ChunkEvent {
-        public Load(WorldChunk chunk) {
+        public Load(LevelChunk chunk) {
             super(chunk);
         }
     }
 
     public static class Unload extends ChunkEvent {
-        public Unload(WorldChunk chunk) {
+        public Unload(LevelChunk chunk) {
             super(chunk);
         }
     }

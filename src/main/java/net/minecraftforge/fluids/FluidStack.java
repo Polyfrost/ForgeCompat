@@ -1,10 +1,10 @@
 package net.minecraftforge.fluids;
 
-import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.CompoundTag;
 
 public class FluidStack {
     public int amount;
-    public NbtCompound tag;
+    public CompoundTag tag;
     private final Fluid fluid;
 
     public FluidStack(Fluid fluid, int amount) {
@@ -12,7 +12,7 @@ public class FluidStack {
         this.amount = amount;
     }
 
-    public FluidStack(Fluid fluid, int amount, NbtCompound nbt) {
+    public FluidStack(Fluid fluid, int amount, CompoundTag nbt) {
         this(fluid, amount);
         this.tag = nbt;
     }

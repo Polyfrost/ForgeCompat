@@ -3,9 +3,9 @@ package net.minecraftforge.fml.client;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.gui.screen.menu.GameMenuScreen;
-import net.minecraft.client.gui.screen.menu.multiplayer.ConnectScreen;
-import net.minecraft.client.gui.screen.menu.world.SelectWorldScreen;
+import net.minecraft.client.gui.screens.PauseScreen;
+import net.minecraft.client.gui.screens.ConnectScreen;
+import net.minecraft.client.gui.screens.worldselection.SelectWorldScreen;
 import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.client.resource.pack.ResourcePack;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -121,7 +121,7 @@ public class FMLClientHandler {
         }
     }
 
-    public void showInGameModOptions(GameMenuScreen guiIngameMenu) {
+    public void showInGameModOptions(PauseScreen guiIngameMenu) {
         showGuiScreen(new GuiModList(guiIngameMenu));
     }
 

@@ -2,10 +2,10 @@ package net.minecraftforge.fml.common.event;
 
 import com.google.common.collect.ImmutableList;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.CompoundTag;
 
 public class FMLInterModComms {
-    public static boolean sendMessage(String modId, String key, NbtCompound value) {
+    public static boolean sendMessage(String modId, String key, CompoundTag value) {
         return true;
     }
 
@@ -17,7 +17,7 @@ public class FMLInterModComms {
         return true;
     }
 
-    public static void sendRuntimeMessage(Object sourceMod, String modId, String key, NbtCompound value) {
+    public static void sendRuntimeMessage(Object sourceMod, String modId, String key, CompoundTag value) {
     }
 
     public static void sendRuntimeMessage(Object sourceMod, String modId, String key, ItemStack value) {
@@ -55,8 +55,8 @@ public class FMLInterModComms {
             return (String) value;
         }
 
-        public NbtCompound getNBTValue() {
-            return (NbtCompound) value;
+        public CompoundTag getNBTValue() {
+            return (CompoundTag) value;
         }
 
         public ItemStack getItemStackValue() {
@@ -72,7 +72,7 @@ public class FMLInterModComms {
         }
 
         public boolean isNBTMessage() {
-            return value instanceof NbtCompound;
+            return value instanceof CompoundTag;
         }
 
         public boolean isItemStackMessage() {

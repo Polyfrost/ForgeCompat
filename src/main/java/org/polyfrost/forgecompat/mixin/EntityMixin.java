@@ -1,7 +1,7 @@
 package org.polyfrost.forgecompat.mixin;
 
 import net.minecraft.world.entity.Entity;
-import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.CompoundTag;
 import org.polyfrost.forgecompat.RavenHooks;
 import org.polyfrost.lint.annotations.AllowInjector;
 import org.spongepowered.asm.mixin.Mixin;
@@ -19,17 +19,17 @@ public class EntityMixin {
     }
 
     @Unique
-    private NbtCompound forgecompat$entityData;
+    private CompoundTag forgecompat$entityData;
 
     @AllowInjector.MixinMemberPrefix(reason = "Forge API member: Forge mods call it by this name")
-    public NbtCompound getEntityData() {
-        if (forgecompat$entityData == null) forgecompat$entityData = new NbtCompound();
+    public CompoundTag getEntityData() {
+        if (forgecompat$entityData == null) forgecompat$entityData = new CompoundTag();
         return forgecompat$entityData;
     }
 
     @AllowInjector.MixinMemberPrefix(reason = "Forge API member: Forge mods call it by this name")
-    public NbtCompound serializeNBT() {
-        NbtCompound nbt = new NbtCompound();
+    public CompoundTag serializeNBT() {
+        CompoundTag nbt = new CompoundTag();
         ((Entity) (Object) this).writeNbt(nbt);
         return nbt;
     }

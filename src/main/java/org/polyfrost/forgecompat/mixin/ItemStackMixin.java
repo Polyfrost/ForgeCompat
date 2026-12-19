@@ -2,7 +2,7 @@ package org.polyfrost.forgecompat.mixin;
 
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.entity.player.ItemTooltipEvent;
 import org.polyfrost.lint.annotations.AllowInjector;
@@ -16,8 +16,8 @@ import java.util.List;
 @Mixin(ItemStack.class)
 public class ItemStackMixin {
     @AllowInjector.MixinMemberPrefix(reason = "Forge API member: Forge mods call it by this name")
-    public NbtCompound serializeNBT() {
-        return ((ItemStack) (Object) this).writeNbt(new NbtCompound());
+    public CompoundTag serializeNBT() {
+        return ((ItemStack) (Object) this).writeNbt(new CompoundTag());
     }
 
     @Inject(method = "getTooltip", at = @At("RETURN"))

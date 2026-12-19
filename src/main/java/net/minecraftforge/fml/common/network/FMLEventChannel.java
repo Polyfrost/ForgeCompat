@@ -1,7 +1,7 @@
 package net.minecraftforge.fml.common.network;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.server.entity.living.player.ServerPlayerEntity;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraftforge.fml.common.eventhandler.EventBus;
 import net.minecraftforge.fml.common.network.internal.FMLProxyPacket;
 
@@ -26,7 +26,7 @@ public class FMLEventChannel {
         if (mc.getConnection() != null) mc.getConnection().getConnection().send(packet.toC2SPacket());
     }
 
-    public void sendTo(FMLProxyPacket packet, ServerPlayerEntity player) {
+    public void sendTo(FMLProxyPacket packet, ServerPlayer player) {
     }
 
     public void sendToAll(FMLProxyPacket packet) {

@@ -2,14 +2,14 @@ package org.polyfrost.forgecompat.mixin;
 
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
-import net.minecraft.block.state.BlockState;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.chunk.WorldChunk;
+import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.entity.EntityJoinWorldEvent;
 import org.polyfrost.forgecompat.Hooks;
@@ -49,7 +49,7 @@ public class WorldMixin {
     }
 
     @AllowInjector.MixinMemberPrefix(reason = "Forge API member: Forge mods call it by this name")
-    public void markAndNotifyBlock(BlockPos pos, WorldChunk chunk, BlockState oldState, BlockState newState, int flags) {
+    public void markAndNotifyBlock(BlockPos pos, LevelChunk chunk, BlockState oldState, BlockState newState, int flags) {
         Level world = (Level) (Object) this;
         if ((flags & 2) != 0 && (!world.isClient || (flags & 4) == 0)) world.notifyBlockChanged(pos);
         if (!world.isClient && (flags & 1) != 0) world.onBlockChanged(pos, oldState.getBlock());

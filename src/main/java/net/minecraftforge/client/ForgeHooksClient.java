@@ -1,7 +1,7 @@
 package net.minecraftforge.client;
 
 import net.minecraft.block.BedBlock;
-import net.minecraft.block.state.BlockState;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.render.model.block.BakedModel;
 import com.mojang.blaze3d.platform.GlStateManager;
@@ -11,7 +11,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.Item;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.world.WorldView;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraftforge.client.event.RenderHandEvent;
 import net.minecraftforge.client.event.RenderWorldLastEvent;
 import net.minecraftforge.common.MinecraftForge;
@@ -22,7 +22,7 @@ public class ForgeHooksClient {
         return model;
     }
 
-    public static void orientBedCamera(WorldView world, BlockPos pos, BlockState state, Entity entity) {
+    public static void orientBedCamera(BlockGetter world, BlockPos pos, BlockState state, Entity entity) {
         if (state.getBlock() instanceof BedBlock) {
             GlStateManager.rotatef(state.get(BedBlock.FACING).getIdHorizontal() * 90, 0.0F, 1.0F, 0.0F);
         }

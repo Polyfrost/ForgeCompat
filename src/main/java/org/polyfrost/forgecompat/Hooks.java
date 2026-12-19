@@ -4,7 +4,7 @@ import com.google.common.reflect.ClassPath;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.sugar.ref.LocalRef;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.block.state.BlockState;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.sound.SoundPool;
 import net.minecraft.client.resources.sounds.SoundInstance;
@@ -25,7 +25,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.WorldView;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraftforge.client.event.sound.PlaySoundEvent;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.fml.common.registry.RegistryDelegate;
@@ -290,7 +290,7 @@ public final class Hooks {
     }
 
     public static boolean isSideSolid(Object world, BlockPos pos, Direction side, boolean defaultValue) {
-        BlockState state = ((WorldView) world).getBlockState(pos);
+        BlockState state = ((BlockGetter) world).getBlockState(pos);
         return state == null ? defaultValue : state.getBlock().isCube();
     }
 
