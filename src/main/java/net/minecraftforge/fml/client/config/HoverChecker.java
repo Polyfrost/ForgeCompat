@@ -1,11 +1,11 @@
 package net.minecraftforge.fml.client.config;
 
-import net.minecraft.client.gui.widget.ButtonWidget;
+import net.minecraft.client.gui.components.Button;
 import org.polyfrost.forgecompat.Hooks;
 
 public class HoverChecker {
     private int top, bottom, left, right, threshold;
-    private ButtonWidget button;
+    private Button button;
     private long hoverStart = -1;
 
     public HoverChecker(int top, int bottom, int left, int right, int threshold) {
@@ -16,7 +16,7 @@ public class HoverChecker {
         this.threshold = threshold;
     }
 
-    public HoverChecker(ButtonWidget button, int threshold) {
+    public HoverChecker(Button button, int threshold) {
         this.button = button;
         this.threshold = threshold;
     }

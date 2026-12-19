@@ -1,7 +1,7 @@
 package net.minecraftforge.fml.client;
 
-import net.minecraft.client.render.texture.TextureManager;
-import net.minecraft.resource.Identifier;
+import net.minecraft.client.renderer.texture.TextureManager;
+import net.minecraft.resources.ResourceLocation;
 import org.lwjgl.opengl.GL11;
 
 public class SplashProgress {
@@ -24,7 +24,7 @@ public class SplashProgress {
     public static void drawVanillaScreen(TextureManager renderEngine) {
     }
 
-    public static void clearVanillaResources(TextureManager renderEngine, Identifier mojangLogo) {
+    public static void clearVanillaResources(TextureManager renderEngine, ResourceLocation mojangLogo) {
     }
 
     public static void checkGLError(String where) {

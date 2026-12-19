@@ -2,14 +2,14 @@ package net.minecraftforge.fml.common;
 
 import com.google.common.base.CharMatcher;
 import net.minecraft.client.Minecraft;
-import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.inventory.Inventory;
-import net.minecraft.item.ItemStack;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.Container;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.network.handler.PacketHandler;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.text.Formatting;
-import net.minecraft.util.BlockableEventLoop;
-import net.minecraft.util.crash.CrashReport;
+import net.minecraft.ChatFormatting;
+import net.minecraft.util.thread.BlockableEventLoop;
+import net.minecraft.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.fml.client.FMLClientHandler;
@@ -49,7 +49,7 @@ public class FMLCommonHandler {
     }
 
     public MinecraftServer getMinecraftServerInstance() {
-        MinecraftServer server = Minecraft.getInstance().getServer();
+        MinecraftServer server = Minecraft.getInstance().getSingleplayerServer();
         return server != null ? server : MinecraftServer.getInstance();
     }
 
@@ -68,7 +68,7 @@ public class FMLCommonHandler {
         return includeMC ? brandings : brandings.subList(1, brandings.size());
     }
 
-    public void firePlayerCraftingEvent(PlayerEntity player, ItemStack crafted, Inventory craftMatrix) {
+    public void firePlayerCraftingEvent(Player player, ItemStack crafted, Container craftMatrix) {
     }
 
     public void onRenderTickStart(float timer) {
@@ -116,11 +116,11 @@ public class FMLCommonHandler {
     }
 
     public String stripSpecialChars(String message) {
-        return ALLOWED_CHARS.retainFrom(Formatting.strip(message));
+        return ALLOWED_CHARS.retainFrom(ChatFormatting.stripFormatting(message));
     }
 
     public File getSavesDirectory() {
-        return new File(Minecraft.getInstance().gameDir, "saves");
+        return new File(Minecraft.getInstance().gameDirectory, "saves");
     }
 
     public BlockableEventLoop getWorldThread(PacketHandler net) {

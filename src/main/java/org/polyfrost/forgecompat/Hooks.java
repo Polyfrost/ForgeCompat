@@ -3,28 +3,28 @@ package org.polyfrost.forgecompat;
 import com.google.common.reflect.ClassPath;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.sugar.ref.LocalRef;
-import net.minecraft.block.Block;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.block.state.BlockState;
-import net.minecraft.client.gui.widget.ButtonWidget;
+import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.sound.SoundPool;
-import net.minecraft.client.sound.instance.SoundInstance;
-import net.minecraft.client.sound.system.SoundEngine;
-import net.minecraft.client.sound.system.SoundManager;
-import net.minecraft.client.world.ClientWorld;
+import net.minecraft.client.resources.sounds.SoundInstance;
+import net.minecraft.client.sounds.SoundEngine;
+import net.minecraft.client.sounds.SoundManager;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.entity.Entities;
-import net.minecraft.entity.Entity;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.entity.living.effect.StatusEffect;
-import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.item.AxeItem;
 import net.minecraft.item.CreativeModeTab;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.item.PickaxeItem;
 import net.minecraft.item.ShovelItem;
-import net.minecraft.resource.Identifier;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
-import net.minecraft.world.World;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.WorldView;
 import net.minecraftforge.client.event.sound.PlaySoundEvent;
 import net.minecraftforge.common.MinecraftForge;
@@ -216,7 +216,7 @@ public final class Hooks {
     }
 
     public static String getDisplayNameString(Object player) {
-        return ((PlayerEntity) player).getName();
+        return ((Player) player).getName();
     }
 
     public static boolean shouldSpreadItems(Object renderer) {
@@ -224,7 +224,7 @@ public final class Hooks {
     }
 
     public static String getRegistryName(Object entry) {
-        Identifier id = entry instanceof Block block ? Block.REGISTRY.getKey(block) : Item.REGISTRY.getKey((Item) entry);
+        ResourceLocation id = entry instanceof Block block ? Block.REGISTRY.getKey(block) : Item.REGISTRY.getKey((Item) entry);
         return id == null ? null : id.toString();
     }
 
@@ -249,10 +249,10 @@ public final class Hooks {
 
     private static Field buttonHeight;
 
-    public static int buttonHeight(ButtonWidget button) {
+    public static int buttonHeight(Button button) {
         try {
             if (buttonHeight == null) {
-                buttonHeight = ButtonWidget.class.getDeclaredField(ForgeCompat.mappings().srgToRuntime("field_146121_g"));
+                buttonHeight = Button.class.getDeclaredField(ForgeCompat.mappings().srgToRuntime("field_146121_g"));
                 buttonHeight.setAccessible(true);
             }
             return buttonHeight.getInt(button);
@@ -268,11 +268,11 @@ public final class Hooks {
     }
 
     public static RegistryDelegate<?> delegate(Object entry) {
-        Identifier key = entry instanceof Block block ? Block.REGISTRY.getKey(block) : Item.REGISTRY.getKey((Item) entry);
+        ResourceLocation key = entry instanceof Block block ? Block.REGISTRY.getKey(block) : Item.REGISTRY.getKey((Item) entry);
         return new RegistryDelegate<Object>() {
             public Object get() { return entry; }
             public String name() { return String.valueOf(key); }
-            public Identifier getResourceName() { return key; }
+            public ResourceLocation getResourceName() { return key; }
             @SuppressWarnings("unchecked")
             public Class<Object> type() { return (Class<Object>) (entry instanceof Block ? Block.class : Item.class); }
         };
@@ -287,21 +287,21 @@ public final class Hooks {
         return state == null ? defaultValue : state.getBlock().isCube();
     }
 
-    private static volatile ClientWorld realWorld;
+    private static volatile ClientLevel realWorld;
 
-    public static boolean isSceneWorld(World world) {
+    public static boolean isSceneWorld(Level world) {
         return world != null && world.isClient && world != realWorld;
     }
 
-    public static ClientWorld realWorld() {
+    public static ClientLevel realWorld() {
         return realWorld;
     }
 
-    public static void setRealWorld(ClientWorld world) {
+    public static void setRealWorld(ClientLevel world) {
         realWorld = world;
     }
 
-    public static SoundPool postPlaySound(SoundEngine engine, SoundManager manager, Identifier location, Operation<SoundPool> original, LocalRef<SoundInstance> sound, CallbackInfo ci) {
+    public static SoundPool postPlaySound(SoundEngine engine, SoundManager manager, ResourceLocation location, Operation<SoundPool> original, LocalRef<SoundInstance> sound, CallbackInfo ci) {
         SoundPool pool = original.call(manager, location);
         PlaySoundEvent event = new PlaySoundEvent(engine, sound.get(), pool == null ? null : pool.getCategory());
         MinecraftForge.EVENT_BUS.post(event);

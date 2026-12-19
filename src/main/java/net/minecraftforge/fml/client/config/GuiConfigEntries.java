@@ -1,9 +1,9 @@
 package net.minecraftforge.fml.client.config;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.widget.ButtonWidget;
-import net.minecraft.client.gui.widget.TextFieldWidget;
-import net.minecraft.client.resource.language.I18n;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.resources.language.I18n;
 import org.lwjgl.input.Mouse;
 
 import java.util.ArrayList;
@@ -66,7 +66,7 @@ public class GuiConfigEntries {
             if (comment == null || comment.isEmpty() || e.category) continue;
             if (mouseX >= owningScreen.width / 2 - 150 && mouseX < owningScreen.width / 2 + 20 && mouseY >= e.y && mouseY < e.y + ROW_HEIGHT) {
                 List<String> lines = new ArrayList<>();
-                for (String line : comment.split("\n")) lines.addAll(mc.textRenderer.split(line, 300));
+                for (String line : comment.split("\n")) lines.addAll(mc.font.split(line, 300));
                 owningScreen.drawToolTip(lines, mouseX, mouseY);
             }
         }
@@ -87,7 +87,7 @@ public class GuiConfigEntries {
 
     public void mouseClickedPassThru(int x, int y, int button) {
         for (IConfigEntry entry : listEntries) {
-            TextFieldWidget field = ((Entry) entry).field;
+            EditBox field = ((Entry) entry).field;
             if (field != null && field.isVisible()) field.mouseClicked(x, y, button);
         }
     }
@@ -99,13 +99,13 @@ public class GuiConfigEntries {
     public void keyTyped(char chr, int key) {
         for (IConfigEntry entry : listEntries) {
             Entry e = (Entry) entry;
-            if (e.field != null && e.field.keyPressed(chr, key)) e.current = e.field.getText();
+            if (e.field != null && e.field.keyPressed(chr, key)) e.current = e.field.getValue();
         }
     }
 
     public void updateScreen() {
         for (IConfigEntry entry : listEntries) {
-            TextFieldWidget field = ((Entry) entry).field;
+            EditBox field = ((Entry) entry).field;
             if (field != null) field.tick();
         }
     }
@@ -190,8 +190,8 @@ public class GuiConfigEntries {
         GuiConfig childScreen;
         String before;
         String current;
-        ButtonWidget button;
-        TextFieldWidget field;
+        Button button;
+        EditBox field;
         int y;
 
         Entry(IConfigElement element) {
@@ -199,7 +199,7 @@ public class GuiConfigEntries {
             this.category = !element.isProperty();
             String name = element.getName();
             String key = element.getLanguageKey();
-            String translated = key == null ? null : I18n.translate(key);
+            String translated = key == null ? null : I18n.get(key);
             this.label = translated != null && !translated.equals(key) ? translated : name;
             if (category) {
                 String line2 = (owningScreen.titleLine2 == null ? "" : owningScreen.titleLine2) + " > " + label;
@@ -251,15 +251,15 @@ public class GuiConfigEntries {
             } else if (isBoolean() || validValues() != null) {
                 button = new GuiButtonExt(0, x + 20, 0, 130, 20, current);
             } else {
-                field = new TextFieldWidget(0, mc.textRenderer, x + 21, 0, 128, 18);
+                field = new EditBox(0, mc.font, x + 21, 0, 128, 18);
                 field.setMaxLength(Integer.MAX_VALUE);
-                field.setText(current);
+                field.setValue(current);
             }
         }
 
         void clicked() {
             if (category) {
-                mc.openScreen(childScreen);
+                mc.setScreen(childScreen);
                 return;
             }
             if (isBoolean()) {
@@ -277,13 +277,13 @@ public class GuiConfigEntries {
             if (button != null) button.render(mc, mouseX, mouseY);
             if (category) return;
             int color = !isValid() ? 0xFF5555 : isChanged(false) ? 0xFFFF55 : 0xFFFFFF;
-            owningScreen.drawString(mc.textRenderer, mc.textRenderer.trim(label, 165), owningScreen.width / 2 - 150, y + 6, color);
+            owningScreen.drawString(mc.font, mc.font.trim(label, 165), owningScreen.width / 2 - 150, y + 6, color);
             if (field != null) field.render();
         }
 
         void sync() {
             if (button != null && !category) button.message = current;
-            if (field != null) field.setText(current);
+            if (field != null) field.setValue(current);
         }
 
         boolean isChanged(boolean includeChildren) {

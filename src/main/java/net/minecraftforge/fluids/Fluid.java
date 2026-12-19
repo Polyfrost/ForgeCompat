@@ -1,20 +1,20 @@
 package net.minecraftforge.fluids;
 
-import net.minecraft.block.Block;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.locale.I18n;
-import net.minecraft.resource.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 import java.util.Locale;
 
 public class Fluid {
     protected final String fluidName;
-    protected final Identifier still;
-    protected final Identifier flowing;
+    protected final ResourceLocation still;
+    protected final ResourceLocation flowing;
     protected String unlocalizedName;
     protected Block block;
     protected int color = 0xFFFFFFFF;
 
-    public Fluid(String fluidName, Identifier still, Identifier flowing) {
+    public Fluid(String fluidName, ResourceLocation still, ResourceLocation flowing) {
         this.fluidName = fluidName.toLowerCase(Locale.ENGLISH);
         this.unlocalizedName = fluidName;
         this.still = still;
@@ -48,11 +48,11 @@ public class Fluid {
         return "fluid." + unlocalizedName;
     }
 
-    public Identifier getStill() {
+    public ResourceLocation getStill() {
         return still;
     }
 
-    public Identifier getFlowing() {
+    public ResourceLocation getFlowing() {
         return flowing;
     }
 
@@ -64,7 +64,7 @@ public class Fluid {
         return getColor();
     }
 
-    public Identifier getStill(FluidStack stack) {
+    public ResourceLocation getStill(FluidStack stack) {
         return getStill();
     }
 }

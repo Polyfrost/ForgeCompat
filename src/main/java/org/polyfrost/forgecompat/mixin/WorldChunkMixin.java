@@ -1,6 +1,6 @@
 package org.polyfrost.forgecompat.mixin;
 
-import net.minecraft.world.World;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.chunk.WorldChunk;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.world.ChunkEvent;
@@ -16,7 +16,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public class WorldChunkMixin {
     @Shadow
     @Final
-    private World world;
+    private Level world;
 
     @Inject(method = "load", at = @At("TAIL"))
     private void forgecompat$load(CallbackInfo ci) {

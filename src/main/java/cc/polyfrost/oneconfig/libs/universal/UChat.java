@@ -2,7 +2,7 @@ package cc.polyfrost.oneconfig.libs.universal;
 
 import cc.polyfrost.oneconfig.libs.universal.wrappers.message.UTextComponent;
 import net.minecraft.client.Minecraft;
-import net.minecraft.text.Text;
+import net.minecraft.network.chat.Component;
 
 public final class UChat {
     private UChat() {
@@ -11,7 +11,7 @@ public final class UChat {
     public static void chat(Object message) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.gui == null) return;
-        Text text = message instanceof Text t ? t : new UTextComponent(String.valueOf(message));
+        Component text = message instanceof Component t ? t : new UTextComponent(String.valueOf(message));
         mc.gui.getChat().addMessage(text);
     }
 

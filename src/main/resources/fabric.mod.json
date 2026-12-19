@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "forgecompat",
-  "version": "${version}",
+  "version": "${mod_version}",
   "name": "Forge Compat",
   "license": "GPL-3.0-only",
   "environment": "client",

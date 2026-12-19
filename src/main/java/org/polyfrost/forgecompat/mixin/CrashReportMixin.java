@@ -1,6 +1,6 @@
 package org.polyfrost.forgecompat.mixin;
 
-import net.minecraft.util.crash.CrashReport;
+import net.minecraft.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraftforge.fml.common.FMLCommonHandler;
 import org.spongepowered.asm.mixin.Final;

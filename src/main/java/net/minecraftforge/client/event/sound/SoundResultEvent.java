@@ -1,7 +1,7 @@
 package net.minecraftforge.client.event.sound;
 
 import net.minecraft.client.sound.Sound;
-import net.minecraft.client.sound.system.SoundEngine;
+import net.minecraft.client.sounds.SoundEngine;
 
 public abstract class SoundResultEvent extends SoundEvent {
     public final SoundEngine manager;

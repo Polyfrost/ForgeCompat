@@ -1,9 +1,9 @@
 package net.minecraftforge.fml.client.config;
 
-import net.minecraft.client.render.TextRenderer;
-import net.minecraft.client.render.platform.GlStateManager;
-import net.minecraft.client.render.platform.Lighting;
-import net.minecraft.client.render.vertex.BufferBuilder;
+import net.minecraft.client.gui.Font;
+import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.platform.Lighting;
+import com.mojang.blaze3d.vertex.BufferBuilder;
 import net.minecraft.client.render.vertex.DefaultVertexFormat;
 import net.minecraft.client.render.vertex.Tesselator;
 import org.lwjgl.opengl.GL11;
@@ -78,14 +78,14 @@ public class GuiUtils {
         }
     }
 
-    public static void drawHoveringText(List<String> textLines, int mouseX, int mouseY, int screenWidth, int screenHeight, int maxTextWidth, TextRenderer font) {
+    public static void drawHoveringText(List<String> textLines, int mouseX, int mouseY, int screenWidth, int screenHeight, int maxTextWidth, Font font) {
         if (textLines.isEmpty()) return;
         GlStateManager.disableRescaleNormal();
         Lighting.turnOff();
         GlStateManager.disableLighting();
         GlStateManager.disableDepthTest();
         int tooltipTextWidth = 0;
-        for (String textLine : textLines) tooltipTextWidth = Math.max(tooltipTextWidth, font.getWidth(textLine));
+        for (String textLine : textLines) tooltipTextWidth = Math.max(tooltipTextWidth, font.width(textLine));
         boolean needsWrap = false;
         int titleLinesCount = 1;
         int tooltipX = mouseX + 12;
@@ -107,7 +107,7 @@ public class GuiUtils {
                 List<String> wrappedLine = font.split(textLines.get(i), tooltipTextWidth);
                 if (i == 0) titleLinesCount = wrappedLine.size();
                 for (String line : wrappedLine) {
-                    wrappedTooltipWidth = Math.max(wrappedTooltipWidth, font.getWidth(line));
+                    wrappedTooltipWidth = Math.max(wrappedTooltipWidth, font.width(line));
                     wrappedTextLines.add(line);
                 }
             }

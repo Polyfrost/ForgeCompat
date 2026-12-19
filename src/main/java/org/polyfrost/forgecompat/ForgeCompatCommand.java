@@ -1,12 +1,12 @@
 package org.polyfrost.forgecompat;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.server.command.AbstractCommand;
 import net.minecraft.server.command.exception.CommandException;
 import net.minecraft.server.command.exception.IncorrectUsageException;
 import net.minecraft.server.command.source.CommandSource;
-import net.minecraft.util.math.BlockPos;
+import net.minecraft.core.BlockPos;
 import net.minecraftforge.fml.client.IModGuiFactory;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.gameevent.TickEvent;
@@ -50,7 +50,7 @@ public class ForgeCompatCommand extends AbstractCommand {
     @SubscribeEvent
     public void onTick(TickEvent.ClientTickEvent event) {
         if (pending == null) return;
-        Minecraft.getInstance().openScreen(pending);
+        Minecraft.getInstance().setScreen(pending);
         pending = null;
     }
 
