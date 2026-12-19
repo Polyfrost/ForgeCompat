@@ -2,10 +2,9 @@ package org.polyfrost.forgecompat.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import com.llamalad7.mixinextras.sugar.Local;
-import com.llamalad7.mixinextras.sugar.ref.LocalFloatRef;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.world.entity.Entity;
@@ -27,6 +26,7 @@ import net.minecraftforge.fml.common.network.NetworkRegistry;
 import org.polyfrost.forgecompat.ForgeCompat;
 import org.polyfrost.forgecompat.Hooks;
 import org.polyfrost.forgecompat.RavenHooks;
+import org.polyfrost.lint.annotations.AllowInjector;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
@@ -37,14 +37,19 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(Player.class)
 public class PlayerEntityMixin {
+    @Unique
     private static final float DEFAULT_EYE_HEIGHT = 1.62F;
 
+    @AllowInjector.MixinMemberPrefix(reason = "Forge API member: Forge mods call it by this name")
+    @SuppressWarnings("this-escape") // Forge initializes it this way so subclasses can override the default
     public float eyeHeight = getDefaultEyeHeight();
 
+    @AllowInjector.MixinMemberPrefix(reason = "Forge API member: Forge mods call it by this name")
     public String getDisplayNameString() {
         return ((Player) (Object) this).getName();
     }
 
+    @AllowInjector.MixinMemberPrefix(reason = "Forge API member: Forge mods call it by this name")
     public float getDefaultEyeHeight() {
         return DEFAULT_EYE_HEIGHT;
     }
@@ -54,9 +59,9 @@ public class PlayerEntityMixin {
         return eyeHeight;
     }
 
-    @Inject(method = "attack(Lnet/minecraft/world/entity/Entity;)V", at = @At("HEAD"), cancellable = true)
-    private void forgecompat$attack(Entity target, CallbackInfo ci) {
-        if (!ForgeHooks.onPlayerAttackTarget((Player) (Object) this, target)) ci.cancel();
+    @WrapMethod(method = "attack(Lnet/minecraft/world/entity/Entity;)V")
+    private void forgecompat$attack(Entity target, Operation<Void> original) {
+        if (ForgeHooks.onPlayerAttackTarget((Player) (Object) this, target)) original.call(target);
     }
 
     @ModifyExpressionValue(method = "attack(Lnet/minecraft/world/entity/Entity;)V", at = @At(value = "CONSTANT", args = "doubleValue=0.6D"))
@@ -98,19 +103,19 @@ public class PlayerEntityMixin {
         return !forgecompat$tossing;
     }
 
-    @Inject(method = "takeDamage", at = @At("HEAD"), cancellable = true)
-    private void forgecompat$attacked(DamageSource source, float amount, CallbackInfoReturnable<Boolean> cir) {
+    @WrapMethod(method = "takeDamage")
+    private boolean forgecompat$attacked(DamageSource source, float amount, Operation<Boolean> original) {
         Player player = (Player) (Object) this;
-        if (Hooks.isSceneWorld(player.world)) return;
-        if (MinecraftForge.EVENT_BUS.post(new LivingAttackEvent(player, source, amount))) cir.setReturnValue(false);
+        if (!Hooks.isSceneWorld(player.world) && MinecraftForge.EVENT_BUS.post(new LivingAttackEvent(player, source, amount))) return false;
+        return original.call(source, amount);
     }
 
-    @Inject(method = "applyDamage", at = @At("HEAD"), cancellable = true)
-    private void forgecompat$hurt(DamageSource source, float amount, CallbackInfo ci, @Local(argsOnly = true) LocalFloatRef amountRef) {
+    @WrapMethod(method = "applyDamage")
+    private void forgecompat$hurt(DamageSource source, float amount, Operation<Void> original) {
         Player entity = (Player) (Object) this;
-        if (Hooks.isSceneWorld(entity.world) || entity.isInvulnerable(source)) return;
-        amountRef.set(ForgeHooks.onLivingHurt(entity, source, amount));
-        if (amountRef.get() <= 0) ci.cancel();
+        boolean vanilla = Hooks.isSceneWorld(entity.world) || entity.isInvulnerable(source);
+        float damage = vanilla ? amount : ForgeHooks.onLivingHurt(entity, source, amount);
+        if (vanilla || damage > 0) original.call(source, damage);
     }
 
     @Inject(method = "copyFrom", at = @At("TAIL"))
@@ -118,9 +123,9 @@ public class PlayerEntityMixin {
         MinecraftForge.EVENT_BUS.post(new PlayerEvent.Clone((Player) (Object) this, original, !keepEverything));
     }
 
-    @Inject(method = "setSpawnPoint", at = @At("HEAD"), cancellable = true)
-    private void forgecompat$setSpawn(BlockPos pos, boolean forced, CallbackInfo ci) {
-        if (MinecraftForge.EVENT_BUS.post(new PlayerSetSpawnEvent((Player) (Object) this, pos, forced))) ci.cancel();
+    @WrapMethod(method = "setSpawnPoint")
+    private void forgecompat$setSpawn(BlockPos pos, boolean forced, Operation<Void> original) {
+        if (!MinecraftForge.EVENT_BUS.post(new PlayerSetSpawnEvent((Player) (Object) this, pos, forced))) original.call(pos, forced);
     }
 
     @Inject(method = "tick", at = @At("HEAD"))
@@ -135,6 +140,7 @@ public class PlayerEntityMixin {
         MinecraftForge.EVENT_BUS.post(new TickEvent.PlayerTickEvent(TickEvent.Phase.END, (Player) (Object) this));
     }
 
+    @AllowInjector.MixinMemberPrefix(reason = "Forge API member: Forge mods call it by this name")
     public void openGui(Object mod, int id, Level world, int x, int y, int z) {
         Player player = (Player) (Object) this;
         if (!world.isClient) return;

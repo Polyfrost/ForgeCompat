@@ -29,6 +29,7 @@ import org.polyfrost.forgecompat.Hooks;
 import org.polyfrost.forgecompat.LabyModHooks;
 import org.polyfrost.forgecompat.ModResourcePack;
 import org.polyfrost.forgecompat.RavenHooks;
+import org.polyfrost.lint.annotations.AllowInjector;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -63,12 +64,14 @@ public class MinecraftMixin {
     }
 
     @Inject(method = "setWorld(Lnet/minecraft/client/multiplayer/ClientLevel;Ljava/lang/String;)V", at = @At("HEAD"))
+    @SuppressWarnings("ReferenceEquality") // worlds compare by identity
     private void forgecompat$worldUnload(ClientLevel world, String message, CallbackInfo ci) {
         ClientLevel previous = Hooks.realWorld();
         if (previous != null && previous != world) MinecraftForge.EVENT_BUS.post(new WorldEvent.Unload(previous));
     }
 
     @Inject(method = "setWorld(Lnet/minecraft/client/multiplayer/ClientLevel;Ljava/lang/String;)V", at = @At("TAIL"))
+    @SuppressWarnings("ReferenceEquality") // worlds compare by identity
     private void forgecompat$worldLoad(ClientLevel world, String message, CallbackInfo ci) {
         ClientLevel previous = Hooks.realWorld();
         Hooks.setRealWorld(world);
@@ -101,19 +104,25 @@ public class MinecraftMixin {
     @Unique
     private boolean forgecompat$keyInput;
 
+    @AllowInjector.OriginalCall(reason = "Skips the mouse events a Forge MouseEvent cancelled, as Forge's own loop does")
     @WrapOperation(method = "tick()V", at = @At(value = "INVOKE", target = "Lorg/lwjgl/input/Mouse;next()Z", remap = false))
     private boolean forgecompat$mouseEvent(Operation<Boolean> original) {
         if (forgecompat$mouseInput) MinecraftForge.EVENT_BUS.post(new InputEvent.MouseInputEvent());
+        forgecompat$mouseInput = false;
         while (original.call()) {
-            if (!MinecraftForge.EVENT_BUS.post(new MouseEvent())) return forgecompat$mouseInput = true;
+            if (!MinecraftForge.EVENT_BUS.post(new MouseEvent())) {
+                forgecompat$mouseInput = true;
+                break;
+            }
         }
-        return forgecompat$mouseInput = false;
+        return forgecompat$mouseInput;
     }
 
     @WrapOperation(method = "tick()V", at = @At(value = "INVOKE", target = "Lorg/lwjgl/input/Keyboard;next()Z", remap = false))
     private boolean forgecompat$keyEvent(Operation<Boolean> original) {
         if (forgecompat$keyInput) MinecraftForge.EVENT_BUS.post(new InputEvent.KeyInputEvent());
-        return forgecompat$keyInput = original.call();
+        forgecompat$keyInput = original.call();
+        return forgecompat$keyInput;
     }
 
     @WrapWithCondition(method = "tick()V", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/GameRenderer;pick(F)V"))
@@ -128,8 +137,9 @@ public class MinecraftMixin {
         return !MinecraftForge.EVENT_BUS.post(new PlayerInteractEvent(player, PlayerInteractEvent.Action.RIGHT_CLICK_BLOCK, pos, face, world)) && original.call(manager, player, world, stack, pos, face, hit);
     }
 
-    @WrapOperation(method = "gameCrashed", at = @At(value = "INVOKE", target = "Ljava/lang/System;exit(I)V"), require = 0)
-    private void forgecompat$crashExit(int code, Operation<Void> original) {
+    @WrapWithCondition(method = "gameCrashed", at = @At(value = "INVOKE", target = "Ljava/lang/System;exit(I)V"), require = 0)
+    private boolean forgecompat$crashExit(int code) {
         FMLCommonHandler.instance().handleExit(code);
+        return false;
     }
 }

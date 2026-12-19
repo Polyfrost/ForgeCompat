@@ -2,6 +2,7 @@ package org.polyfrost.forgecompat.mixin;
 
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import net.minecraft.client.render.platform.GLX;
+import org.polyfrost.lint.annotations.AllowInjector;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
@@ -25,31 +26,33 @@ public abstract class RenderTargetMixin {
     public int depthBufferId;
 
     @Unique
-    private boolean stencilEnabled;
+    private boolean forgecompat$stencilEnabled;
 
     @Shadow
     public abstract void resize(int width, int height);
 
+    @AllowInjector.MixinMemberPrefix(reason = "Forge API member: Forge mods call it by this name")
     public boolean enableStencil() {
         if (!GLX.useFbo()) return false;
-        if (!stencilEnabled) {
-            stencilEnabled = true;
+        if (!forgecompat$stencilEnabled) {
+            forgecompat$stencilEnabled = true;
             resize(width, height);
         }
         return true;
     }
 
+    @AllowInjector.MixinMemberPrefix(reason = "Forge API member: Forge mods call it by this name")
     public boolean isStencilEnabled() {
-        return stencilEnabled;
+        return forgecompat$stencilEnabled;
     }
 
     @ModifyArg(method = "createBuffers", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/render/platform/GLX;renderbufferStorage(IIII)V"), index = 1)
     private int forgecompat$depthStencilFormat(int format) {
-        return stencilEnabled ? GL_DEPTH24_STENCIL8 : format;
+        return forgecompat$stencilEnabled ? GL_DEPTH24_STENCIL8 : format;
     }
 
     @Inject(method = "createBuffers", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/render/platform/GLX;framebufferRenderbuffer(IIII)V", shift = At.Shift.AFTER))
     private void forgecompat$attachStencil(CallbackInfo ci) {
-        if (stencilEnabled) GLX.framebufferRenderbuffer(GLX.GL_FRAMEBUFFER, GL_STENCIL_ATTACHMENT, GLX.GL_RENDERBUFFER, depthBufferId);
+        if (forgecompat$stencilEnabled) GLX.framebufferRenderbuffer(GLX.GL_FRAMEBUFFER, GL_STENCIL_ATTACHMENT, GLX.GL_RENDERBUFFER, depthBufferId);
     }
 }

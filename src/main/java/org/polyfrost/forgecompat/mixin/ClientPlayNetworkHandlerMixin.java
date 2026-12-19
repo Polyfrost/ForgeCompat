@@ -1,5 +1,7 @@
 package org.polyfrost.forgecompat.mixin;
 
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.network.Connection;
@@ -12,6 +14,7 @@ import net.minecraftforge.client.event.ClientChatReceivedEvent;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.fml.common.network.FMLNetworkEvent;
 import net.minecraftforge.fml.common.network.NetworkRegistry;
+import org.polyfrost.lint.annotations.AllowInjector;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -28,7 +31,9 @@ public class ClientPlayNetworkHandlerMixin {
     @Final
     private Connection connection;
 
+    @AllowInjector.CancellableInject(reason = "Must run after the packet thread check and stop vanilla showing the message")
     @Inject(method = "handleChatMessage", at = @At(value = "INVOKE", target = "Lnet/minecraft/network/PacketUtils;ensureOnSameThread(Lnet/minecraft/network/protocol/Packet;Lnet/minecraft/network/handler/PacketHandler;Lnet/minecraft/util/thread/BlockableEventLoop;)V", shift = At.Shift.AFTER), cancellable = true)
+    @SuppressWarnings("ReferenceEquality") // detects whether a listener replaced the message
     private void forgecompat$chatReceived(ChatMessageS2CPacket packet, CallbackInfo ci) {
         ClientChatReceivedEvent event = new ClientChatReceivedEvent(packet.getType(), packet.getMessage());
         if (MinecraftForge.EVENT_BUS.post(event) || event.message == null) {
@@ -52,8 +57,8 @@ public class ClientPlayNetworkHandlerMixin {
         MinecraftForge.EVENT_BUS.post(new FMLNetworkEvent.ClientConnectedToServerEvent(connection, "VANILLA"));
     }
 
-    @Inject(method = "handleCustomPayload", at = @At("HEAD"), cancellable = true)
-    private void forgecompat$customPayload(CustomPayloadS2CPacket packet, CallbackInfo ci) {
-        if (minecraft.isSameThread() && NetworkRegistry.onClientPayload((PacketHandler) this, connection, packet)) ci.cancel();
+    @WrapMethod(method = "handleCustomPayload")
+    private void forgecompat$customPayload(CustomPayloadS2CPacket packet, Operation<Void> original) {
+        if (!minecraft.isSameThread() || !NetworkRegistry.onClientPayload((PacketHandler) this, connection, packet)) original.call(packet);
     }
 }
