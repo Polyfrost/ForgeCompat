@@ -96,6 +96,7 @@ public class FMLClientHandler {
     public void setupServerList() {
     }
 
+    @SuppressWarnings("NonApiType") // Forge API signature that Forge mods link against
     public void addSpecialModEntries(ArrayList<ModContainer> mods) {
     }
 

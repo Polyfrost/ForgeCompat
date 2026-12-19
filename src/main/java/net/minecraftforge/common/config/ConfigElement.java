@@ -1,4 +1,4 @@
-/**
+/*
  * This software is provided under the terms of the Minecraft Forge Public
  * License v1.0.
  */
@@ -53,8 +53,6 @@ public class ConfigElement implements IConfigElement
             List<IConfigElement> elements = new ArrayList<IConfigElement>();
             Iterator<ConfigCategory> ccI = ctgy.getChildren().iterator();
             Iterator<Property> pI = ctgy.getOrderedValues().iterator();
-            @SuppressWarnings("unused")
-            int index = 0;
 
             if (categoriesFirst)
                 while (ccI.hasNext())

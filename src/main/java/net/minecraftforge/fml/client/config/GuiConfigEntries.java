@@ -66,7 +66,7 @@ public class GuiConfigEntries {
             if (comment == null || comment.isEmpty() || e.category) continue;
             if (mouseX >= owningScreen.width / 2 - 150 && mouseX < owningScreen.width / 2 + 20 && mouseY >= e.y && mouseY < e.y + ROW_HEIGHT) {
                 List<String> lines = new ArrayList<>();
-                for (String line : comment.split("\n")) lines.addAll(mc.font.split(line, 300));
+                for (String line : comment.split("\n", 0)) lines.addAll(mc.font.split(line, 300));
                 owningScreen.drawToolTip(lines, mouseX, mouseY);
             }
         }
@@ -332,20 +332,14 @@ public class GuiConfigEntries {
 
         private boolean isValid(String value) {
             try {
-                switch (element.getType()) {
-                    case INTEGER -> {
-                        int i = Integer.parseInt(value);
-                        return inRange(i);
-                    }
-                    case DOUBLE -> {
-                        double d = Double.parseDouble(value);
-                        return inRange(d);
-                    }
+                return switch (element.getType()) {
+                    case INTEGER -> inRange(Integer.parseInt(value));
+                    case DOUBLE -> inRange(Double.parseDouble(value));
                     default -> {
                         Pattern pattern = element.getValidationPattern();
-                        return pattern == null || pattern.matcher(value).matches();
+                        yield pattern == null || pattern.matcher(value).matches();
                     }
-                }
+                };
             } catch (NumberFormatException e) {
                 return false;
             }

@@ -3,6 +3,7 @@ package net.minecraftforge.fml.common;
 import java.util.Iterator;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.atomic.AtomicInteger;
 
 public class ProgressManager {
     private static final List<ProgressBar> bars = new CopyOnWriteArrayList<>();
@@ -29,7 +30,7 @@ public class ProgressManager {
     public static class ProgressBar {
         private final String title;
         private final int steps;
-        private volatile int step;
+        private final AtomicInteger step = new AtomicInteger();
         private volatile String message = "";
 
         ProgressBar(String title, int steps) {
@@ -42,8 +43,8 @@ public class ProgressManager {
         }
 
         public void step(String message) {
-            if (step >= steps) throw new IllegalStateException("too much steps for ProgressBar " + title);
-            step++;
+            if (step.get() >= steps) throw new IllegalStateException("too much steps for ProgressBar " + title);
+            step.incrementAndGet();
             this.message = message;
         }
 
@@ -56,7 +57,7 @@ public class ProgressManager {
         }
 
         public int getStep() {
-            return step;
+            return step.get();
         }
 
         public String getMessage() {

@@ -26,6 +26,7 @@ public class OneKeyBind {
         this.runnable = runnable;
     }
 
+    @SuppressWarnings("NonApiType") // OneConfig v0 API signature that mods link against
     public ArrayList<Integer> getKeyBinds() {
         return keyBinds;
     }

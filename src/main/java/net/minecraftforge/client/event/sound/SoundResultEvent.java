@@ -4,6 +4,7 @@ import net.minecraft.client.sound.Sound;
 import net.minecraft.client.sounds.SoundEngine;
 
 public abstract class SoundResultEvent extends SoundEvent {
+    @SuppressWarnings("HidingField") // Forge API: Forge declares the field here too
     public final SoundEngine manager;
     public final Sound source;
     public final String name;

@@ -8,10 +8,12 @@ public class LogWrapper {
     public static LogWrapper log = new LogWrapper();
     private final Logger logger = LogManager.getLogger("LaunchWrapper");
 
+    @SuppressWarnings("AnnotateFormatMethod") // LaunchWrapper API: Forge mods pass the format strings
     public static void log(String logChannel, Level level, String format, Object... data) {
         LogManager.getLogger(logChannel).log(level, String.format(format, data));
     }
 
+    @SuppressWarnings("AnnotateFormatMethod") // LaunchWrapper API: Forge mods pass the format strings
     public static void log(Level level, String format, Object... data) {
         log.logger.log(level, String.format(format, data));
     }

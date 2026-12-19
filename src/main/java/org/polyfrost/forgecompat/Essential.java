@@ -3,6 +3,8 @@ package org.polyfrost.forgecompat;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import java.net.URI;
+import java.net.URL;
 import net.fabricmc.loader.impl.launch.FabricLauncherBase;
 import org.spongepowered.asm.mixin.Mixins;
 
@@ -10,7 +12,6 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.math.BigInteger;
-import java.net.URL;
 import java.net.URLClassLoader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -28,6 +29,7 @@ final class Essential {
     private static final String MOD_JSON = "essential.mod.json";
     private static final String STAGE2_UPDATES = "https://downloads.essential.gg/v1/mods/essential/loader-stage2/updates/stable/forge_1-8-9/";
 
+    @SuppressWarnings("deprecation") // the game may run Gson 2.2.4, which lacks the static JsonParser methods
     static void load(List<Path> jars, Path outDir) throws IOException {
         Path dir = outDir.resolve("essential");
         Files.createDirectories(dir);
@@ -84,7 +86,8 @@ final class Essential {
         return Files.exists(out) && Files.getLastModifiedTime(out).toMillis() == mtime.toMillis();
     }
 
-    @SuppressWarnings("unchecked")
+    // the updater is a Supplier<String> in Essential's loader; the game may run Gson 2.2.4, which lacks the static JsonParser methods
+    @SuppressWarnings({"unchecked", "deprecation"})
     private static Path update(List<Path> jars, Path dir) throws IOException {
         Path stage2 = dir.resolve("stage2.jar");
         Path container = jars.get(0);
@@ -116,17 +119,18 @@ final class Essential {
         throw new IOException("Essential loader did not provide Essential");
     }
 
+    @SuppressWarnings("deprecation") // the game may run Gson 2.2.4, which lacks the static JsonParser methods
     private static void downloadStage2(Path stage2) throws IOException {
         Path download = stage2.resolveSibling("stage2-download.jar");
         JsonObject meta = null;
-        try (InputStream in = new URL(STAGE2_UPDATES).openStream()) {
+        try (InputStream in = URI.create(STAGE2_UPDATES).toURL().openStream()) {
             meta = new JsonParser().parse(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject();
         } catch (IOException e) {
             if (!Files.exists(download)) throw e;
         }
         byte[] bytes = Files.exists(download) ? Files.readAllBytes(download) : null;
         if (meta != null && (bytes == null || !md5(bytes).equals(meta.get("checksum").getAsString()))) {
-            try (InputStream in = new URL(meta.get("url").getAsString()).openStream()) {
+            try (InputStream in = URI.create(meta.get("url").getAsString()).toURL().openStream()) {
                 bytes = ForgeCompat.readAll(in);
             }
             if (!md5(bytes).equals(meta.get("checksum").getAsString())) throw new IOException("Essential loader checksum mismatch");

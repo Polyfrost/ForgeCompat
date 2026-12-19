@@ -11,11 +11,13 @@ public class ShapelessOreRecipe implements Recipe {
     protected ItemStack output;
     protected ArrayList<Object> input;
 
+    @SuppressWarnings("NonApiType") // Forge API signature that Forge mods link against
     public ShapelessOreRecipe(ItemStack output, ArrayList<Object> input) {
         this.output = output;
         this.input = input;
     }
 
+    @SuppressWarnings("NonApiType") // Forge API signature that Forge mods link against
     public ArrayList<Object> getInput() {
         return input;
     }

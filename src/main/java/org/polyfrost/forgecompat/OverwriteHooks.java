@@ -72,7 +72,7 @@ public final class OverwriteHooks {
     public static boolean forceBlocking(LivingEntity entity, ItemStack stack) {
         if (!(entity instanceof LocalPlayer)) return false;
         try {
-            return stack.getItem() instanceof SwordItem && (boolean) RENDER_BLOCKING.invokeExact() || (boolean) UNCP_BLOCKING.invokeExact();
+            return (stack.getItem() instanceof SwordItem && (boolean) RENDER_BLOCKING.invokeExact()) || (boolean) UNCP_BLOCKING.invokeExact();
         } catch (Throwable t) {
             throw new IllegalStateException(t);
         }

@@ -33,6 +33,7 @@ public class FluidStack {
         return new FluidStack(fluid, amount, tag);
     }
 
+    @SuppressWarnings("ReferenceEquality") // registry objects compare by identity
     public boolean isFluidEqual(FluidStack other) {
         return other != null && fluid == other.fluid;
     }

@@ -59,9 +59,10 @@ public class OreDictionary {
         getOres(name).add(stack);
     }
 
+    @SuppressWarnings("ReferenceEquality") // registry objects compare by identity
     public static boolean itemMatches(ItemStack target, ItemStack input, boolean strict) {
-        if (input == null && target != null || input != null && target == null) return false;
+        if ((input == null && target != null) || (input != null && target == null)) return false;
         if (input == null) return true;
-        return target.getItem() == input.getItem() && (target.getMetadata() == WILDCARD_VALUE && !strict || target.getMetadata() == input.getMetadata());
+        return target.getItem() == input.getItem() && ((target.getMetadata() == WILDCARD_VALUE && !strict) || target.getMetadata() == input.getMetadata());
     }
 }

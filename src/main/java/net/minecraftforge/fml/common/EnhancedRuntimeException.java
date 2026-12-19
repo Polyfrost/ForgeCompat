@@ -5,6 +5,8 @@ import java.io.PrintWriter;
 import java.io.StringWriter;
 
 public abstract class EnhancedRuntimeException extends RuntimeException {
+    private static final long serialVersionUID = 1L;
+
     public EnhancedRuntimeException() {
     }
 

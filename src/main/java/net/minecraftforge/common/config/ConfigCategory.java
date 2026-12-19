@@ -1,4 +1,4 @@
-/**
+/*
  * This software is provided under the terms of the Minecraft Forge Public
  * License v1.0.
  */
@@ -9,6 +9,7 @@ import com.google.common.base.Splitter;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableSet;
+import java.util.Objects;
 import net.minecraftforge.fml.client.config.GuiConfigEntries.IConfigEntry;
 
 import java.io.BufferedWriter;
@@ -31,8 +32,6 @@ public class ConfigCategory implements Map<String, Property>
     private String languagekey;
     private ArrayList<ConfigCategory> children = new ArrayList<ConfigCategory>();
     private Map<String, Property> properties = new TreeMap<String, Property>();
-    @SuppressWarnings("unused")
-    private int propNumber = 0;
     public final ConfigCategory parent;
     private boolean changed = false;
     private boolean requiresWorldRestart = false;
@@ -46,6 +45,7 @@ public class ConfigCategory implements Map<String, Property>
         this(name, null);
     }
 
+    @SuppressWarnings("this-escape") // Forge's constructor registers the category with its parent
     public ConfigCategory(String name, ConfigCategory parent)
     {
         this.name = name;
@@ -59,13 +59,18 @@ public class ConfigCategory implements Map<String, Property>
     @Override
     public boolean equals(Object obj)
     {
-        if (obj instanceof ConfigCategory)
+        if (obj instanceof ConfigCategory cat)
         {
-            ConfigCategory cat = (ConfigCategory)obj;
             return name.equals(cat.name) && children.equals(cat.children);
         }
 
         return false;
+    }
+
+    @Override
+    public int hashCode()
+    {
+        return Objects.hash(name, children);
     }
 
     public String getName()

@@ -40,6 +40,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Objects;
 
 /**
  * Construct a version range from a specification.
@@ -110,7 +111,7 @@ public class VersionRange
      *
      * @param spec string representation of a version or version range
      * @return a new {@link VersionRange} object that represents the spec
-     * @throws InvalidVersionSpecificationException
+     * @throws InvalidVersionSpecificationException if the spec is not a valid version or range
      *
      */
     public static VersionRange createFromVersionSpec( String spec )
@@ -334,6 +335,7 @@ public class VersionRange
         return new VersionRange( version, restrictions );
     }
 
+    @SuppressWarnings("ReferenceEquality") // checks which bound was picked, as Maven's original does
     private List<Restriction> intersection( List<Restriction> r1, List<Restriction> r2 )
     {
         List<Restriction> restrictions = new ArrayList<Restriction>( r1.size() + r2.size() );
@@ -539,19 +541,13 @@ public class VersionRange
         {
             return true;
         }
-        if ( !( obj instanceof VersionRange ) )
+        if ( !( obj instanceof VersionRange other ) )
         {
             return false;
         }
-        VersionRange other = (VersionRange) obj;
 
-        boolean equals =
-            recommendedVersion == other.recommendedVersion
-                || ( ( recommendedVersion != null ) && recommendedVersion.equals( other.recommendedVersion ) );
-        equals &=
-            restrictions == other.restrictions
-                || ( ( restrictions != null ) && restrictions.equals( other.restrictions ) );
-        return equals;
+        return Objects.equals( recommendedVersion, other.recommendedVersion )
+            && Objects.equals( restrictions, other.restrictions );
     }
 
     @Override

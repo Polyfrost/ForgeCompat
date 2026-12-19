@@ -32,14 +32,15 @@ package net.minecraftforge.fml.common.versioning;
  */
 
 import java.math.BigInteger;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Deque;
 import java.util.Iterator;
 import java.util.List;
 import java.util.ListIterator;
 import java.util.Locale;
 import java.util.Properties;
-import java.util.Stack;
 
 /**
  * Generic implementation of version comparison.
@@ -80,11 +81,13 @@ public class ComparableVersion
     private ListItem items;
 
     private interface Item
+        extends Comparable<Item>
     {
         final int INTEGER_ITEM = 0;
         final int STRING_ITEM = 1;
         final int LIST_ITEM = 2;
 
+        @Override
         int compareTo( Item item );
 
         int getType();
@@ -102,14 +105,14 @@ public class ComparableVersion
 
         private final BigInteger value;
 
-        public static final IntegerItem ZERO = new IntegerItem();
+        static final IntegerItem ZERO = new IntegerItem();
 
         private IntegerItem()
         {
             this.value = BigInteger_ZERO;
         }
 
-        public IntegerItem( String str )
+        IntegerItem( String str )
         {
             this.value = new BigInteger( str );
         }
@@ -134,20 +137,13 @@ public class ComparableVersion
                 return BigInteger_ZERO.equals( value ) ? 0 : 1; // 1.0 == 1, 1.1 > 1
             }
 
-            switch ( item.getType() )
+            return switch ( item.getType() )
             {
-                case INTEGER_ITEM:
-                    return value.compareTo( ( (IntegerItem) item ).value );
-
-                case STRING_ITEM:
-                    return 1; // 1.1 > 1-sp
-
-                case LIST_ITEM:
-                    return 1; // 1.1 > 1-1
-
-                default:
-                    throw new RuntimeException( "invalid item: " + item.getClass() );
-            }
+                case INTEGER_ITEM -> value.compareTo( ( (IntegerItem) item ).value );
+                case STRING_ITEM -> 1; // 1.1 > 1-sp
+                case LIST_ITEM -> 1; // 1.1 > 1-1
+                default -> throw new RuntimeException( "invalid item: " + item.getClass() );
+            };
         }
 
         @Override
@@ -183,22 +179,22 @@ public class ComparableVersion
 
         private String value;
 
-        public StringItem( String value, boolean followedByDigit )
+        StringItem( String value, boolean followedByDigit )
         {
             if ( followedByDigit && value.length() == 1 )
             {
                 // a1 = alpha-1, b1 = beta-1, m1 = milestone-1
                 switch ( value.charAt( 0 ) )
                 {
-                    case 'a':
+                    case 'a' -> {
                         value = "alpha";
-                        break;
-                    case 'b':
+                    }
+                    case 'b' -> {
                         value = "beta";
-                        break;
-                    case 'm':
+                    }
+                    case 'm' -> {
                         value = "milestone";
-                        break;
+                    }
                 }
             }
             this.value = ALIASES.getProperty( value , value );
@@ -225,10 +221,10 @@ public class ComparableVersion
          * or QUALIFIERS.size and then resort to lexical ordering. Most comparisons are decided by the first character,
          * so this is still fast. If more characters are needed then it requires a lexical sort anyway.
          *
-         * @param qualifier
+         * @param qualifier the qualifier to compare
          * @return an equivalent value that can be used with lexical comparison
          */
-        public static String comparableQualifier( String qualifier )
+        static String comparableQualifier( String qualifier )
         {
             int i = _QUALIFIERS.indexOf( qualifier );
 
@@ -243,20 +239,13 @@ public class ComparableVersion
                 // 1-rc < 1, 1-ga > 1
                 return comparableQualifier( value ).compareTo( RELEASE_VERSION_INDEX );
             }
-            switch ( item.getType() )
+            return switch ( item.getType() )
             {
-                case INTEGER_ITEM:
-                    return -1; // 1.any < 1.1 ?
-
-                case STRING_ITEM:
-                    return comparableQualifier( value ).compareTo( comparableQualifier( ( (StringItem) item ).value ) );
-
-                case LIST_ITEM:
-                    return -1; // 1.any < 1-1
-
-                default:
-                    throw new RuntimeException( "invalid item: " + item.getClass() );
-            }
+                case INTEGER_ITEM -> -1; // 1.any < 1.1 ?
+                case STRING_ITEM -> comparableQualifier( value ).compareTo( comparableQualifier( ( (StringItem) item ).value ) );
+                case LIST_ITEM -> -1; // 1.any < 1-1
+                default -> throw new RuntimeException( "invalid item: " + item.getClass() );
+            };
         }
 
         @Override
@@ -319,37 +308,28 @@ public class ComparableVersion
                 Item first = get( 0 );
                 return first.compareTo( null );
             }
-            switch ( item.getType() )
+            return switch ( item.getType() )
             {
-                case INTEGER_ITEM:
-                    return -1; // 1-1 < 1.0.x
-
-                case STRING_ITEM:
-                    return 1; // 1-1 > 1-sp
-
-                case LIST_ITEM:
+                case INTEGER_ITEM -> -1; // 1-1 < 1.0.x
+                case STRING_ITEM -> 1; // 1-1 > 1-sp
+                case LIST_ITEM -> {
                     Iterator<Item> left = iterator();
                     Iterator<Item> right = ( (ListItem) item ).iterator();
+                    int result = 0;
 
-                    while ( left.hasNext() || right.hasNext() )
+                    while ( result == 0 && ( left.hasNext() || right.hasNext() ) )
                     {
                         Item l = left.hasNext() ? left.next() : null;
                         Item r = right.hasNext() ? right.next() : null;
 
-                        // if this is shorter, then invert the compare and mul with -1
-                        int result = l == null ? -1 * r.compareTo( l ) : l.compareTo( r );
-
-                        if ( result != 0 )
-                        {
-                            return result;
-                        }
+                        // if this is shorter, then invert the compare
+                        result = l == null ? -Integer.signum( r.compareTo( l ) ) : l.compareTo( r );
                     }
 
-                    return 0;
-
-                default:
-                    throw new RuntimeException( "invalid item: " + item.getClass() );
-            }
+                    yield result;
+                }
+                default -> throw new RuntimeException( "invalid item: " + item.getClass() );
+            };
         }
 
         @Override
@@ -384,7 +364,7 @@ public class ComparableVersion
 
         ListItem list = items;
 
-        Stack<Item> stack = new Stack<Item>();
+        Deque<Item> stack = new ArrayDeque<>();
         stack.push( list );
 
         boolean isDigit = false;
@@ -427,7 +407,9 @@ public class ComparableVersion
                     {
                         // new ListItem only if previous were digits and new char is a digit,
                         // ie need to differentiate only 1.1 from 1-1
-                        list.add( list = new ListItem() );
+                        ListItem child = new ListItem();
+                        list.add( child );
+                        list = child;
 
                         stack.push( list );
                     }
@@ -489,7 +471,7 @@ public class ComparableVersion
     @Override
     public boolean equals( Object o )
     {
-        return ( o instanceof ComparableVersion ) && canonical.equals( ( (ComparableVersion) o ).canonical );
+        return ( o instanceof ComparableVersion other ) && canonical.equals( other.canonical );
     }
 
     @Override

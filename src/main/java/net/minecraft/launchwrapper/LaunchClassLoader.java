@@ -17,6 +17,7 @@ import java.util.concurrent.ConcurrentHashMap;
 public class LaunchClassLoader extends URLClassLoader {
     private final List<URL> sources = new ArrayList<>();
     private final List<IClassTransformer> transformers = new ArrayList<>();
+    @SuppressWarnings("UnusedVariable") // coremods read it by reflection
     private final Map<String, Class<?>> cachedClasses = new ConcurrentHashMap<>();
     private final Set<String> invalidClasses = ConcurrentHashMap.newKeySet();
 
@@ -24,6 +25,7 @@ public class LaunchClassLoader extends URLClassLoader {
         super(new URL[0], LaunchClassLoader.class.getClassLoader());
     }
 
+    @SuppressWarnings("this-escape") // URLClassLoader.addURL only records the URL
     public LaunchClassLoader(URL[] sources) {
         this();
         for (URL url : sources) addURL(url);

@@ -11,7 +11,6 @@ public class GuiIngameForge extends Gui {
             renderAir = true, renderExperiance = true, renderJumpBar = true, renderObjective = true;
     public static int left_height = 39;
     public static int right_height = 39;
-    private RenderGameOverlayEvent eventParent;
 
     public GuiIngameForge(Minecraft minecraft) {
         super(minecraft);
