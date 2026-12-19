@@ -1,9 +1,11 @@
 package org.polyfrost.forgecompat.mixin;
 
+import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.gui.components.Button;
 import net.minecraftforge.client.ClientCommandHandler;
 import net.minecraftforge.client.event.GuiScreenEvent;
@@ -45,9 +47,9 @@ public abstract class ScreenMixin {
         if (equals(minecraft.screen)) MinecraftForge.EVENT_BUS.post(new GuiScreenEvent.ActionPerformedEvent.Post(screen, button, buttons));
     }
 
-    @Inject(method = "sendChatMessage(Ljava/lang/String;Z)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;sendChat(Ljava/lang/String;)V"), cancellable = true)
-    private void forgecompat$clientCommand(String message, boolean addToHistory, CallbackInfo ci) {
-        if (ClientCommandHandler.instance.run(minecraft.player, message) != 0) ci.cancel();
+    @WrapWithCondition(method = "sendChatMessage(Ljava/lang/String;Z)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;sendChat(Ljava/lang/String;)V"))
+    private boolean forgecompat$clientCommand(LocalPlayer player, String message) {
+        return ClientCommandHandler.instance.run(player, message) == 0;
     }
 
     @WrapOperation(method = "handleInputs", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/Screen;handleKeyboard()V"))

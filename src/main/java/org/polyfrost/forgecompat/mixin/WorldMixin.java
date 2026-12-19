@@ -1,5 +1,7 @@
 package org.polyfrost.forgecompat.mixin;
 
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
@@ -11,19 +13,19 @@ import net.minecraft.world.chunk.WorldChunk;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.entity.EntityJoinWorldEvent;
 import org.polyfrost.forgecompat.Hooks;
+import org.polyfrost.lint.annotations.AllowInjector;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(Level.class)
 public class WorldMixin {
-    @Inject(method = "addEntity", at = @At("HEAD"), cancellable = true)
-    private void forgecompat$entityJoin(Entity entity, CallbackInfoReturnable<Boolean> cir) {
-        if (Hooks.isSceneWorld((Level) (Object) this)) return;
-        if (MinecraftForge.EVENT_BUS.post(new EntityJoinWorldEvent(entity, (Level) (Object) this)) && !(entity instanceof Player)) cir.setReturnValue(false);
+    @WrapMethod(method = "addEntity")
+    private boolean forgecompat$entityJoin(Entity entity, Operation<Boolean> original) {
+        Level world = (Level) (Object) this;
+        if (!Hooks.isSceneWorld(world) && MinecraftForge.EVENT_BUS.post(new EntityJoinWorldEvent(entity, world)) && !(entity instanceof Player)) return false;
+        return original.call(entity);
     }
 
+    @AllowInjector.MixinMemberPrefix(reason = "Forge API member: Forge mods call it by this name")
     public float getSunBrightnessFactor(float tickDelta) {
         Level world = (Level) (Object) this;
         float f = 1.0F - (Mth.cos(world.getTimeOfDay(tickDelta) * (float) Math.PI * 2.0F) * 2.0F + 0.5F);
@@ -34,16 +36,19 @@ public class WorldMixin {
         return f;
     }
 
+    @AllowInjector.MixinMemberPrefix(reason = "Forge API member: Forge mods call it by this name")
     public boolean isSideSolid(BlockPos pos, Direction side) {
         return isSideSolid(pos, side, false);
     }
 
+    @AllowInjector.MixinMemberPrefix(reason = "Forge API member: Forge mods call it by this name")
     public boolean isSideSolid(BlockPos pos, Direction side, boolean defaultValue) {
         Level world = (Level) (Object) this;
         if (!world.isChunkLoaded(pos, false)) return defaultValue;
         return world.getBlockState(pos).getBlock().isCube();
     }
 
+    @AllowInjector.MixinMemberPrefix(reason = "Forge API member: Forge mods call it by this name")
     public void markAndNotifyBlock(BlockPos pos, WorldChunk chunk, BlockState oldState, BlockState newState, int flags) {
         Level world = (Level) (Object) this;
         if ((flags & 2) != 0 && (!world.isClient || (flags & 4) == 0)) world.notifyBlockChanged(pos);

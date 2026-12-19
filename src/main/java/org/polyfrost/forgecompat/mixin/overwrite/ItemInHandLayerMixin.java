@@ -17,13 +17,13 @@ import org.spongepowered.asm.mixin.injection.At;
 @Mixin(ItemInHandLayer.class)
 public class ItemInHandLayerMixin {
     @ModifyExpressionValue(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;getDisplayItemInHand()Lnet/minecraft/world/item/ItemStack;"))
-    private ItemStack forgecompat$silentHotbarItem(ItemStack original, @Local(argsOnly = true) LivingEntity entity) {
+    private ItemStack forgecompat$silentHotbarItem(ItemStack original, LivingEntity entity) {
         return OverwriteHooks.heldItem(entity, original);
     }
 
     @WrapOperation(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/render/model/entity/HumanoidModel;translateRightArm(F)V"))
-    private void forgecompat$blockingArm(HumanoidModel model, float scale, Operation<Void> original, @Local(argsOnly = true) LivingEntity entity, @Local ItemStack stack) {
-        if (!(entity instanceof Player player) || !player.isSwordBlocking() && !OverwriteHooks.forceBlocking(player, stack)) {
+    private void forgecompat$blockingArm(HumanoidModel model, float scale, Operation<Void> original, LivingEntity entity, @Local ItemStack stack) {
+        if (!(entity instanceof Player player) || (!player.isSwordBlocking() && !OverwriteHooks.forceBlocking(player, stack))) {
             original.call(model, scale);
             return;
         }

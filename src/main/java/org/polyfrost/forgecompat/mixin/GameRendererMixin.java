@@ -2,6 +2,7 @@ package org.polyfrost.forgecompat.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
@@ -17,7 +18,6 @@ import net.minecraftforge.client.IRenderHandler;
 import net.minecraftforge.client.event.EntityViewRenderEvent;
 import net.minecraftforge.client.event.GuiScreenEvent;
 import net.minecraftforge.common.MinecraftForge;
-import org.polyfrost.forgecompat.ForgeDimension;
 import org.polyfrost.forgecompat.Hooks;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -44,12 +44,11 @@ public abstract class GameRendererMixin {
     @Unique
     private boolean forgecompat$normalFog;
 
-    @Inject(method = "renderSnowAndRain(F)V", at = @At("HEAD"), cancellable = true)
-    private void forgecompat$weatherRenderer(float tickDelta, CallbackInfo ci) {
-        IRenderHandler renderer = ((ForgeDimension) minecraft.level.dimension).getWeatherRenderer();
-        if (renderer == null) return;
-        renderer.render(tickDelta, minecraft.level, minecraft);
-        ci.cancel();
+    @WrapMethod(method = "renderSnowAndRain(F)V")
+    private void forgecompat$inline$weatherRenderer(float tickDelta, Operation<Void> original) {
+        IRenderHandler renderer = minecraft.level.dimension.getWeatherRenderer();
+        if (renderer != null) renderer.render(tickDelta, minecraft.level, minecraft);
+        else original.call(tickDelta);
     }
 
     @Inject(method = "setupFog", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Camera;getBlockInside(Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/Entity;F)Lnet/minecraft/world/level/block/Block;", shift = At.Shift.AFTER))
@@ -98,7 +97,7 @@ public abstract class GameRendererMixin {
     }
 
     @WrapOperation(method = "setupClearColor", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/platform/GlStateManager;clearColor(FFFF)V"))
-    private void forgecompat$fogColors(float red, float green, float blue, float alpha, Operation<Void> original, @Local(argsOnly = true) float tickDelta) {
+    private void forgecompat$fogColors(float red, float green, float blue, float alpha, Operation<Void> original, float tickDelta) {
         if (MinecraftForge.EVENT_BUS.hasListeners(EntityViewRenderEvent.FogColors.class) && !Hooks.isSceneWorld(minecraft.level)) {
             Entity entity = minecraft.getCameraEntity();
             Block block = Camera.getBlockInside(minecraft.level, entity, tickDelta);

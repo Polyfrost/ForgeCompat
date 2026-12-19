@@ -12,6 +12,7 @@
     "preLaunch": ["org.polyfrost.forgecompat.ForgeCompat"]
   },
   "mixins": ["forgecompat.mixins.json"],
+  "accessWidener": "forgecompat.ct",
   "jars": [{"file": "META-INF/jars/viafabric-stub.jar"}, {"file": "META-INF/jars/creamykeys-stub.jar"}],
   "depends": {
     "fabricloader": ">=${loader_version}",
