@@ -32,6 +32,7 @@ import org.objectweb.asm.ClassReader;
 import org.objectweb.asm.ClassVisitor;
 import org.objectweb.asm.ClassWriter;
 import org.objectweb.asm.FieldVisitor;
+import org.objectweb.asm.Handle;
 import org.objectweb.asm.Label;
 import org.objectweb.asm.MethodVisitor;
 import org.objectweb.asm.Opcodes;
@@ -318,6 +319,7 @@ public class ForgeCompat implements PreLaunchEntrypoint {
         field.set(delegate, Proxy.newProxyInstance(IMixinTransformer.class.getClassLoader(), new Class<?>[]{IMixinTransformer.class}, (proxy, method, args) -> {
             boolean transform = method.getName().equals("transformClassBytes");
             if (transform && ILLEGAL_CLASS_LOADS.contains((String) args[0])) return null;
+            Map<Handle, Handle> redirects = Map.of();
             if (transform && args[2] instanceof byte[] bytes) {
                 String name = (String) args[0];
                 if (FORGE_CLASSES.contains(name)) {
@@ -327,6 +329,8 @@ public class ForgeCompat implements PreLaunchEntrypoint {
                     if (mappings().intToNotch.containsKey(internal) || internal.startsWith("net/minecraftforge/")) {
                         byte[] out = transform(internal, bytes);
                         if (out != null) {
+                            redirects = CallRedirects.find(bytes, out, owner -> FORGE_CLASSES.contains(owner.replace('/', '.')));
+                            if (!redirects.isEmpty()) out = CallRedirects.apply(out, CallRedirects.invert(redirects));
                             TransformerPlugin.refreshFrames(internal, out);
                             args[2] = bytes = out;
                         }
@@ -335,7 +339,8 @@ public class ForgeCompat implements PreLaunchEntrypoint {
                 }
             }
             try {
-                return method.invoke(mixin, args);
+                Object result = method.invoke(mixin, args);
+                return result instanceof byte[] out && !redirects.isEmpty() ? CallRedirects.apply(out, redirects) : result;
             } catch (InvocationTargetException e) {
                 if (transform && e.getCause() instanceof IllegalClassLoadError) {
                     ILLEGAL_CLASS_LOADS.add((String) args[0]);
