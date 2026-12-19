@@ -144,6 +144,7 @@ public final class LegacyOneConfig {
             addCallback(option, runnable);
         }
 
+        @SuppressWarnings("deprecation") // the replacement is experimental and missing from older OneConfig releases
         public void open() {
             OneConfigUI.open(OneConfigPages.modConfig(id));
         }
@@ -181,6 +182,7 @@ public final class LegacyOneConfig {
             }
         }
 
+        @SuppressWarnings("BadInstanceof") // instanceof is the null check that binds each annotation
         private void collect(Tree tree, Object owner, Class<?> stop, String category, String subcategory, String prefix) {
             for (Class<?> cls = owner.getClass(); cls != stop && cls != Object.class; cls = cls.getSuperclass()) {
                 for (Field f : cls.getDeclaredFields()) {
@@ -373,7 +375,7 @@ public final class LegacyOneConfig {
         return description.isEmpty() ? null : description;
     }
 
-    @SuppressWarnings({"unchecked", "rawtypes"})
+    @SuppressWarnings({"unchecked", "rawtypes"}) // the field's type is only known at runtime
     private static Property<?> property(String id, String title, String description, Field f, Object owner) {
         f.setAccessible(true);
         Supplier getter = () -> get(f, owner);

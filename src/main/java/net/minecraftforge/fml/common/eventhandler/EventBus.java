@@ -74,6 +74,7 @@ public class EventBus {
         }
     }
 
+    @SuppressWarnings("ReferenceEquality") // listeners belong to one object instance
     public void unregister(Object target) {
         listeners.removeIf(listener -> listener.target == target);
         byType = new ConcurrentHashMap<>();

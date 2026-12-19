@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "forgecompat",
-  "version": "${version}",
+  "version": "${mod_version}",
   "name": "Forge Compat",
   "license": "GPL-3.0-only",
   "environment": "client",
@@ -12,6 +12,7 @@
     "preLaunch": ["org.polyfrost.forgecompat.ForgeCompat"]
   },
   "mixins": ["forgecompat.mixins.json"],
+  "accessWidener": "forgecompat.ct",
   "jars": [{"file": "META-INF/jars/viafabric-stub.jar"}, {"file": "META-INF/jars/creamykeys-stub.jar"}],
   "depends": {
     "fabricloader": ">=${loader_version}",

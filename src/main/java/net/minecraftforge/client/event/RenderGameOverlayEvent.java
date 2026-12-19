@@ -56,12 +56,14 @@ public class RenderGameOverlayEvent extends Event {
         public final ArrayList<String> left;
         public final ArrayList<String> right;
 
+        @SuppressWarnings("NonApiType") // Forge API signature that Forge mods link against
         public Text(float partialTicks, Window resolution, ArrayList<String> left, ArrayList<String> right) {
             super(partialTicks, resolution, ElementType.TEXT);
             this.left = left;
             this.right = right;
         }
 
+        @SuppressWarnings("NonApiType") // Forge API signature that Forge mods link against
         public Text(RenderGameOverlayEvent parent, ArrayList<String> left, ArrayList<String> right) {
             this(parent.partialTicks, parent.resolution, left, right);
         }

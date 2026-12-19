@@ -2,7 +2,7 @@ package net.minecraftforge.common;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.world.ServerWorld;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.dimension.Dimension;
 
 import java.io.File;
@@ -12,17 +12,17 @@ public class DimensionManager {
     private static final Integer[] VANILLA = {0, -1, 1};
 
     private static MinecraftServer server() {
-        return Minecraft.getInstance().getServer();
+        return Minecraft.getInstance().getSingleplayerServer();
     }
 
-    public static ServerWorld getWorld(int id) {
+    public static ServerLevel getWorld(int id) {
         MinecraftServer server = server();
         return server == null ? null : server.getWorld(id);
     }
 
-    public static ServerWorld[] getWorlds() {
+    public static ServerLevel[] getWorlds() {
         MinecraftServer server = server();
-        return server == null || server.worlds == null ? new ServerWorld[0] : server.worlds;
+        return server == null || server.worlds == null ? new ServerLevel[0] : server.worlds;
     }
 
     public static Integer[] getIDs() {
@@ -46,7 +46,7 @@ public class DimensionManager {
     }
 
     public static File getCurrentSaveRootDirectory() {
-        ServerWorld world = getWorld(0);
+        ServerLevel world = getWorld(0);
         return world == null ? null : world.getStorage().getDirectory();
     }
 }

@@ -1,13 +1,13 @@
 package net.minecraftforge.fml.common.registry;
 
-import net.minecraft.resource.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 public interface RegistryDelegate<T> {
     T get();
 
     String name();
 
-    Identifier getResourceName();
+    ResourceLocation getResourceName();
 
     Class<T> type();
 }

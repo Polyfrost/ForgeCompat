@@ -3,6 +3,7 @@ package org.polyfrost.forgecompat.mixin;
 import net.minecraft.world.dimension.Dimension;
 import net.minecraftforge.client.IRenderHandler;
 import org.polyfrost.forgecompat.ForgeDimension;
+import org.polyfrost.lint.annotations.AllowInjector;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 
@@ -15,34 +16,41 @@ public class DimensionMixin implements ForgeDimension {
     @Unique
     private IRenderHandler forgecompat$weatherRenderer;
 
+    @AllowInjector.MixinMemberPrefix(reason = "Forge API member: Forge mods call it by this name")
     public String getSaveFolder() {
         int id = ((Dimension) (Object) this).getId();
         return id == 0 ? null : "DIM" + id;
     }
 
     @Override
+    @AllowInjector.MixinMemberPrefix(reason = "Forge API member: Forge mods call it by this name")
     public IRenderHandler getSkyRenderer() {
         return forgecompat$skyRenderer;
     }
 
+    @AllowInjector.MixinMemberPrefix(reason = "Forge API member: Forge mods call it by this name")
     public void setSkyRenderer(IRenderHandler renderer) {
         forgecompat$skyRenderer = renderer;
     }
 
     @Override
+    @AllowInjector.MixinMemberPrefix(reason = "Forge API member: Forge mods call it by this name")
     public IRenderHandler getCloudRenderer() {
         return forgecompat$cloudRenderer;
     }
 
+    @AllowInjector.MixinMemberPrefix(reason = "Forge API member: Forge mods call it by this name")
     public void setCloudRenderer(IRenderHandler renderer) {
         forgecompat$cloudRenderer = renderer;
     }
 
     @Override
+    @AllowInjector.MixinMemberPrefix(reason = "Forge API member: Forge mods call it by this name")
     public IRenderHandler getWeatherRenderer() {
         return forgecompat$weatherRenderer;
     }
 
+    @AllowInjector.MixinMemberPrefix(reason = "Forge API member: Forge mods call it by this name")
     public void setWeatherRenderer(IRenderHandler renderer) {
         forgecompat$weatherRenderer = renderer;
     }

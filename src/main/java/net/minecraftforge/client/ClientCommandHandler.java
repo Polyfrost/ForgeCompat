@@ -5,9 +5,9 @@ import net.minecraft.server.command.exception.CommandException;
 import net.minecraft.server.command.exception.IncorrectUsageException;
 import net.minecraft.server.command.handler.CommandRegistry;
 import net.minecraft.server.command.source.CommandSource;
-import net.minecraft.text.Formatting;
-import net.minecraft.text.Text;
-import net.minecraft.text.TranslatableText;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.CommandEvent;
 
@@ -46,9 +46,9 @@ public class ClientCommandHandler extends CommandRegistry {
         return -1;
     }
 
-    private static Text error(String key, Object... args) {
-        TranslatableText text = new TranslatableText(key, args);
-        text.getStyle().setColor(Formatting.RED);
+    private static Component error(String key, Object... args) {
+        TranslatableContents text = new TranslatableContents(key, args);
+        text.getStyle().setColor(ChatFormatting.RED);
         return text;
     }
 }

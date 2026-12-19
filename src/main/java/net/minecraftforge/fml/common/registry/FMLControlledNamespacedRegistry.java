@@ -1,23 +1,24 @@
 package net.minecraftforge.fml.common.registry;
 
-import net.minecraft.resource.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.registry.IdRegistry;
 
 import java.util.Iterator;
 import java.util.Set;
 
-public class FMLControlledNamespacedRegistry<I> extends IdRegistry<Identifier, I> {
-    private final IdRegistry<Identifier, I> delegate;
+public class FMLControlledNamespacedRegistry<I> extends IdRegistry<ResourceLocation, I> {
+    private final IdRegistry<ResourceLocation, I> delegate;
 
-    public FMLControlledNamespacedRegistry(IdRegistry<Identifier, I> delegate) {
+    public FMLControlledNamespacedRegistry(IdRegistry<ResourceLocation, I> delegate) {
         this.delegate = delegate;
     }
 
-    public Identifier getNameForObject(Object thing) {
+    @SuppressWarnings("unchecked") // Forge API takes Object; callers pass registry entries
+    public ResourceLocation getNameForObject(Object thing) {
         return delegate.getKey((I) thing);
     }
 
-    public I getObject(Identifier name) {
+    public I getObject(ResourceLocation name) {
         return delegate.get(name);
     }
 
@@ -25,7 +26,7 @@ public class FMLControlledNamespacedRegistry<I> extends IdRegistry<Identifier, I
         return delegate.get(id);
     }
 
-    public int getId(Identifier name) {
+    public int getId(ResourceLocation name) {
         I thing = delegate.get(name);
         return thing == null ? -1 : delegate.getId(thing);
     }
@@ -39,17 +40,17 @@ public class FMLControlledNamespacedRegistry<I> extends IdRegistry<Identifier, I
     }
 
     @Override
-    public I get(Identifier key) {
+    public I get(ResourceLocation key) {
         return delegate.get(key);
     }
 
     @Override
-    public Identifier getKey(I value) {
+    public ResourceLocation getKey(I value) {
         return delegate.getKey(value);
     }
 
     @Override
-    public boolean containsKey(Identifier key) {
+    public boolean containsKey(ResourceLocation key) {
         return delegate.containsKey(key);
     }
 
@@ -69,7 +70,7 @@ public class FMLControlledNamespacedRegistry<I> extends IdRegistry<Identifier, I
     }
 
     @Override
-    public Set<Identifier> keySet() {
+    public Set<ResourceLocation> keySet() {
         return delegate.keySet();
     }
 }

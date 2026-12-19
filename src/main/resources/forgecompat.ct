@@ -1,0 +1,5 @@
+classTweaker v1 named
+
+accessible field net/minecraft/client/sounds/SoundManager engine Lnet/minecraft/client/sounds/SoundEngine;
+
+inject-interface net/minecraft/world/dimension/Dimension org/polyfrost/forgecompat/ForgeDimension

@@ -1,7 +1,7 @@
 package net.minecraftforge.client.model.pipeline;
 
 import net.minecraft.client.render.model.block.BakedQuad;
-import net.minecraft.client.render.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.BufferBuilder;
 
 public class LightUtil {
     public static void renderQuadColor(BufferBuilder buffer, BakedQuad quad, int color) {

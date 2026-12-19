@@ -1,6 +1,6 @@
 package org.polyfrost.forgecompat;
 
-import net.minecraft.entity.Entity;
+import net.minecraft.world.entity.Entity;
 
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;

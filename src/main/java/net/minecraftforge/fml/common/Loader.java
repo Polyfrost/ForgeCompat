@@ -43,7 +43,7 @@ public class Loader {
     }
 
     public boolean hasReachedState(LoaderState state) {
-        return ForgeCompat.loaderState().ordinal() >= state.ordinal();
+        return ForgeCompat.loaderState().compareTo(state) >= 0;
     }
 
     public boolean isInState(LoaderState state) {

@@ -127,7 +127,7 @@ public class ForgeCompat implements PreLaunchEntrypoint {
     private static final String FORGE_DRAW_SCREEN = "Lnet/minecraftforge/client/ForgeHooksClient;drawScreen(Lnet/minecraft/client/gui/GuiScreen;IIF)V";
     private static final String FORGE_FONT_COLOR = "Lnet/minecraft/client/gui/FontRenderer;setColor(FFFF)V";
     private static final String FORGE_ITEM_STACK = "<init>(Lnet/minecraft/item/Item;IILnet/minecraft/nbt/NBTTagCompound;)V";
-    private static final String MOD_DESC ="L" + Mod.class.getName().replace('.', '/') + ";";
+    private static final String MOD_DESC = "L" + Mod.class.getName().replace('.', '/') + ";";
     private static final String OVERWRITE_MIXINS = "net/ccbluex/liquidbounce/injection/forge/mixins/";
     // Fabric mods can't inject into an overwritten method, so these are stripped and redone as injectors in mixin.overwrite
     static final Map<String, Set<String>> REPLACED_OVERWRITES = Map.of(
@@ -375,7 +375,7 @@ public class ForgeCompat implements PreLaunchEntrypoint {
         if (instance != null) return instance;
         String factory = GUI_FACTORIES.get(modid);
         if (factory == null) return null;
-        instance = (IModGuiFactory) Class.forName(factory, true, ForgeCompat.class.getClassLoader()).getDeclaredConstructor().newInstance();
+        instance = Class.forName(factory, true, ForgeCompat.class.getClassLoader()).asSubclass(IModGuiFactory.class).getDeclaredConstructor().newInstance();
         instance.initialize(Minecraft.getInstance());
         GUI_FACTORY_INSTANCES.put(modid, instance);
         return instance;
@@ -402,7 +402,7 @@ public class ForgeCompat implements PreLaunchEntrypoint {
             }
             try {
                 byte[] out = transformer.transform(notch.replace('/', '.'), mcp.replace('/', '.'), bytes);
-                if (out != bytes && !Arrays.equals(out, bytes)) changed = true;
+                if (!Arrays.equals(out, bytes)) changed = true;
                 bytes = out;
             } catch (Throwable t) {
                 LOGGER.error("Forge transformer {} failed on {}", transformer.getClass().getName(), mcp, t);
@@ -551,6 +551,7 @@ public class ForgeCompat implements PreLaunchEntrypoint {
                 if (value != null) return value;
             }
         } catch (NoSuchFieldException ignored) {
+            // no singleton field, so construct it below
         }
         Constructor<?> constructor = type.getDeclaredConstructor();
         constructor.setAccessible(true);
@@ -579,6 +580,7 @@ public class ForgeCompat implements PreLaunchEntrypoint {
                 return;
             }
         } catch (ZipException | FileNotFoundException ignored) {
+            // not a jar, or already gone
         } catch (IOException e) {
             LOGGER.error("Failed to load Forge mod {} added at runtime", jar.getFileName(), e);
             return;
@@ -587,7 +589,7 @@ public class ForgeCompat implements PreLaunchEntrypoint {
     }
 
     static void scanMods(ZipFile zip, Path source) throws IOException {
-        for (Enumeration<? extends ZipEntry> it = zip.entries(); it.hasMoreElements(); ) {
+        for (Enumeration<? extends ZipEntry> it = zip.entries(); it.hasMoreElements();) {
             ZipEntry entry = it.nextElement();
             if (!entry.getName().endsWith(".class")) continue;
             addForgeClass(entry.getName());
@@ -667,7 +669,7 @@ public class ForgeCompat implements PreLaunchEntrypoint {
 
     static Map<String, byte[]> readJar(ZipFile zip) throws IOException {
         Map<String, byte[]> entries = new LinkedHashMap<>();
-        for (Enumeration<? extends ZipEntry> it = zip.entries(); it.hasMoreElements(); ) {
+        for (Enumeration<? extends ZipEntry> it = zip.entries(); it.hasMoreElements();) {
             ZipEntry entry = it.nextElement();
             if (entry.isDirectory()) continue;
             try (InputStream in = zip.getInputStream(entry)) {
@@ -680,7 +682,7 @@ public class ForgeCompat implements PreLaunchEntrypoint {
     static Map<String, byte[]> readJar(byte[] jar) throws IOException {
         Map<String, byte[]> entries = new LinkedHashMap<>();
         try (ZipInputStream in = new ZipInputStream(new ByteArrayInputStream(jar))) {
-            for (ZipEntry entry; (entry = in.getNextEntry()) != null; ) {
+            for (ZipEntry entry; (entry = in.getNextEntry()) != null;) {
                 if (!entry.isDirectory()) entries.put(entry.getName(), readAll(in));
             }
         }
@@ -689,7 +691,7 @@ public class ForgeCompat implements PreLaunchEntrypoint {
 
     static void remapJar(Map<String, byte[]> entries, Path source, Path out, FileTime mtime) throws IOException {
         Mappings mappings = mappings();
-        entries.keySet().removeIf(name -> name.startsWith("META-INF/") && (name.endsWith(".SF") || name.endsWith(".RSA") || name.endsWith(".DSA"))
+        entries.keySet().removeIf(name -> (name.startsWith("META-INF/") && (name.endsWith(".SF") || name.endsWith(".RSA") || name.endsWith(".DSA")))
                 || name.startsWith("org/spongepowered/") || name.startsWith("org/objectweb/asm/") || name.startsWith("META-INF/services/org.spongepowered.") || name.equals("META-INF/services/javax.annotation.processing.Processor"));
         mappings.modClasses.clear();
         mappings.mixinTargets.clear();
@@ -813,7 +815,7 @@ public class ForgeCompat implements PreLaunchEntrypoint {
 
     private static byte[] remapRefmap(byte[] bytes, Mappings mappings) {
         Matcher matcher = REFMAP_VALUE.matcher(new String(bytes, StandardCharsets.UTF_8));
-        StringBuffer out = new StringBuffer();
+        StringBuilder out = new StringBuilder();
         while (matcher.find()) matcher.appendReplacement(out, Matcher.quoteReplacement(matcher.group(1) + mappings.mapReference(matcher.group(2)) + "\""));
         matcher.appendTail(out);
         return out.toString().getBytes(StandardCharsets.UTF_8);
@@ -840,7 +842,7 @@ public class ForgeCompat implements PreLaunchEntrypoint {
     static byte[] readAll(InputStream in) throws IOException {
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         byte[] buffer = new byte[8192];
-        for (int n; (n = in.read(buffer)) != -1; ) out.write(buffer, 0, n);
+        for (int n; (n = in.read(buffer)) != -1;) out.write(buffer, 0, n);
         return out.toByteArray();
     }
 
@@ -895,7 +897,7 @@ public class ForgeCompat implements PreLaunchEntrypoint {
                     value = "L" + mappings().mcpToRuntime("net/minecraft/client/renderer/GlStateManager") + ";" + mappings().srgToRuntime("func_179131_c") + "(FFFF)V";
                 } else if (FORGE_ITEM_STACK.equals(value)) {
                     value = "<init>(L" + mappings().mcpToRuntime("net/minecraft/item/Item") + ";II)V";
-                } else if (value instanceof String s && (s.contains("net/minecraftforge/") || s.contains("net/minecraft/") && !mappings().refmapKeys.contains(s))) {
+                } else if (value instanceof String s && (s.contains("net/minecraftforge/") || (s.contains("net/minecraft/") && !mappings().refmapKeys.contains(s)))) {
                     // targets on Forge-added members are left out of refmaps, so their MCP class names are mapped here
                     Matcher matcher = DESC_CLASS.matcher(s);
                     StringBuilder out = new StringBuilder();
@@ -974,7 +976,7 @@ public class ForgeCompat implements PreLaunchEntrypoint {
         }
 
         private String outerInstance(String owner, String name, String desc) {
-            if (mixinTarget == null || !owner.equals(this.name) || !name.startsWith("this$") && !mappings().capturedFields.contains(owner + "/" + name)) return name;
+            if (mixinTarget == null || !owner.equals(this.name) || (!name.startsWith("this$") && !mappings().capturedFields.contains(owner + "/" + name))) return name;
             String mapped = mappings().fieldByDesc(mixinTarget, desc);
             return mapped == null ? name : mapped;
         }
@@ -998,7 +1000,7 @@ public class ForgeCompat implements PreLaunchEntrypoint {
                 @Override
                 public void visitEnd() {
                     if (mixinTarget != null && (access & Opcodes.ACC_PRIVATE) == 0 && (isOverwrite(visibleAnnotations) || isOverwrite(invisibleAnnotations))) {
-                        access = access & ~Opcodes.ACC_PROTECTED | Opcodes.ACC_PUBLIC;
+                        access = (access & ~Opcodes.ACC_PROTECTED) | Opcodes.ACC_PUBLIC;
                     }
                     LegacyBytecode.apply(this);
                     accept(hooks(access, name, desc, signature, exceptions.toArray(new String[0])));
@@ -1071,31 +1073,33 @@ public class ForgeCompat implements PreLaunchEntrypoint {
                         super.visitMethodInsn(Opcodes.INVOKESTATIC, HOOKS, "getDeclaredField", "(Ljava/lang/Class;Ljava/lang/String;)Ljava/lang/reflect/Field;", false);
                     } else if (opcode == Opcodes.INVOKEVIRTUAL && owner.equals("java/lang/Class") && name.equals("getDeclaredMethod")) {
                         super.visitMethodInsn(Opcodes.INVOKESTATIC, HOOKS, "getDeclaredMethod", "(Ljava/lang/Class;Ljava/lang/String;[Ljava/lang/Class;)Ljava/lang/reflect/Method;", false);
-                    } else if ((opcode == Opcodes.INVOKEVIRTUAL || opcode == Opcodes.INVOKEINTERFACE) && mappings().intToNotch.containsKey(owner) && Hooks.FORGE_METHODS.contains(name + "/" + Type.getArgumentCount(desc))
-                            && !desc.startsWith("(I)")) {
-                        super.visitMethodInsn(Opcodes.INVOKESTATIC, HOOKS, name, "(Ljava/lang/Object;" + desc.substring(1), false);
-                    } else if (opcode == Opcodes.INVOKESPECIAL && owner.equals(creativeTab) && name.equals("<init>") && desc.equals("(Ljava/lang/String;)V")) {
-                        super.visitMethodInsn(Opcodes.INVOKESTATIC, HOOKS, "nextCreativeTabId", "()I", false);
-                        super.visitInsn(Opcodes.SWAP);
-                        super.visitMethodInsn(opcode, owner, name, "(ILjava/lang/String;)V", itf);
-                        extraStack = 1;
-                    } else if (owner.equals("org/spongepowered/asm/mixin/Mixins") && name.equals("addConfiguration") && desc.equals("(Ljava/lang/String;)V")) {
-                        super.visitMethodInsn(Opcodes.INVOKESTATIC, "org/polyfrost/forgecompat/ForgeCompat", "addMixinConfig", desc, false);
-                    } else if (DROPPED_MIXIN_CALLS.contains(owner + "." + name)) {
-                        for (Type arg : reverse(Type.getArgumentTypes(desc))) super.visitInsn(arg.getSize() == 2 ? Opcodes.POP2 : Opcodes.POP);
-                        if (opcode != Opcodes.INVOKESTATIC) super.visitInsn(Opcodes.POP);
-                        pushDefault(Type.getReturnType(desc));
-                    } else if (owner.equals("org/apache/logging/log4j/spi/LoggerContext") && name.equals("getLogger") && desc.endsWith(")Lorg/apache/logging/log4j/Logger;")) {
-                        super.visitMethodInsn(opcode, owner, name, desc.replace(")Lorg/apache/logging/log4j/Logger;", ")Lorg/apache/logging/log4j/spi/ExtendedLogger;"), itf);
-                    } else if (opcode == Opcodes.INVOKEVIRTUAL && owner.equals("java/security/ProtectionDomain") && name.equals("getCodeSource")) {
-                        super.visitMethodInsn(Opcodes.INVOKESTATIC, HOOKS, name, "(Ljava/security/ProtectionDomain;)Ljava/security/CodeSource;", false);
-                    } else if (opcode == Opcodes.INVOKESTATIC && owner.equals("javax/swing/UIManager") && name.equals("setLookAndFeel")) {
-                        super.visitMethodInsn(opcode, HOOKS, name, desc, false);
-                    } else if (opcode == Opcodes.INVOKESTATIC && owner.equals(spawnEgg) && name.equals("getEntityName")) {
-                        super.visitMethodInsn(opcode, HOOKS, name, desc, false);
-                    } else {
-                        super.visitMethodInsn(opcode, owner, name, desc, itf);
-                    }
+                    } else
+                        if ((opcode == Opcodes.INVOKEVIRTUAL || opcode == Opcodes.INVOKEINTERFACE) && mappings().intToNotch.containsKey(owner) && Hooks.FORGE_METHODS.contains(name + "/" + Type.getArgumentCount(desc))
+                                && !desc.startsWith("(I)")) {
+                                    super.visitMethodInsn(Opcodes.INVOKESTATIC, HOOKS, name, "(Ljava/lang/Object;" + desc.substring(1), false);
+                                } else
+                            if (opcode == Opcodes.INVOKESPECIAL && owner.equals(creativeTab) && name.equals("<init>") && desc.equals("(Ljava/lang/String;)V")) {
+                                super.visitMethodInsn(Opcodes.INVOKESTATIC, HOOKS, "nextCreativeTabId", "()I", false);
+                                super.visitInsn(Opcodes.SWAP);
+                                super.visitMethodInsn(opcode, owner, name, "(ILjava/lang/String;)V", itf);
+                                extraStack = 1;
+                            } else if (owner.equals("org/spongepowered/asm/mixin/Mixins") && name.equals("addConfiguration") && desc.equals("(Ljava/lang/String;)V")) {
+                                super.visitMethodInsn(Opcodes.INVOKESTATIC, "org/polyfrost/forgecompat/ForgeCompat", "addMixinConfig", desc, false);
+                            } else if (DROPPED_MIXIN_CALLS.contains(owner + "." + name)) {
+                                for (Type arg : reverse(Type.getArgumentTypes(desc))) super.visitInsn(arg.getSize() == 2 ? Opcodes.POP2 : Opcodes.POP);
+                                if (opcode != Opcodes.INVOKESTATIC) super.visitInsn(Opcodes.POP);
+                                pushDefault(Type.getReturnType(desc));
+                            } else if (owner.equals("org/apache/logging/log4j/spi/LoggerContext") && name.equals("getLogger") && desc.endsWith(")Lorg/apache/logging/log4j/Logger;")) {
+                                super.visitMethodInsn(opcode, owner, name, desc.replace(")Lorg/apache/logging/log4j/Logger;", ")Lorg/apache/logging/log4j/spi/ExtendedLogger;"), itf);
+                            } else if (opcode == Opcodes.INVOKEVIRTUAL && owner.equals("java/security/ProtectionDomain") && name.equals("getCodeSource")) {
+                                super.visitMethodInsn(Opcodes.INVOKESTATIC, HOOKS, name, "(Ljava/security/ProtectionDomain;)Ljava/security/CodeSource;", false);
+                            } else if (opcode == Opcodes.INVOKESTATIC && owner.equals("javax/swing/UIManager") && name.equals("setLookAndFeel")) {
+                                super.visitMethodInsn(opcode, HOOKS, name, desc, false);
+                            } else if (opcode == Opcodes.INVOKESTATIC && owner.equals(spawnEgg) && name.equals("getEntityName")) {
+                                super.visitMethodInsn(opcode, HOOKS, name, desc, false);
+                            } else {
+                                super.visitMethodInsn(opcode, owner, name, desc, itf);
+                            }
                 }
             };
         }

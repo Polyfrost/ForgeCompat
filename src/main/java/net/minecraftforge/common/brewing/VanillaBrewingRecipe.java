@@ -1,8 +1,8 @@
 package net.minecraftforge.common.brewing;
 
 import net.minecraft.entity.living.effect.PotionHelper;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.PotionItem;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.PotionItem;
 
 public class VanillaBrewingRecipe implements IBrewingRecipe {
     @Override

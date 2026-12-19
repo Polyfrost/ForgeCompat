@@ -1,6 +1,7 @@
 package com.mojang.realmsclient.gui;
 
 import java.util.HashMap;
+import java.util.Locale;
 import java.util.Map;
 import java.util.regex.Pattern;
 
@@ -30,7 +31,7 @@ public enum ChatFormatting {
     static {
         for (ChatFormatting format : values()) {
             FORMATTING_BY_CHAR.put(format.code, format);
-            FORMATTING_BY_NAME.put(format.name().toLowerCase(), format);
+            FORMATTING_BY_NAME.put(format.name().toLowerCase(Locale.ROOT), format);
         }
     }
 
@@ -47,7 +48,7 @@ public enum ChatFormatting {
     }
 
     public String getName() {
-        return name().toLowerCase();
+        return name().toLowerCase(Locale.ROOT);
     }
 
     @Override
@@ -64,6 +65,6 @@ public enum ChatFormatting {
     }
 
     public static ChatFormatting getByName(String name) {
-        return name == null ? null : FORMATTING_BY_NAME.get(name.toLowerCase());
+        return name == null ? null : FORMATTING_BY_NAME.get(name.toLowerCase(Locale.ROOT));
     }
 }

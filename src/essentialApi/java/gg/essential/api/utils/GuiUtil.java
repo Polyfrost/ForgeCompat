@@ -4,6 +4,7 @@ import gg.essential.api.EssentialAPI;
 import net.minecraft.client.gui.GuiScreen;
 
 public interface GuiUtil {
+    @SuppressWarnings("VariableNameSameAsType") // mirrors the Kotlin companion that Essential mods call
     Companion Companion = new Companion();
 
     void openScreen(GuiScreen screen);

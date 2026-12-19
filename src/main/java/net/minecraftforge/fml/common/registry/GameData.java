@@ -1,9 +1,9 @@
 package net.minecraftforge.fml.common.registry;
 
-import net.minecraft.block.Block;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.entity.living.effect.StatusEffect;
-import net.minecraft.item.Item;
-import net.minecraft.resource.Identifier;
+import net.minecraft.world.item.Item;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.registry.IdRegistry;
 
 public class GameData {
@@ -23,8 +23,8 @@ public class GameData {
 
     public static FMLControlledNamespacedRegistry<StatusEffect> getPotionRegistry() {
         if (potions == null) {
-            IdRegistry<Identifier, StatusEffect> registry = new IdRegistry<>();
-            for (Identifier key : StatusEffect.getKeys()) {
+            IdRegistry<ResourceLocation, StatusEffect> registry = new IdRegistry<>();
+            for (ResourceLocation key : StatusEffect.getKeys()) {
                 StatusEffect effect = StatusEffect.get(key.toString());
                 if (effect != null) registry.register(effect.id, key, effect);
             }

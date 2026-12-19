@@ -2,10 +2,17 @@ package org.polyfrost.forgecompat;
 
 import net.minecraftforge.client.IRenderHandler;
 
+// injected into Dimension by the class tweaker; the defaults only satisfy javac, as DimensionMixin implements them
 public interface ForgeDimension {
-    IRenderHandler getSkyRenderer();
+    default IRenderHandler getSkyRenderer() {
+        throw new UnsupportedOperationException();
+    }
 
-    IRenderHandler getCloudRenderer();
+    default IRenderHandler getCloudRenderer() {
+        throw new UnsupportedOperationException();
+    }
 
-    IRenderHandler getWeatherRenderer();
+    default IRenderHandler getWeatherRenderer() {
+        throw new UnsupportedOperationException();
+    }
 }

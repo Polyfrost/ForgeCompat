@@ -1,8 +1,8 @@
 package net.minecraftforge.client.event;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.client.gui.widget.ButtonWidget;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.render.Window;
 import net.minecraftforge.fml.common.eventhandler.Cancelable;
 import net.minecraftforge.fml.common.eventhandler.Event;
@@ -19,22 +19,22 @@ public class GuiScreenEvent extends Event {
     }
 
     public static class InitGuiEvent extends GuiScreenEvent {
-        public List<ButtonWidget> buttonList;
+        public List<Button> buttonList;
 
-        public InitGuiEvent(Screen gui, List<ButtonWidget> buttonList) {
+        public InitGuiEvent(Screen gui, List<Button> buttonList) {
             super(gui);
             this.buttonList = buttonList;
         }
 
         @Cancelable
         public static class Pre extends InitGuiEvent {
-            public Pre(Screen gui, List<ButtonWidget> buttonList) {
+            public Pre(Screen gui, List<Button> buttonList) {
                 super(gui, buttonList);
             }
         }
 
         public static class Post extends InitGuiEvent {
-            public Post(Screen gui, List<ButtonWidget> buttonList) {
+            public Post(Screen gui, List<Button> buttonList) {
                 super(gui, buttonList);
             }
         }
@@ -104,23 +104,23 @@ public class GuiScreenEvent extends Event {
     }
 
     public static class ActionPerformedEvent extends GuiScreenEvent {
-        public ButtonWidget button;
-        public List<ButtonWidget> buttonList;
+        public Button button;
+        public List<Button> buttonList;
 
-        public ActionPerformedEvent(Screen gui, ButtonWidget button, List<ButtonWidget> buttonList) {
+        public ActionPerformedEvent(Screen gui, Button button, List<Button> buttonList) {
             super(gui);
             this.button = button;
             this.buttonList = new ArrayList<>(buttonList);
         }
 
         public static class Pre extends ActionPerformedEvent {
-            public Pre(Screen gui, ButtonWidget button, List<ButtonWidget> buttonList) {
+            public Pre(Screen gui, Button button, List<Button> buttonList) {
                 super(gui, button, buttonList);
             }
         }
 
         public static class Post extends ActionPerformedEvent {
-            public Post(Screen gui, ButtonWidget button, List<ButtonWidget> buttonList) {
+            public Post(Screen gui, Button button, List<Button> buttonList) {
                 super(gui, button, buttonList);
             }
         }

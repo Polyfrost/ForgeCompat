@@ -2,11 +2,11 @@ package org.polyfrost.forgecompat;
 
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.server.command.AbstractCommand;
 import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.text.LiteralText;
-import net.minecraft.util.math.BlockPos;
+import net.minecraft.core.BlockPos;
 import net.minecraftforge.client.ClientCommandHandler;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
@@ -37,6 +37,7 @@ public final class EssentialApi {
         return Minecraft.getInstance().screen;
     }
 
+    @SuppressWarnings("deprecation") // the replacement is experimental and missing from older OneConfig releases
     public static void notify(String title, String message, float seconds, Runnable onClick) {
         if (FabricLoader.getInstance().isModLoaded("oneconfig")) {
             Notifications.Builder builder = Notifications.builder(title, message).duration(seconds * 1000);
@@ -80,6 +81,6 @@ public final class EssentialApi {
     public void onTick(TickEvent.ClientTickEvent event) {
         if (!opening) return;
         opening = false;
-        Minecraft.getInstance().openScreen(pending);
+        Minecraft.getInstance().setScreen(pending);
     }
 }

@@ -2,10 +2,10 @@ package net.minecraftforge.fml.client;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiElement;
-import net.minecraft.client.gui.widget.ButtonWidget;
+import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.render.Window;
-import net.minecraft.client.render.platform.GlStateManager;
-import net.minecraft.client.render.vertex.BufferBuilder;
+import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.vertex.BufferBuilder;
 import net.minecraft.client.render.vertex.DefaultVertexFormat;
 import net.minecraft.client.render.vertex.Tesselator;
 import org.lwjgl.input.Mouse;
@@ -61,6 +61,7 @@ public abstract class GuiScrollingList {
     }
 
     @Deprecated
+    @SuppressWarnings("InlineMeSuggester") // Forge API: Forge mods call this deprecated name
     protected void func_27259_a(boolean hasFooter, int footerHeight) {
         setHeaderInfo(hasFooter, footerHeight);
     }
@@ -116,7 +117,7 @@ public abstract class GuiScrollingList {
         return x >= left && x <= right && entryIndex >= 0 && relativeY >= 0 && entryIndex < getSize() ? entryIndex : -1;
     }
 
-    public void registerScrollButtons(List buttons, int upActionID, int downActionID) {
+    public void registerScrollButtons(List<Button> buttons, int upActionID, int downActionID) {
         scrollUpActionId = upActionID;
         scrollDownActionId = downActionID;
     }
@@ -128,14 +129,16 @@ public abstract class GuiScrollingList {
         if (scrollDistance > listHeight) scrollDistance = listHeight;
     }
 
-    public void actionPerformed(ButtonWidget button) {
+    public void actionPerformed(Button button) {
         if (!button.active) return;
         if (button.id == scrollUpActionId) {
-            scrollDistance -= slotHeight * 2 / 3;
+            int step = slotHeight * 2 / 3;
+            scrollDistance -= step;
             initialMouseClickY = -2.0F;
             applyScrollLimits();
         } else if (button.id == scrollDownActionId) {
-            scrollDistance += slotHeight * 2 / 3;
+            int step = slotHeight * 2 / 3;
+            scrollDistance += step;
             initialMouseClickY = -2.0F;
             applyScrollLimits();
         }
@@ -186,7 +189,8 @@ public abstract class GuiScrollingList {
         } else {
             while (isHovering && Mouse.next()) {
                 int scroll = Mouse.getEventDWheel();
-                if (scroll != 0) scrollDistance += (scroll > 0 ? -1 : 1) * slotHeight / 2;
+                int step = (scroll > 0 ? -1 : 1) * slotHeight / 2;
+                if (scroll != 0) scrollDistance += step;
             }
             initialMouseClickY = -1.0F;
         }
@@ -200,7 +204,7 @@ public abstract class GuiScrollingList {
         GL11.glEnable(GL11.GL_SCISSOR_TEST);
         GL11.glScissor((int) (left * scaleW), (int) (client.height - bottom * scaleH), (int) (listWidth * scaleW), (int) (viewHeight * scaleH));
 
-        if (client.world != null) {
+        if (client.level != null) {
             drawGradientRect(left, top, right, bottom, 0xC0101010, 0xD0101010);
         } else {
             GlStateManager.disableLighting();
@@ -247,7 +251,7 @@ public abstract class GuiScrollingList {
         int extraHeight = getContentHeight() - viewHeight - border;
         if (extraHeight > 0) {
             int height = Math.min(Math.max(viewHeight * viewHeight / getContentHeight(), 32), viewHeight - border * 2);
-            int barTop = Math.max((int) scrollDistance * (viewHeight - height) / extraHeight + top, top);
+            int barTop = Math.max(((int) scrollDistance) * (viewHeight - height) / extraHeight + top, top);
             GlStateManager.disableTexture();
             quad(tess, buf, scrollBarLeft, top, scrollBarRight, bottom, 0);
             quad(tess, buf, scrollBarLeft, barTop, scrollBarRight, barTop + height, 128);

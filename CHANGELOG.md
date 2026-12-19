@@ -1,11 +1,127 @@
-## 1.1.11
+# Changelog
+
+All notable changes to this project are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+### Fixed
+
+- Fixed Forge mods being unable to cancel or replace sounds with SoundFix installed
+
+## [1.1.11] - 2026-12-13
+
+### Fixed
+
 - Fixed Xaero's World Map stuck on "Preparing World Map..." and waypoints crashing on servers
 - Fixed Xaero's Minimap not rendering
 - Fixed Essential 1.5.3 mixins not loading
 - Fixed dark block icons in JEI
 
-## 1.1.10
+## [1.1.10] - 2026-12-11
+
+### Fixed
+
 - Fixed Forge mods that inject into GuiIngameForge.renderGameOverlay (e.g. Myau HUD) not rendering
 
-## 1.1.9
+## [1.1.9] - 2026-11-30
+
+### Fixed
+
 - Fixed crash on launch on macOS when launcher is on an external drive
+- Fixed compatibility with Slinky
+
+## [1.1.8] - 2026-11-29
+
+### Fixed
+
+- Posted LivingHurtEvent when entities take damage
+
+## [1.1.7] - 2026-11-26
+
+### Added
+
+- Added slider and button options to the legacy OneConfig API
+- Added theoretical LabyMod 3 support
+
+### Changed
+
+- Deferred legacy config registration
+
+### Fixed
+
+- Fixed coremods that patch HttpTexture/ImageBufferDownload (fixes Ears)
+- Fixed a crash on launch with Argentum when a coremod rewrites WorldRenderer
+
+## [1.1.5] - 2026-11-17
+
+### Fixed
+
+- Ignored broken tweakers, coremods and class references
+
+## [1.1.4] - 2026-11-15
+
+### Added
+
+- Added even more Forge APIs
+
+### Changed
+
+- Optimized the event bus
+
+### Fixed
+
+- Fixed VisBarriers
+
+## [1.1.3] - 2026-11-14
+
+### Changed
+
+- Blacklisted more obsolete mods
+
+## [1.1.2] - 2026-11-14
+
+### Changed
+
+- Optimized per-frame calls and improved mod compatibility
+
+## [1.1.1] - 2026-11-14
+
+### Fixed
+
+- Fixed compatibility with PolyZoom and possibly other FOV/zoom mods
+
+## [1.1.0] - 2026-11-14
+
+### Added
+
+- Added CreamyKeys support (#3)
+
+### Changed
+
+- Supported generally all Forge mods instead of a whitelist
+
+## [1.0.2] - 2026-11-10
+
+### Added
+
+- Added a mod list screen
+- Added MumbleLink support
+- Added AbuseNW support
+
+### Fixed
+
+- Fixed compatibility with more mods
+
+## [1.0.1] - 2026-11-07
+
+### Added
+
+- Added Keystrokes compatibility
+
+### Fixed
+
+- Fixed Essential compatibility
+- Fixed compatibility with more mods

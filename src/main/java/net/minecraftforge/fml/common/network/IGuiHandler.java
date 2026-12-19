@@ -1,10 +1,10 @@
 package net.minecraftforge.fml.common.network;
 
-import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.world.World;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
 
 public interface IGuiHandler {
-    Object getServerGuiElement(int id, PlayerEntity player, World world, int x, int y, int z);
+    Object getServerGuiElement(int id, Player player, Level world, int x, int y, int z);
 
-    Object getClientGuiElement(int id, PlayerEntity player, World world, int x, int y, int z);
+    Object getClientGuiElement(int id, Player player, Level world, int x, int y, int z);
 }

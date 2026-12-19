@@ -2,19 +2,18 @@ package org.polyfrost.forgecompat.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import com.llamalad7.mixinextras.sugar.Local;
-import com.llamalad7.mixinextras.sugar.ref.LocalFloatRef;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.ItemEntity;
-import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.World;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.Level;
 import net.minecraftforge.common.ForgeHooks;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.entity.item.ItemTossEvent;
@@ -27,6 +26,7 @@ import net.minecraftforge.fml.common.network.NetworkRegistry;
 import org.polyfrost.forgecompat.ForgeCompat;
 import org.polyfrost.forgecompat.Hooks;
 import org.polyfrost.forgecompat.RavenHooks;
+import org.polyfrost.lint.annotations.AllowInjector;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
@@ -35,16 +35,21 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-@Mixin(PlayerEntity.class)
+@Mixin(Player.class)
 public class PlayerEntityMixin {
+    @Unique
     private static final float DEFAULT_EYE_HEIGHT = 1.62F;
 
+    @AllowInjector.MixinMemberPrefix(reason = "Forge API member: Forge mods call it by this name")
+    @SuppressWarnings("this-escape") // Forge initializes it this way so subclasses can override the default
     public float eyeHeight = getDefaultEyeHeight();
 
+    @AllowInjector.MixinMemberPrefix(reason = "Forge API member: Forge mods call it by this name")
     public String getDisplayNameString() {
-        return ((PlayerEntity) (Object) this).getName();
+        return ((Player) (Object) this).getName();
     }
 
+    @AllowInjector.MixinMemberPrefix(reason = "Forge API member: Forge mods call it by this name")
     public float getDefaultEyeHeight() {
         return DEFAULT_EYE_HEIGHT;
     }
@@ -54,17 +59,17 @@ public class PlayerEntityMixin {
         return eyeHeight;
     }
 
-    @Inject(method = "attack(Lnet/minecraft/entity/Entity;)V", at = @At("HEAD"), cancellable = true)
-    private void forgecompat$attack(Entity target, CallbackInfo ci) {
-        if (!ForgeHooks.onPlayerAttackTarget((PlayerEntity) (Object) this, target)) ci.cancel();
+    @WrapMethod(method = "attack(Lnet/minecraft/world/entity/Entity;)V")
+    private void forgecompat$attack(Entity target, Operation<Void> original) {
+        if (ForgeHooks.onPlayerAttackTarget((Player) (Object) this, target)) original.call(target);
     }
 
-    @ModifyExpressionValue(method = "attack(Lnet/minecraft/entity/Entity;)V", at = @At(value = "CONSTANT", args = "doubleValue=0.6D"))
+    @ModifyExpressionValue(method = "attack(Lnet/minecraft/world/entity/Entity;)V", at = @At(value = "CONSTANT", args = "doubleValue=0.6D"))
     private double forgecompat$ravenKeepSprint(double slowdown) {
         return RavenHooks.active() ? 1.0D : slowdown;
     }
 
-    @Inject(method = "attack(Lnet/minecraft/entity/Entity;)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/entity/living/player/PlayerEntity;setSprinting(Z)V"))
+    @Inject(method = "attack(Lnet/minecraft/world/entity/Entity;)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/player/Player;setSprinting(Z)V"))
     private void forgecompat$ravenKnockback(Entity target, CallbackInfo ci) {
         if (RavenHooks.active()) RavenHooks.knockback(target);
     }
@@ -76,8 +81,8 @@ public class PlayerEntityMixin {
     @Unique
     private boolean forgecompat$tossing;
 
-    @WrapOperation(method = {"dropItem(Z)Lnet/minecraft/entity/ItemEntity;", "dropItem(Lnet/minecraft/item/ItemStack;Z)Lnet/minecraft/entity/ItemEntity;"}, at = @At(value = "INVOKE", target = "Lnet/minecraft/entity/living/player/PlayerEntity;dropItem(Lnet/minecraft/item/ItemStack;ZZ)Lnet/minecraft/entity/ItemEntity;"))
-    private ItemEntity forgecompat$toss(PlayerEntity player, ItemStack stack, boolean dropAround, boolean traceItem, Operation<ItemEntity> original) {
+    @WrapOperation(method = {"dropItem(Z)Lnet/minecraft/world/entity/item/ItemEntity;", "dropItem(Lnet/minecraft/world/item/ItemStack;Z)Lnet/minecraft/world/entity/item/ItemEntity;"}, at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/player/Player;dropItem(Lnet/minecraft/world/item/ItemStack;ZZ)Lnet/minecraft/world/entity/item/ItemEntity;"))
+    private ItemEntity forgecompat$toss(Player player, ItemStack stack, boolean dropAround, boolean traceItem, Operation<ItemEntity> original) {
         if (Hooks.isSceneWorld(player.world)) return original.call(player, stack, dropAround, traceItem);
         forgecompat$tossing = true;
         ItemEntity item;
@@ -93,54 +98,55 @@ public class PlayerEntityMixin {
         return event.entityItem;
     }
 
-    @WrapWithCondition(method = "dropItem(Lnet/minecraft/item/ItemStack;ZZ)Lnet/minecraft/entity/ItemEntity;", at = @At(value = "INVOKE", target = "Lnet/minecraft/entity/living/player/PlayerEntity;spawnItem(Lnet/minecraft/entity/ItemEntity;)V"))
-    private boolean forgecompat$deferTossSpawn(PlayerEntity player, ItemEntity item) {
+    @WrapWithCondition(method = "dropItem(Lnet/minecraft/world/item/ItemStack;ZZ)Lnet/minecraft/world/entity/item/ItemEntity;", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/player/Player;spawnItem(Lnet/minecraft/world/entity/item/ItemEntity;)V"))
+    private boolean forgecompat$deferTossSpawn(Player player, ItemEntity item) {
         return !forgecompat$tossing;
     }
 
-    @Inject(method = "takeDamage", at = @At("HEAD"), cancellable = true)
-    private void forgecompat$attacked(DamageSource source, float amount, CallbackInfoReturnable<Boolean> cir) {
-        PlayerEntity player = (PlayerEntity) (Object) this;
-        if (Hooks.isSceneWorld(player.world)) return;
-        if (MinecraftForge.EVENT_BUS.post(new LivingAttackEvent(player, source, amount))) cir.setReturnValue(false);
+    @WrapMethod(method = "takeDamage")
+    private boolean forgecompat$attacked(DamageSource source, float amount, Operation<Boolean> original) {
+        Player player = (Player) (Object) this;
+        if (!Hooks.isSceneWorld(player.world) && MinecraftForge.EVENT_BUS.post(new LivingAttackEvent(player, source, amount))) return false;
+        return original.call(source, amount);
     }
 
-    @Inject(method = "applyDamage", at = @At("HEAD"), cancellable = true)
-    private void forgecompat$hurt(DamageSource source, float amount, CallbackInfo ci, @Local(argsOnly = true) LocalFloatRef amountRef) {
-        PlayerEntity entity = (PlayerEntity) (Object) this;
-        if (Hooks.isSceneWorld(entity.world) || entity.isInvulnerable(source)) return;
-        amountRef.set(ForgeHooks.onLivingHurt(entity, source, amount));
-        if (amountRef.get() <= 0) ci.cancel();
+    @WrapMethod(method = "applyDamage")
+    private void forgecompat$hurt(DamageSource source, float amount, Operation<Void> original) {
+        Player entity = (Player) (Object) this;
+        boolean vanilla = Hooks.isSceneWorld(entity.world) || entity.isInvulnerable(source);
+        float damage = vanilla ? amount : ForgeHooks.onLivingHurt(entity, source, amount);
+        if (vanilla || damage > 0) original.call(source, damage);
     }
 
     @Inject(method = "copyFrom", at = @At("TAIL"))
-    private void forgecompat$clone(PlayerEntity original, boolean keepEverything, CallbackInfo ci) {
-        MinecraftForge.EVENT_BUS.post(new PlayerEvent.Clone((PlayerEntity) (Object) this, original, !keepEverything));
+    private void forgecompat$clone(Player original, boolean keepEverything, CallbackInfo ci) {
+        MinecraftForge.EVENT_BUS.post(new PlayerEvent.Clone((Player) (Object) this, original, !keepEverything));
     }
 
-    @Inject(method = "setSpawnPoint", at = @At("HEAD"), cancellable = true)
-    private void forgecompat$setSpawn(BlockPos pos, boolean forced, CallbackInfo ci) {
-        if (MinecraftForge.EVENT_BUS.post(new PlayerSetSpawnEvent((PlayerEntity) (Object) this, pos, forced))) ci.cancel();
+    @WrapMethod(method = "setSpawnPoint")
+    private void forgecompat$setSpawn(BlockPos pos, boolean forced, Operation<Void> original) {
+        if (!MinecraftForge.EVENT_BUS.post(new PlayerSetSpawnEvent((Player) (Object) this, pos, forced))) original.call(pos, forced);
     }
 
     @Inject(method = "tick", at = @At("HEAD"))
     private void forgecompat$tickStart(CallbackInfo ci) {
-        if (Hooks.isSceneWorld(((PlayerEntity) (Object) this).world)) return;
-        MinecraftForge.EVENT_BUS.post(new TickEvent.PlayerTickEvent(TickEvent.Phase.START, (PlayerEntity) (Object) this));
+        if (Hooks.isSceneWorld(((Player) (Object) this).world)) return;
+        MinecraftForge.EVENT_BUS.post(new TickEvent.PlayerTickEvent(TickEvent.Phase.START, (Player) (Object) this));
     }
 
     @Inject(method = "tick", at = @At("TAIL"))
     private void forgecompat$tickEnd(CallbackInfo ci) {
-        if (Hooks.isSceneWorld(((PlayerEntity) (Object) this).world)) return;
-        MinecraftForge.EVENT_BUS.post(new TickEvent.PlayerTickEvent(TickEvent.Phase.END, (PlayerEntity) (Object) this));
+        if (Hooks.isSceneWorld(((Player) (Object) this).world)) return;
+        MinecraftForge.EVENT_BUS.post(new TickEvent.PlayerTickEvent(TickEvent.Phase.END, (Player) (Object) this));
     }
 
-    public void openGui(Object mod, int id, World world, int x, int y, int z) {
-        PlayerEntity player = (PlayerEntity) (Object) this;
+    @AllowInjector.MixinMemberPrefix(reason = "Forge API member: Forge mods call it by this name")
+    public void openGui(Object mod, int id, Level world, int x, int y, int z) {
+        Player player = (Player) (Object) this;
         if (!world.isClient) return;
         Object modInstance = mod instanceof String modId ? ForgeCompat.INSTANCES.get(modId) : mod;
         IGuiHandler handler = modInstance == null ? null : NetworkRegistry.guiHandler(modInstance);
         Object gui = handler == null ? null : handler.getClientGuiElement(id, player, world, x, y, z);
-        if (gui instanceof Screen screen) Minecraft.getInstance().openScreen(screen);
+        if (gui instanceof Screen screen) Minecraft.getInstance().setScreen(screen);
     }
 }

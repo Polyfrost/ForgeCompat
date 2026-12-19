@@ -93,9 +93,9 @@ final class Mappings {
                 }
             }
         }
-        SimpleRemapper intermediaryDescs = new SimpleRemapper(notchToIntermediary);
-        SimpleRemapper runtimeDescs = new SimpleRemapper(notchToInt);
-        SimpleRemapper mcpDescs = new SimpleRemapper(notchToMcp);
+        SimpleRemapper intermediaryDescs = new SimpleRemapper(Opcodes.ASM9, notchToIntermediary);
+        SimpleRemapper runtimeDescs = new SimpleRemapper(Opcodes.ASM9, notchToInt);
+        SimpleRemapper mcpDescs = new SimpleRemapper(Opcodes.ASM9, notchToMcp);
         Map<String, String> toSrgMethods = new HashMap<>();
         Map<String, String> toSrgFields = new HashMap<>();
         Map<String, String> fromSrgMethods = new HashMap<>();
@@ -322,6 +322,7 @@ final class Mappings {
         private final Map<String, String> cache = new ConcurrentHashMap<>();
 
         HierarchyRemapper(Map<String, String> classes, Map<String, String> methods, Map<String, String> fields, Function<String, ClassInfo> info, boolean toIntermediary) {
+            super(Opcodes.ASM9);
             this.classes = classes;
             this.methods = methods;
             this.fields = fields;

@@ -26,7 +26,7 @@ public class MinecraftServerMixin {
     private boolean forgecompat$expectedStop;
 
     @Inject(method = "run", at = {
-            @At(value = "INVOKE", target = "Lnet/minecraft/server/MinecraftServer;onServerCrashed(Lnet/minecraft/util/crash/CrashReport;)V"),
+            @At(value = "INVOKE", target = "Lnet/minecraft/server/MinecraftServer;onServerCrashed(Lnet/minecraft/CrashReport;)V"),
             @At(value = "FIELD", target = "Lnet/minecraft/server/MinecraftServer;stopped:Z", opcode = Opcodes.PUTFIELD)
     })
     private void forgecompat$expectStopped(CallbackInfo ci) {

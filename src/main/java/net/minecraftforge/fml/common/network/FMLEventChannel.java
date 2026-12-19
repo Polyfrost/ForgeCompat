@@ -23,7 +23,7 @@ public class FMLEventChannel {
 
     public void sendToServer(FMLProxyPacket packet) {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.getNetworkHandler() != null) mc.getNetworkHandler().getConnection().send(packet.toC2SPacket());
+        if (mc.getConnection() != null) mc.getConnection().getConnection().send(packet.toC2SPacket());
     }
 
     public void sendTo(FMLProxyPacket packet, ServerPlayerEntity player) {

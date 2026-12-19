@@ -1,7 +1,7 @@
 package net.minecraftforge.client.event;
 
 import net.minecraft.client.render.entity.PlayerRenderer;
-import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.fml.common.eventhandler.Cancelable;
 
@@ -12,7 +12,7 @@ public class RenderPlayerEvent extends PlayerEvent {
     public final double y;
     public final double z;
 
-    public RenderPlayerEvent(PlayerEntity player, PlayerRenderer renderer, float partialRenderTick, double x, double y, double z) {
+    public RenderPlayerEvent(Player player, PlayerRenderer renderer, float partialRenderTick, double x, double y, double z) {
         super(player);
         this.renderer = renderer;
         this.partialRenderTick = partialRenderTick;
@@ -23,31 +23,31 @@ public class RenderPlayerEvent extends PlayerEvent {
 
     @Cancelable
     public static class Pre extends RenderPlayerEvent {
-        public Pre(PlayerEntity player, PlayerRenderer renderer, float partialRenderTick, double x, double y, double z) {
+        public Pre(Player player, PlayerRenderer renderer, float partialRenderTick, double x, double y, double z) {
             super(player, renderer, partialRenderTick, x, y, z);
         }
     }
 
     public static class Post extends RenderPlayerEvent {
-        public Post(PlayerEntity player, PlayerRenderer renderer, float partialRenderTick, double x, double y, double z) {
+        public Post(Player player, PlayerRenderer renderer, float partialRenderTick, double x, double y, double z) {
             super(player, renderer, partialRenderTick, x, y, z);
         }
     }
 
     public abstract static class Specials extends RenderPlayerEvent {
-        public Specials(PlayerEntity player, PlayerRenderer renderer, float partialTicks) {
+        public Specials(Player player, PlayerRenderer renderer, float partialTicks) {
             super(player, renderer, partialTicks, 0, 0, 0);
         }
 
         @Cancelable
         public static class Pre extends Specials {
-            public Pre(PlayerEntity player, PlayerRenderer renderer, float partialTicks) {
+            public Pre(Player player, PlayerRenderer renderer, float partialTicks) {
                 super(player, renderer, partialTicks);
             }
         }
 
         public static class Post extends Specials {
-            public Post(PlayerEntity player, PlayerRenderer renderer, float partialTicks) {
+            public Post(Player player, PlayerRenderer renderer, float partialTicks) {
                 super(player, renderer, partialTicks);
             }
         }

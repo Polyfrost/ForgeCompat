@@ -7,7 +7,7 @@ import cc.polyfrost.oneconfig.utils.commands.annotations.SubCommandGroup;
 import net.minecraft.server.command.AbstractCommand;
 import net.minecraft.server.command.exception.CommandException;
 import net.minecraft.server.command.source.CommandSource;
-import net.minecraft.util.math.BlockPos;
+import net.minecraft.core.BlockPos;
 import net.minecraftforge.client.ClientCommandHandler;
 
 import java.lang.reflect.Constructor;
