@@ -21,7 +21,7 @@ public final class NetworkUtils {
             try (InputStreamReader reader = new InputStreamReader(connection.getInputStream(), StandardCharsets.UTF_8)) {
                 StringBuilder out = new StringBuilder();
                 char[] buffer = new char[4096];
-                for (int n; (n = reader.read(buffer)) != -1; ) out.append(buffer, 0, n);
+                for (int n; (n = reader.read(buffer)) != -1;) out.append(buffer, 0, n);
                 return out.toString();
             }
         } catch (Exception e) {

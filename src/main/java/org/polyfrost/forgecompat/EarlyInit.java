@@ -160,7 +160,8 @@ public final class EarlyInit implements LanguageAdapter {
 
     static boolean blacklisted(ZipFile zip, Attributes manifest) throws IOException {
         if (listed(manifest.getValue("TweakClass")) || listed(manifest.getValue("FMLCorePlugin"))
-                || mixinConfigs(manifest).stream().anyMatch(BLACKLIST::contains) || modIds(zip).stream().anyMatch(BLACKLIST::contains)) return true;
+                || mixinConfigs(manifest).stream().anyMatch(BLACKLIST::contains) || modIds(zip).stream().anyMatch(BLACKLIST::contains))
+            return true;
         return zip.stream().map(ZipEntry::getName).filter(name -> name.endsWith(".class")).anyMatch(name -> BLACKLISTED_PACKAGES.stream().anyMatch(name::startsWith)
                 || (name.startsWith("cc/polyfrost/") && !name.startsWith("cc/polyfrost/oneconfig")));
     }

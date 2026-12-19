@@ -19,9 +19,11 @@ final class LegacyBytecode {
 
     private static boolean fixToArrayCast(MethodNode method, MethodInsnNode call) {
         if (!call.name.equals("toArray") || !call.desc.equals("()[Ljava/lang/Object;") || call.getOpcode() == Opcodes.INVOKESTATIC
-                || call.getOpcode() == Opcodes.INVOKESPECIAL || !isCollection(call.owner)) return false;
+                || call.getOpcode() == Opcodes.INVOKESPECIAL || !isCollection(call.owner))
+            return false;
         if (!(nextInsn(call) instanceof TypeInsnNode cast) || cast.getOpcode() != Opcodes.CHECKCAST
-                || !cast.desc.startsWith("[") || cast.desc.equals("[Ljava/lang/Object;")) return false;
+                || !cast.desc.startsWith("[") || cast.desc.equals("[Ljava/lang/Object;"))
+            return false;
         method.instructions.insertBefore(call, new LdcInsnNode(Type.getType(cast.desc)));
         method.instructions.set(call, new MethodInsnNode(Opcodes.INVOKESTATIC, "org/polyfrost/forgecompat/Hooks", "toArray",
                 "(Ljava/util/Collection;Ljava/lang/Class;)[Ljava/lang/Object;", false));

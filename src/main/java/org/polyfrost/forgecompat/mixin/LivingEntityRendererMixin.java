@@ -18,7 +18,8 @@ public class LivingEntityRendererMixin<T extends LivingEntity> {
     @WrapMethod(method = "renderNameTag(Lnet/minecraft/world/entity/LivingEntity;DDD)V")
     private void forgecompat$inline$specialsPre(LivingEntity entity, double x, double y, double z, Operation<Void> original) {
         if (MinecraftForge.EVENT_BUS.hasListeners(RenderLivingEvent.Specials.Pre.class) && !Hooks.isSceneWorld(entity.world)
-                && MinecraftForge.EVENT_BUS.post(new RenderLivingEvent.Specials.Pre<>(entity, forgecompat$renderer(), x, y, z))) return;
+                && MinecraftForge.EVENT_BUS.post(new RenderLivingEvent.Specials.Pre<>(entity, forgecompat$renderer(), x, y, z)))
+            return;
         original.call(entity, x, y, z);
     }
 

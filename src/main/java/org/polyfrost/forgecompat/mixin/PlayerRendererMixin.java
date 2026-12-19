@@ -17,7 +17,8 @@ public class PlayerRendererMixin {
     @WrapMethod(method = "render(Lnet/minecraft/client/entity/living/player/ClientPlayerEntity;DDDFF)V")
     private void forgecompat$inline$renderPre(ClientPlayerEntity player, double x, double y, double z, float yaw, float tickDelta, Operation<Void> original) {
         if (MinecraftForge.EVENT_BUS.hasListeners(RenderPlayerEvent.Pre.class) && !Hooks.isSceneWorld(player.world)
-                && MinecraftForge.EVENT_BUS.post(new RenderPlayerEvent.Pre(player, (PlayerRenderer) (Object) this, tickDelta, x, y, z))) return;
+                && MinecraftForge.EVENT_BUS.post(new RenderPlayerEvent.Pre(player, (PlayerRenderer) (Object) this, tickDelta, x, y, z)))
+            return;
         original.call(player, x, y, z, yaw, tickDelta);
     }
 
