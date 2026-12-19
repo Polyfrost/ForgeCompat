@@ -2,10 +2,10 @@ package net.minecraftforge.fml.client;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiElement;
-import net.minecraft.client.gui.widget.ButtonWidget;
+import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.render.Window;
-import net.minecraft.client.render.platform.GlStateManager;
-import net.minecraft.client.render.vertex.BufferBuilder;
+import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.vertex.BufferBuilder;
 import net.minecraft.client.render.vertex.DefaultVertexFormat;
 import net.minecraft.client.render.vertex.Tesselator;
 import org.lwjgl.input.Mouse;
@@ -128,7 +128,7 @@ public abstract class GuiScrollingList {
         if (scrollDistance > listHeight) scrollDistance = listHeight;
     }
 
-    public void actionPerformed(ButtonWidget button) {
+    public void actionPerformed(Button button) {
         if (!button.active) return;
         if (button.id == scrollUpActionId) {
             scrollDistance -= slotHeight * 2 / 3;
@@ -200,7 +200,7 @@ public abstract class GuiScrollingList {
         GL11.glEnable(GL11.GL_SCISSOR_TEST);
         GL11.glScissor((int) (left * scaleW), (int) (client.height - bottom * scaleH), (int) (listWidth * scaleW), (int) (viewHeight * scaleH));
 
-        if (client.world != null) {
+        if (client.level != null) {
             drawGradientRect(left, top, right, bottom, 0xC0101010, 0xD0101010);
         } else {
             GlStateManager.disableLighting();

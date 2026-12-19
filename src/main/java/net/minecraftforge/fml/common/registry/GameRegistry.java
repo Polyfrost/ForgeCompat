@@ -1,19 +1,19 @@
 package net.minecraftforge.fml.common.registry;
 
-import net.minecraft.block.Block;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.crafting.recipe.Recipe;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
-import net.minecraft.resource.Identifier;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.resources.ResourceLocation;
 import org.apache.logging.log4j.LogManager;
 
 public class GameRegistry {
     public static Item findItem(String modId, String name) {
-        return Item.REGISTRY.get(new Identifier(modId, name));
+        return Item.REGISTRY.get(new ResourceLocation(modId, name));
     }
 
     public static Block findBlock(String modId, String name) {
-        Identifier id = new Identifier(modId, name);
+        ResourceLocation id = new ResourceLocation(modId, name);
         return Block.REGISTRY.containsKey(id) ? Block.REGISTRY.get(id) : null;
     }
 
@@ -23,12 +23,12 @@ public class GameRegistry {
     }
 
     public static UniqueIdentifier findUniqueIdentifierFor(Block block) {
-        Identifier id = Block.REGISTRY.getKey(block);
+        ResourceLocation id = Block.REGISTRY.getKey(block);
         return id == null ? null : new UniqueIdentifier(id.toString());
     }
 
     public static UniqueIdentifier findUniqueIdentifierFor(Item item) {
-        Identifier id = Item.REGISTRY.getKey(item);
+        ResourceLocation id = Item.REGISTRY.getKey(item);
         return id == null ? null : new UniqueIdentifier(id.toString());
     }
 

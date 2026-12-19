@@ -1,6 +1,6 @@
 package org.polyfrost.forgecompat.mixin;
 
-import net.minecraft.entity.Entity;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.nbt.NbtCompound;
 import org.polyfrost.forgecompat.RavenHooks;
 import org.spongepowered.asm.mixin.Mixin;

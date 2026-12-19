@@ -1,8 +1,8 @@
 package cc.polyfrost.oneconfig.hud;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.render.TextRenderer;
-import net.minecraft.client.render.platform.GlStateManager;
+import net.minecraft.client.gui.Font;
+import com.mojang.blaze3d.platform.GlStateManager;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -46,7 +46,7 @@ public abstract class TextHud {
         if (!enabled && !example) return;
         getLinesFrequent(lines, example);
         if (lines.isEmpty()) return;
-        TextRenderer font = Minecraft.getInstance().textRenderer;
+        Font font = Minecraft.getInstance().font;
         GlStateManager.pushMatrix();
         GlStateManager.translatef(x, y, 0f);
         GlStateManager.scalef(scale, scale, 1f);
@@ -59,9 +59,9 @@ public abstract class TextHud {
     }
 
     public final float forgecompat$width() {
-        TextRenderer font = Minecraft.getInstance().textRenderer;
+        Font font = Minecraft.getInstance().font;
         int width = 0;
-        for (String line : lines) width = Math.max(width, font.getWidth(line));
+        for (String line : lines) width = Math.max(width, font.width(line));
         return width * scale;
     }
 

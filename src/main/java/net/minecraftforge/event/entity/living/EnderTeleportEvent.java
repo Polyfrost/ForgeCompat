@@ -1,6 +1,6 @@
 package net.minecraftforge.event.entity.living;
 
-import net.minecraft.entity.living.LivingEntity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraftforge.fml.common.eventhandler.Cancelable;
 
 @Cancelable

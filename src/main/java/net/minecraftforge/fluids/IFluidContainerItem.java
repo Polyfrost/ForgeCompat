@@ -1,6 +1,6 @@
 package net.minecraftforge.fluids;
 
-import net.minecraft.item.ItemStack;
+import net.minecraft.world.item.ItemStack;
 
 public interface IFluidContainerItem {
     FluidStack getFluid(ItemStack container);

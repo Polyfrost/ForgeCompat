@@ -1,11 +1,11 @@
 package net.minecraftforge.client;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GameGui;
+import net.minecraft.client.gui.Gui;
 import net.minecraft.client.render.Window;
 import net.minecraftforge.client.event.RenderGameOverlayEvent;
 
-public class GuiIngameForge extends GameGui {
+public class GuiIngameForge extends Gui {
     public static boolean renderHelmet = true, renderPortal = true, renderHotbar = true, renderCrosshairs = true,
             renderBossHealth = true, renderHealth = true, renderArmor = true, renderFood = true, renderHealthMount = true,
             renderAir = true, renderExperiance = true, renderJumpBar = true, renderObjective = true;

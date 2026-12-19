@@ -1,6 +1,6 @@
 package net.minecraftforge.common.brewing;
 
-import net.minecraft.item.ItemStack;
+import net.minecraft.world.item.ItemStack;
 
 public class BrewingRecipe implements IBrewingRecipe {
     public final ItemStack input;

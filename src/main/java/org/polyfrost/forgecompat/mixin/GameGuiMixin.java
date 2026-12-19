@@ -4,19 +4,19 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.entity.living.player.LocalClientPlayerEntity;
-import net.minecraft.client.gui.GameGui;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.GuiElement;
-import net.minecraft.client.gui.chat.ChatGui;
-import net.minecraft.client.gui.overlay.DebugOverlay;
-import net.minecraft.client.gui.overlay.PlayerTabOverlay;
+import net.minecraft.client.gui.components.ChatComponent;
+import net.minecraft.client.gui.components.DebugScreenOverlay;
+import net.minecraft.client.gui.components.PlayerTabOverlay;
 import net.minecraft.client.gui.spectator.SpectatorGui;
-import net.minecraft.client.render.TextRenderer;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.render.Window;
-import net.minecraft.client.render.platform.GlStateManager;
+import com.mojang.blaze3d.platform.GlStateManager;
 import net.minecraft.entity.living.effect.StatusEffect;
-import net.minecraft.scoreboard.Scoreboard;
-import net.minecraft.scoreboard.ScoreboardObjective;
+import net.minecraft.world.scores.Scoreboard;
+import net.minecraft.world.scores.Objective;
 import net.minecraftforge.client.GuiIngameForge;
 import net.minecraftforge.client.event.RenderGameOverlayEvent;
 import net.minecraftforge.client.event.RenderGameOverlayEvent.ElementType;
@@ -31,7 +31,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import java.util.ArrayList;
 
-@Mixin(GameGui.class)
+@Mixin(Gui.class)
 public class GameGuiMixin {
     @Shadow
     @Final
@@ -50,23 +50,23 @@ public class GameGuiMixin {
         if (!pre(ElementType.ALL, true, null, tickDelta)) ci.cancel();
     }
 
-    @Inject(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/entity/living/player/PlayerInventory;getArmor(I)Lnet/minecraft/item/ItemStack;"))
+    @Inject(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/player/Inventory;getArmor(I)Lnet/minecraft/world/item/ItemStack;"))
     private void forgecompat$helmetPre(float tickDelta, CallbackInfo ci, @Local Window window) {
         forgecompat$helmetShown = pre(ElementType.HELMET, GuiIngameForge.renderHelmet, window, tickDelta);
     }
 
-    @WrapOperation(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GameGui;renderPumpkinOverlay(Lnet/minecraft/client/render/Window;)V"))
-    private void forgecompat$helmet(GameGui gui, Window window, Operation<Void> original) {
+    @WrapOperation(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/Gui;renderPumpkinOverlay(Lnet/minecraft/client/render/Window;)V"))
+    private void forgecompat$helmet(Gui gui, Window window, Operation<Void> original) {
         if (forgecompat$helmetShown) original.call(gui, window);
     }
 
-    @Inject(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/entity/living/player/LocalClientPlayerEntity;hasStatusEffect(Lnet/minecraft/entity/living/effect/StatusEffect;)Z"))
+    @Inject(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;hasStatusEffect(Lnet/minecraft/entity/living/effect/StatusEffect;)Z"))
     private void forgecompat$helmetPost(float tickDelta, CallbackInfo ci, @Local Window window) {
         if (forgecompat$helmetShown) post(ElementType.HELMET, window, tickDelta);
     }
 
-    @WrapOperation(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/entity/living/player/LocalClientPlayerEntity;hasStatusEffect(Lnet/minecraft/entity/living/effect/StatusEffect;)Z"))
-    private boolean forgecompat$portalPre(LocalClientPlayerEntity player, StatusEffect effect, Operation<Boolean> original, float tickDelta, @Local Window window) {
+    @WrapOperation(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;hasStatusEffect(Lnet/minecraft/entity/living/effect/StatusEffect;)Z"))
+    private boolean forgecompat$portalPre(LocalPlayer player, StatusEffect effect, Operation<Boolean> original, float tickDelta, @Local Window window) {
         forgecompat$portalShown = GuiIngameForge.renderPortal && !original.call(player, effect) && pre(ElementType.PORTAL, true, window, tickDelta);
         return !forgecompat$portalShown;
     }
@@ -76,23 +76,23 @@ public class GameGuiMixin {
         if (forgecompat$portalShown) post(ElementType.PORTAL, window, tickDelta);
     }
 
-    @WrapOperation(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GameGui;hasCrosshair()Z"))
-    private boolean forgecompat$crosshairs(GameGui gui, Operation<Boolean> original, float tickDelta, @Local Window window) {
+    @WrapOperation(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/Gui;hasCrosshair()Z"))
+    private boolean forgecompat$crosshairs(Gui gui, Operation<Boolean> original, float tickDelta, @Local Window window) {
         if (!pre(ElementType.CROSSHAIRS, GuiIngameForge.renderCrosshairs, window, tickDelta)) return false;
         boolean shown = original.call(gui);
         post(ElementType.CROSSHAIRS, window, tickDelta);
         return shown;
     }
 
-    @WrapOperation(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GameGui;renderBossBars()V"))
-    private void forgecompat$bossHealth(GameGui gui, Operation<Void> original, float tickDelta, @Local Window window) {
+    @WrapOperation(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/Gui;renderBossBars()V"))
+    private void forgecompat$bossHealth(Gui gui, Operation<Void> original, float tickDelta, @Local Window window) {
         if (!pre(ElementType.BOSSHEALTH, GuiIngameForge.renderBossHealth, window, tickDelta)) return;
         original.call(gui);
         post(ElementType.BOSSHEALTH, window, tickDelta);
     }
 
-    @WrapOperation(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GameGui;renderStatusBars(Lnet/minecraft/client/render/Window;)V"))
-    private void forgecompat$statusBars(GameGui gui, Window window, Operation<Void> original, float tickDelta) {
+    @WrapOperation(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/Gui;renderStatusBars(Lnet/minecraft/client/render/Window;)V"))
+    private void forgecompat$statusBars(Gui gui, Window window, Operation<Void> original, float tickDelta) {
         int shown = 0;
         if (pre(ElementType.HEALTH, GuiIngameForge.renderHealth, window, tickDelta)) shown |= 1;
         if (pre(ElementType.ARMOR, GuiIngameForge.renderArmor, window, tickDelta)) shown |= 2;
@@ -110,41 +110,41 @@ public class GameGuiMixin {
         if ((shown & 16) != 0) post(ElementType.AIR, window, tickDelta);
     }
 
-    @WrapOperation(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GameGui;renderJumpBar(Lnet/minecraft/client/render/Window;I)V"))
-    private void forgecompat$jumpBar(GameGui gui, Window window, int x, Operation<Void> original, float tickDelta) {
+    @WrapOperation(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/Gui;renderJumpBar(Lnet/minecraft/client/render/Window;I)V"))
+    private void forgecompat$jumpBar(Gui gui, Window window, int x, Operation<Void> original, float tickDelta) {
         if (!pre(ElementType.JUMPBAR, GuiIngameForge.renderJumpBar, window, tickDelta)) return;
         original.call(gui, window, x);
         post(ElementType.JUMPBAR, window, tickDelta);
     }
 
-    @WrapOperation(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GameGui;renderXpBar(Lnet/minecraft/client/render/Window;I)V"))
-    private void forgecompat$experience(GameGui gui, Window window, int x, Operation<Void> original, float tickDelta) {
+    @WrapOperation(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/Gui;renderXpBar(Lnet/minecraft/client/render/Window;I)V"))
+    private void forgecompat$experience(Gui gui, Window window, int x, Operation<Void> original, float tickDelta) {
         if (!pre(ElementType.EXPERIENCE, GuiIngameForge.renderExperiance, window, tickDelta)) return;
         original.call(gui, window, x);
         post(ElementType.EXPERIENCE, window, tickDelta);
     }
 
-    @WrapOperation(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GameGui;renderScoreboardObjective(Lnet/minecraft/scoreboard/ScoreboardObjective;Lnet/minecraft/client/render/Window;)V"))
-    private void forgecompat$objective(GameGui gui, ScoreboardObjective objective, Window window, Operation<Void> original) {
+    @WrapOperation(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/Gui;renderScoreboardObjective(Lnet/minecraft/world/scores/Objective;Lnet/minecraft/client/render/Window;)V"))
+    private void forgecompat$objective(Gui gui, Objective objective, Window window, Operation<Void> original) {
         if (GuiIngameForge.renderObjective) original.call(gui, objective, window);
     }
 
-    @WrapOperation(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/overlay/DebugOverlay;render(Lnet/minecraft/client/render/Window;)V"))
-    private void forgecompat$debug(DebugOverlay overlay, Window window, Operation<Void> original, float tickDelta) {
+    @WrapOperation(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/components/DebugScreenOverlay;render(Lnet/minecraft/client/render/Window;)V"))
+    private void forgecompat$debug(DebugScreenOverlay overlay, Window window, Operation<Void> original, float tickDelta) {
         if (!pre(ElementType.DEBUG, true, window, tickDelta)) return;
         original.call(overlay, window);
         post(ElementType.DEBUG, window, tickDelta);
     }
 
-    @WrapOperation(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/overlay/PlayerTabOverlay;render(ILnet/minecraft/scoreboard/Scoreboard;Lnet/minecraft/scoreboard/ScoreboardObjective;)V"))
-    private void forgecompat$playerList(PlayerTabOverlay overlay, int width, Scoreboard scoreboard, ScoreboardObjective objective, Operation<Void> original, float tickDelta, @Local Window window) {
+    @WrapOperation(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/components/PlayerTabOverlay;render(ILnet/minecraft/world/scores/Scoreboard;Lnet/minecraft/world/scores/Objective;)V"))
+    private void forgecompat$playerList(PlayerTabOverlay overlay, int width, Scoreboard scoreboard, Objective objective, Operation<Void> original, float tickDelta, @Local Window window) {
         if (!pre(ElementType.PLAYER_LIST, true, window, tickDelta)) return;
         original.call(overlay, width, scoreboard, objective);
         post(ElementType.PLAYER_LIST, window, tickDelta);
     }
 
-    @WrapOperation(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/chat/ChatGui;render(I)V"))
-    private void forgecompat$chat(ChatGui chat, int ticks, Operation<Void> original, float tickDelta, @Local Window window) {
+    @WrapOperation(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/components/ChatComponent;render(I)V"))
+    private void forgecompat$chat(ChatComponent chat, int ticks, Operation<Void> original, float tickDelta, @Local Window window) {
         if (!MinecraftForge.EVENT_BUS.hasListeners(RenderGameOverlayEvent.Chat.class)) {
             original.call(chat, ticks);
         } else {
@@ -172,30 +172,30 @@ public class GameGuiMixin {
         ArrayList<String> right = new ArrayList<>();
         RenderGameOverlayEvent.Text event = new RenderGameOverlayEvent.Text(tickDelta, window, left, right);
         if (MinecraftForge.EVENT_BUS.post(event)) return;
-        TextRenderer font = minecraft.textRenderer;
+        Font font = minecraft.font;
         boolean debug = minecraft.options.debugEnabled;
         int top = 2;
         for (String line : left) {
             if (line != null && !line.isEmpty()) {
-                if (debug) GuiElement.fill(1, top - 1, 2 + font.getWidth(line) + 1, top + font.fontHeight - 1, 0x90505050);
+                if (debug) GuiElement.fill(1, top - 1, 2 + font.width(line) + 1, top + font.lineHeight - 1, 0x90505050);
                 font.drawWithShadow(line, 2, top, 0xE0E0E0);
             }
-            top += font.fontHeight;
+            top += font.lineHeight;
         }
         top = 2;
         for (String line : right) {
             if (line != null && !line.isEmpty()) {
-                int width = font.getWidth(line);
+                int width = font.width(line);
                 int x = window.getWidth() - 2 - width;
-                if (debug) GuiElement.fill(x - 1, top - 1, x + width + 1, top + font.fontHeight - 1, 0x90505050);
+                if (debug) GuiElement.fill(x - 1, top - 1, x + width + 1, top + font.lineHeight - 1, 0x90505050);
                 font.drawWithShadow(line, x, top, 0xE0E0E0);
             }
-            top += font.fontHeight;
+            top += font.lineHeight;
         }
     }
 
-    @WrapOperation(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GameGui;renderHotbar(Lnet/minecraft/client/render/Window;F)V"))
-    private void forgecompat$hotbar(GameGui gui, Window window, float tickDelta, Operation<Void> original) {
+    @WrapOperation(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/Gui;renderHotbar(Lnet/minecraft/client/render/Window;F)V"))
+    private void forgecompat$hotbar(Gui gui, Window window, float tickDelta, Operation<Void> original) {
         if (!pre(ElementType.HOTBAR, GuiIngameForge.renderHotbar, window, tickDelta)) return;
         original.call(gui, window, tickDelta);
         post(ElementType.HOTBAR, window, tickDelta);

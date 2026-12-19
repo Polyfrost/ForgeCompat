@@ -1,7 +1,7 @@
 package org.polyfrost.forgecompat.mixin;
 
-import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.item.ItemStack;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.entity.player.ItemTooltipEvent;
@@ -19,7 +19,7 @@ public class ItemStackMixin {
     }
 
     @Inject(method = "getTooltip", at = @At("RETURN"))
-    private void forgecompat$tooltip(PlayerEntity player, boolean advanced, CallbackInfoReturnable<List<String>> cir) {
+    private void forgecompat$tooltip(Player player, boolean advanced, CallbackInfoReturnable<List<String>> cir) {
         MinecraftForge.EVENT_BUS.post(new ItemTooltipEvent(player, (ItemStack) (Object) this, cir.getReturnValue(), advanced));
     }
 }

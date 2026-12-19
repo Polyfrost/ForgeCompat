@@ -1,7 +1,7 @@
 package org.polyfrost.forgecompat.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
-import net.minecraft.client.entity.living.player.LocalClientPlayerEntity;
+import net.minecraft.client.player.LocalPlayer;
 import org.objectweb.asm.Opcodes;
 import org.polyfrost.forgecompat.RavenHooks;
 import org.spongepowered.asm.mixin.Mixin;
@@ -9,7 +9,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-@Mixin(LocalClientPlayerEntity.class)
+@Mixin(LocalPlayer.class)
 public class LocalClientPlayerEntityMixin {
     @ModifyExpressionValue(method = "mobTick", at = @At(value = "CONSTANT", args = "floatValue=0.2F"), require = 0)
     private float forgecompat$ravenNoSlow(float slowdown) {

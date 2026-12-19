@@ -12,7 +12,7 @@
 
 package net.minecraftforge.fml.client.config;
 
-import net.minecraft.client.resource.language.I18n;
+import net.minecraft.client.resources.language.I18n;
 import net.minecraftforge.fml.client.config.GuiConfigEntries.IConfigEntry;
 import net.minecraftforge.fml.client.config.GuiEditArrayEntries.IArrayEntry;
 
@@ -248,7 +248,7 @@ public class DummyConfigElement implements IConfigElement
     @Override
     public String getComment()
     {
-        return I18n.translate(langKey + ".tooltip");
+        return I18n.get(langKey + ".tooltip");
     }
 
     @Override

@@ -1,14 +1,14 @@
 package net.minecraftforge.event.entity;
 
-import net.minecraft.entity.Entity;
-import net.minecraft.world.World;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.Level;
 import net.minecraftforge.fml.common.eventhandler.Cancelable;
 
 @Cancelable
 public class EntityJoinWorldEvent extends EntityEvent {
-    public final World world;
+    public final Level world;
 
-    public EntityJoinWorldEvent(Entity entity, World world) {
+    public EntityJoinWorldEvent(Entity entity, Level world) {
         super(entity);
         this.world = world;
     }

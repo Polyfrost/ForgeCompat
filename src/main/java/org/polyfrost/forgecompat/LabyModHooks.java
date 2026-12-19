@@ -1,6 +1,6 @@
 package org.polyfrost.forgecompat;
 
-import net.minecraft.client.gui.screen.menu.TitleScreen;
+import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraftforge.client.event.GuiOpenEvent;
 
 import java.lang.reflect.AccessibleObject;

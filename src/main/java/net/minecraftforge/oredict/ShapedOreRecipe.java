@@ -2,8 +2,8 @@ package net.minecraftforge.oredict;
 
 import net.minecraft.crafting.recipe.Recipe;
 import net.minecraft.inventory.CraftingInventory;
-import net.minecraft.item.ItemStack;
-import net.minecraft.world.World;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 
 public class ShapedOreRecipe implements Recipe {
     protected ItemStack output;
@@ -19,7 +19,7 @@ public class ShapedOreRecipe implements Recipe {
     }
 
     @Override
-    public boolean matches(CraftingInventory inventory, World world) {
+    public boolean matches(CraftingInventory inventory, Level world) {
         return false;
     }
 
@@ -40,6 +40,6 @@ public class ShapedOreRecipe implements Recipe {
 
     @Override
     public ItemStack[] getRemainder(CraftingInventory inventory) {
-        return new ItemStack[inventory.getSize()];
+        return new ItemStack[inventory.getContainerSize()];
     }
 }

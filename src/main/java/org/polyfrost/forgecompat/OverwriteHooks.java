@@ -1,11 +1,11 @@
 package org.polyfrost.forgecompat;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.entity.living.player.LocalClientPlayerEntity;
-import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.client.options.ServerListEntry;
-import net.minecraft.entity.living.LivingEntity;
-import net.minecraft.item.ItemStack;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.multiplayer.ServerData;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.item.SwordItem;
 
 import java.lang.invoke.MethodHandle;
@@ -60,7 +60,7 @@ public final class OverwriteHooks {
     }
 
     public static ItemStack heldItem(LivingEntity entity, ItemStack original) {
-        if (!(entity instanceof LocalClientPlayerEntity player)) return original;
+        if (!(entity instanceof LocalPlayer player)) return original;
         try {
             boolean keep = (boolean) KEEP_ITEM_ENABLED.invokeExact() && (boolean) KEEP_ITEM_IN_THIRD_PERSON.invokeExact();
             return player.inventory.getItem((int) RENDER_SLOT.invokeExact(keep));
@@ -70,7 +70,7 @@ public final class OverwriteHooks {
     }
 
     public static boolean forceBlocking(LivingEntity entity, ItemStack stack) {
-        if (!(entity instanceof LocalClientPlayerEntity)) return false;
+        if (!(entity instanceof LocalPlayer)) return false;
         try {
             return stack.getItem() instanceof SwordItem && (boolean) RENDER_BLOCKING.invokeExact() || (boolean) UNCP_BLOCKING.invokeExact();
         } catch (Throwable t) {
@@ -81,7 +81,7 @@ public final class OverwriteHooks {
     public static void drawConnecting(Screen screen) {
         float centerX = screen.width / 2.0F;
         float top = screen.height / 4.0F;
-        ServerListEntry server = Minecraft.getInstance().getCurrentServerEntry();
+        ServerData server = Minecraft.getInstance().getCurrentServer();
         try {
             LOADING_CIRCLE.invokeExact(centerX, top + 70.0F);
             String address = server == null ? "Unknown" : (String) HIDE_ADDRESS.invokeExact(server.ip);

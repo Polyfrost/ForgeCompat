@@ -1,0 +1,7 @@
+mod.id = "forgecompat"
+mod.name = "Forge Compat"
+mod.version = "1.1.12"
+
+publish.modrinth = "NKspqYSQ"
+
+deps.pylon = "0.2.8"

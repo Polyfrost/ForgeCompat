@@ -1,8 +1,9 @@
 {
   "required": true,
+  "minVersion": "0.8",
   "package": "org.polyfrost.forgecompat.essentialmixin",
-  "compatibilityLevel": "JAVA_8",
-  "client": [
-    "EssentialWindowedFullscreenMixin"
-  ]
+  "compatibilityLevel": "${java}",
+  "injectors": {
+    "defaultRequire": 1
+  }
 }
