@@ -1,4 +1,4 @@
-/**
+/*
  * This software is provided under the terms of the Minecraft Forge Public
  * License v1.0.
  */
@@ -7,6 +7,8 @@ package net.minecraftforge.common.config;
 
 import com.google.common.base.CharMatcher;
 import com.google.common.collect.ImmutableSet;
+import java.nio.charset.Charset;
+import java.time.ZoneId;
 import net.minecraftforge.fml.client.config.GuiConfigEntries.IConfigEntry;
 import net.minecraftforge.fml.common.FMLLog;
 import net.minecraftforge.fml.common.Loader;
@@ -23,9 +25,9 @@ import java.io.InputStreamReader;
 import java.io.OutputStreamWriter;
 import java.io.PushbackInputStream;
 import java.io.Reader;
-import java.text.SimpleDateFormat;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
-import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -34,6 +36,7 @@ import java.util.Set;
 import java.util.TreeMap;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import org.apache.logging.log4j.Level;
 
 import static net.minecraftforge.common.config.Property.Type.BOOLEAN;
 import static net.minecraftforge.common.config.Property.Type.DOUBLE;
@@ -90,11 +93,12 @@ public class Configuration
     /**
      * Create a configuration file for the file given in parameter with the provided config version number.
      */
+    @SuppressWarnings("this-escape") // Forge's constructor loads the file, and mods rely on that
     public Configuration(File file, String configVersion)
     {
         this.file = file;
         this.definedConfigVersion = configVersion;
-        String basePath = ((File)(FMLInjectionData.data()[6])).getAbsolutePath().replace(File.separatorChar, '/').replace("/.", "");
+        String basePath = ((File) FMLInjectionData.data()[6]).getAbsolutePath().replace(File.separatorChar, '/').replace("/.", "");
         String path = file.getAbsolutePath().replace(File.separatorChar, '/').replace("/./", "/").replace(basePath, "");
         if (PARENT != null)
         {
@@ -111,7 +115,7 @@ public class Configuration
             catch (Throwable e)
             {
                 File fileBak = new File(file.getAbsolutePath() + "_" +
-                        new SimpleDateFormat("yyyyMMdd_HHmmss").format(new Date()) + ".errored");
+                        LocalDateTime.now(ZoneId.systemDefault()).format(DateTimeFormatter.ofPattern("yyyyMMdd_HHmmss")) + ".errored");
                 FMLLog.severe("An exception occurred while loading config file %s. This file will be renamed to %s " +
                 		"and a new config file will be generated.", file.getName(), fileBak.getName());
                 e.printStackTrace();
@@ -149,11 +153,7 @@ public class Configuration
         return this.loadedConfigVersion;
     }
 
-    /******************************************************************************************************************
-     *
-     * BOOLEAN gets
-     *
-     *****************************************************************************************************************/
+    // BOOLEAN gets
 
     /**
      * Gets a boolean Property object without a comment using the default settings.
@@ -788,6 +788,7 @@ public class Configuration
         return cat != null && cat.containsKey(key);
     }
 
+    @SuppressWarnings("ReferenceEquality") // PARENT is this exact instance
     public void load()
     {
         if (PARENT != null && PARENT != this)
@@ -882,13 +883,14 @@ public class Configuration
                         {
                             switch (line.charAt(i))
                             {
-                                case '#':
+                                case '#' -> {
                                     if (tmpList != null) // allow special characters as part of string lists
                                         break;
                                     skip = true;
                                     continue;
+                                }
 
-                                case '"':
+                                case '"' -> {
                                     if (tmpList != null) // allow special characters as part of string lists
                                         break;
                                     if (quoted)
@@ -899,9 +901,9 @@ public class Configuration
                                     {
                                         quoted = true;
                                     }
-                                    break;
+                                }
 
-                                case '{':
+                                case '{' -> {
                                     if (tmpList != null) // allow special characters as part of string lists
                                         break;
                                     name = line.substring(nameStart, nameEnd + 1);
@@ -918,10 +920,9 @@ public class Configuration
                                         currentCat = cat;
                                     }
                                     name = null;
+                                }
 
-                                    break;
-
-                                case '}':
+                                case '}' -> {
                                     if (tmpList != null) // allow special characters as part of string lists
                                         break;
                                     if (currentCat == null)
@@ -929,9 +930,9 @@ public class Configuration
                                         throw new RuntimeException(String.format("Config file corrupt, attepted to close to many categories '%s:%d'", fileName, lineNum));
                                     }
                                     currentCat = currentCat.parent;
-                                    break;
+                                }
 
-                                case '=':
+                                case '=' -> {
                                     if (tmpList != null) // allow special characters as part of string lists
                                         break;
                                     name = line.substring(nameStart, nameEnd + 1);
@@ -945,17 +946,16 @@ public class Configuration
                                     i = line.length();
 
                                     currentCat.put(name, prop);
+                                }
 
-                                    break;
-
-                                case ':':
+                                case ':' -> {
                                     if (tmpList != null) // allow special characters as part of string lists
                                         break;
                                     type = Property.Type.tryParse(line.substring(nameStart, nameEnd + 1).charAt(0));
                                     nameStart = nameEnd = -1;
-                                    break;
+                                }
 
-                                case '<':
+                                case '<' -> {
                                     if ((tmpList != null && i + 1 == line.length()) || (tmpList == null && i + 1 != line.length()))
                                     {
                                         throw new RuntimeException(String.format("Malformed list property \"%s:%d\"", fileName, lineNum));
@@ -973,10 +973,9 @@ public class Configuration
 
                                         skip = true;
                                     }
+                                }
 
-                                    break;
-
-                                case '>':
+                                case '>' -> {
                                     if (tmpList == null)
                                     {
                                         throw new RuntimeException(String.format("Malformed list property \"%s:%d\"", fileName, lineNum));
@@ -989,9 +988,9 @@ public class Configuration
                                         tmpList = null;
                                         type = null;
                                     } // else allow special characters as part of string lists
-                                    break;
+                                }
 
-                                case '~':
+                                case '~' -> {
                                     if (tmpList != null) // allow special characters as part of string lists
                                         break;
 
@@ -1003,12 +1002,13 @@ public class Configuration
 
                                         skip = true;
                                     }
-                                    break;
+                                }
 
-                                default:
+                                default -> {
                                     if (tmpList != null) // allow special characters as part of string lists
                                         break;
                                     throw new RuntimeException(String.format("Unknown character '%s' in '%s:%d'", line.charAt(i), fileName, lineNum));
+                                }
                             }
                             isFirstNonWhitespaceCharOnLine = false;
                         }
@@ -1027,7 +1027,7 @@ public class Configuration
         }
         catch (IOException e)
         {
-            e.printStackTrace();
+            FMLLog.log(Level.ERROR, e, "Failed to load config file %s", file.getName());
         }
         finally
         {
@@ -1036,20 +1036,25 @@ public class Configuration
                 try
                 {
                     buffer.close();
-                } catch (IOException e){}
+                } catch (IOException e){
+                    // closing after a read, nothing left to lose
+                }
             }
             if (input != null)
             {
                 try
                 {
                     input.close();
-                } catch (IOException e){}
+                } catch (IOException e){
+                    // closing after a read, nothing left to lose
+                }
             }
         }
 
         resetChangedState();
     }
 
+    @SuppressWarnings("ReferenceEquality") // PARENT is this exact instance
     public void save()
     {
         if (PARENT != null && PARENT != this)
@@ -1073,7 +1078,7 @@ public class Configuration
             if (file.canWrite())
             {
                 FileOutputStream fos = new FileOutputStream(file);
-                BufferedWriter buffer = new BufferedWriter(new OutputStreamWriter(fos, defaultEncoding));
+                BufferedWriter buffer = new BufferedWriter(new OutputStreamWriter(fos, Charset.forName(defaultEncoding)));
 
                 buffer.write("# Configuration file" + NEW_LINE + NEW_LINE);
 
@@ -1100,7 +1105,7 @@ public class Configuration
         }
         catch (IOException e)
         {
-            e.printStackTrace();
+            FMLLog.log(Level.ERROR, e, "Failed to save config file %s", file.getName());
         }
     }
 
@@ -1124,7 +1129,7 @@ public class Configuration
         {
             if (category.contains(CATEGORY_SPLITTER))
             {
-                String[] hierarchy = category.split("\\"+CATEGORY_SPLITTER);
+                String[] hierarchy = category.split("\\"+CATEGORY_SPLITTER, 0);
                 ConfigCategory parent = categories.get(hierarchy[0]);
 
                 if (parent == null)
@@ -1291,12 +1296,9 @@ public class Configuration
     public static class UnicodeInputStreamReader extends Reader
     {
         private final InputStreamReader input;
-        @SuppressWarnings("unused")
-        private final String defaultEnc;
 
         public UnicodeInputStreamReader(InputStream source, String encoding) throws IOException
         {
-            defaultEnc = encoding;
             String enc = encoding;
             byte[] data = new byte[4];
 
@@ -1339,7 +1341,7 @@ public class Configuration
                 pbStream.unread(data, size, read - size);
             }
 
-            this.input = new InputStreamReader(pbStream, enc);
+            this.input = new InputStreamReader(pbStream, Charset.forName(enc));
         }
 
         public String getEncoding()
@@ -1560,7 +1562,7 @@ public class Configuration
      *
      * @param name Name of the property.
      * @param category Category of the property.
-     * @param defaultValue Default value of the property.
+     * @param defaultValues Default values of the property.
      * @param comment A brief description what the property does.
      * @return The value of the new string property.
      */
@@ -1712,7 +1714,7 @@ public class Configuration
         }
         catch (Exception e)
         {
-            e.printStackTrace();
+            FMLLog.log(Level.ERROR, e, "Invalid float value for %s in config file %s", name, file.getName());
         }
         return defaultValue;
     }

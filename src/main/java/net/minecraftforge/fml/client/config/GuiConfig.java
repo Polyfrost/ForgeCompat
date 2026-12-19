@@ -8,8 +8,10 @@ import net.minecraftforge.fml.client.config.GuiConfigEntries.IConfigEntry;
 import net.minecraftforge.fml.client.event.ConfigChangedEvent;
 import net.minecraftforge.fml.client.event.ConfigChangedEvent.OnConfigChangedEvent;
 import net.minecraftforge.fml.client.event.ConfigChangedEvent.PostConfigChangedEvent;
+import net.minecraftforge.fml.common.FMLLog;
 import net.minecraftforge.fml.common.Loader;
 import net.minecraftforge.fml.common.eventhandler.Event.Result;
+import org.apache.logging.log4j.Level;
 import org.lwjgl.input.Keyboard;
 
 import java.util.ArrayList;
@@ -44,6 +46,7 @@ public class GuiConfig extends Screen {
         this(parentScreen, configElements, modID, null, allRequireWorldRestart, allRequireMcRestart, title, titleLine2);
     }
 
+    @SuppressWarnings("this-escape") // the entry list needs its owning screen, as in Forge
     public GuiConfig(Screen parentScreen, List<IConfigElement> configElements, String modID, String configID, boolean allRequireWorldRestart, boolean allRequireMcRestart, String title, String titleLine2) {
         this.minecraft = Minecraft.getInstance();
         this.parentScreen = parentScreen;
@@ -79,9 +82,12 @@ public class GuiConfig extends Screen {
         int half = (100 + 5 + 100 + 5 + 100 + 5 + checkWidth) / 2;
         int left = width / 2 - half;
         buttons.add(new GuiButtonExt(2000, left, height - 29, 100, 20, "Done"));
-        buttons.add(btnDefaultAll = new GuiButtonExt(2001, left + 210, height - 29, 100, 20, "Reset to default"));
-        buttons.add(btnUndoAll = new GuiButtonExt(2002, left + 105, height - 29, 100, 20, "Undo changes"));
-        buttons.add(chkApplyGlobally = new GuiCheckBox(2003, left + 315, height - 24, applyGlobally, false));
+        btnDefaultAll = new GuiButtonExt(2001, left + 210, height - 29, 100, 20, "Reset to default");
+        btnUndoAll = new GuiButtonExt(2002, left + 105, height - 29, 100, 20, "Undo changes");
+        chkApplyGlobally = new GuiCheckBox(2003, left + 315, height - 24, applyGlobally, false);
+        buttons.add(btnDefaultAll);
+        buttons.add(btnUndoAll);
+        buttons.add(chkApplyGlobally);
         entryList.initGui();
     }
 
@@ -109,7 +115,7 @@ public class GuiConfig extends Screen {
                     }
                 }
             } catch (Throwable t) {
-                t.printStackTrace();
+                FMLLog.log(Level.ERROR, t, "Failed to save config changes for %s", modID);
             }
             minecraft.setScreen(parentScreen);
         } else if (button.id == 2001) {

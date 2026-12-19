@@ -13,6 +13,7 @@ public class FMLControlledNamespacedRegistry<I> extends IdRegistry<ResourceLocat
         this.delegate = delegate;
     }
 
+    @SuppressWarnings("unchecked") // Forge API takes Object; callers pass registry entries
     public ResourceLocation getNameForObject(Object thing) {
         return delegate.getKey((I) thing);
     }

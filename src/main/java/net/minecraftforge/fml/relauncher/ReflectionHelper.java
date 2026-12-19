@@ -20,7 +20,8 @@ public class ReflectionHelper {
         throw new UnableToFindFieldException(names, failed);
     }
 
-    @SuppressWarnings("unchecked")
+    // Forge API signature that Forge mods link against; the caller picks T
+    @SuppressWarnings({"unchecked", "TypeParameterUnusedInFormals"})
     public static <T, E> T getPrivateValue(Class<? super E> owner, E instance, String... names) {
         try {
             return (T) findField(owner, names).get(instance);
@@ -37,7 +38,8 @@ public class ReflectionHelper {
         }
     }
 
-    @SuppressWarnings("unchecked")
+    // Forge API signature that Forge mods link against; the caller picks T
+    @SuppressWarnings({"unchecked", "TypeParameterUnusedInFormals"})
     public static <T, E> T getPrivateValue(Class<? super E> owner, E instance, int fieldIndex) {
         try {
             Field field = owner.getDeclaredFields()[fieldIndex];
@@ -62,7 +64,7 @@ public class ReflectionHelper {
         Exception failed = null;
         for (String name : classNames) {
             try {
-                @SuppressWarnings("unchecked")
+                @SuppressWarnings("unchecked") // Forge API returns Class<? super Object>
                 Class<? super Object> type = (Class<? super Object>) Hooks.forName(name, false, loader);
                 return type;
             } catch (Exception e) {
@@ -87,6 +89,8 @@ public class ReflectionHelper {
     }
 
     public static class UnableToFindFieldException extends RuntimeException {
+        private static final long serialVersionUID = 1L;
+
         public final String[] fieldNames;
 
         public UnableToFindFieldException(String[] fieldNames, Exception cause) {
@@ -96,6 +100,8 @@ public class ReflectionHelper {
     }
 
     public static class UnableToAccessFieldException extends RuntimeException {
+        private static final long serialVersionUID = 1L;
+
         public final String[] fieldNames;
 
         public UnableToAccessFieldException(String[] fieldNames, Exception cause) {
@@ -105,6 +111,8 @@ public class ReflectionHelper {
     }
 
     public static class UnableToFindClassException extends RuntimeException {
+        private static final long serialVersionUID = 1L;
+
         public final String[] classNames;
 
         public UnableToFindClassException(String[] classNames, Exception cause) {
@@ -114,6 +122,8 @@ public class ReflectionHelper {
     }
 
     public static class UnableToFindMethodException extends RuntimeException {
+        private static final long serialVersionUID = 1L;
+
         public final String[] methodNames;
 
         public UnableToFindMethodException(String[] methodNames, Exception cause) {

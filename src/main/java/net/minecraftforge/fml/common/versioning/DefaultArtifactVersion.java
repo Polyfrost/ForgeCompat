@@ -12,6 +12,8 @@
 
 package net.minecraftforge.fml.common.versioning;
 
+import java.util.Objects;
+
 public class DefaultArtifactVersion implements ArtifactVersion
 {
 
@@ -20,6 +22,7 @@ public class DefaultArtifactVersion implements ArtifactVersion
     private boolean unbounded;
     private VersionRange range;
 
+    @SuppressWarnings("this-escape") // the range refers back to its version, as in Forge
     public DefaultArtifactVersion(String versionNumber)
     {
         comparableVersion = new ComparableVersion(versionNumber);
@@ -47,6 +50,13 @@ public class DefaultArtifactVersion implements ArtifactVersion
     public boolean equals(Object obj)
     {
         return ((DefaultArtifactVersion)obj).containsVersion(this);
+    }
+
+    // equal versions share a label, which is all containsVersion lets this rely on
+    @Override
+    public int hashCode()
+    {
+        return Objects.hashCode(label);
     }
 
     @Override

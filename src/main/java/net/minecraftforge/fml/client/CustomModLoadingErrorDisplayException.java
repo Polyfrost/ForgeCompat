@@ -6,6 +6,8 @@ import net.minecraftforge.fml.common.EnhancedRuntimeException;
 import net.minecraftforge.fml.common.IFMLHandledException;
 
 public abstract class CustomModLoadingErrorDisplayException extends EnhancedRuntimeException implements IFMLHandledException {
+    private static final long serialVersionUID = 1L;
+
     public CustomModLoadingErrorDisplayException() {
     }
 

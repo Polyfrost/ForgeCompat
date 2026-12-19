@@ -16,11 +16,13 @@ public class BrewingOreRecipe implements IBrewingRecipe {
     }
 
     @Override
+    @SuppressWarnings("ReferenceEquality") // registry objects compare by identity
     public boolean isInput(ItemStack stack) {
         return stack != null && input.getItem() == stack.getItem() && input.getMetadata() == stack.getMetadata();
     }
 
     @Override
+    @SuppressWarnings("ReferenceEquality") // registry objects compare by identity
     public boolean isIngredient(ItemStack stack) {
         return stack != null && ((List<?>) ingredient).stream().anyMatch(o -> ((ItemStack) o).getItem() == stack.getItem());
     }

@@ -26,7 +26,7 @@ public class GuiUtils {
                 g /= 4;
                 b /= 4;
             }
-            colorCodes[i] = (r & 255) << 16 | (g & 255) << 8 | b & 255;
+            colorCodes[i] = ((r & 255) << 16) | ((g & 255) << 8) | (b & 255);
         }
     }
 
@@ -130,7 +130,7 @@ public class GuiUtils {
         drawGradientRect(zLevel, tooltipX - 4, tooltipY - 3, tooltipX - 3, tooltipY + tooltipHeight + 3, bg, bg);
         drawGradientRect(zLevel, tooltipX + tooltipTextWidth + 3, tooltipY - 3, tooltipX + tooltipTextWidth + 4, tooltipY + tooltipHeight + 3, bg, bg);
         int borderStart = 0x505000FF;
-        int borderEnd = (borderStart & 0xFEFEFE) >> 1 | borderStart & 0xFF000000;
+        int borderEnd = ((borderStart & 0xFEFEFE) >> 1) | (borderStart & 0xFF000000);
         drawGradientRect(zLevel, tooltipX - 3, tooltipY - 3 + 1, tooltipX - 3 + 1, tooltipY + tooltipHeight + 3 - 1, borderStart, borderEnd);
         drawGradientRect(zLevel, tooltipX + tooltipTextWidth + 2, tooltipY - 3 + 1, tooltipX + tooltipTextWidth + 3, tooltipY + tooltipHeight + 3 - 1, borderStart, borderEnd);
         drawGradientRect(zLevel, tooltipX - 3, tooltipY - 3, tooltipX + tooltipTextWidth + 3, tooltipY - 3 + 1, borderStart, borderStart);

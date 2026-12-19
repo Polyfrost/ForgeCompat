@@ -25,6 +25,7 @@ public enum ChatColor {
     RESET('r');
 
     public static final char COLOR_CHAR = '§';
+    @SuppressWarnings("VariableNameSameAsType") // mirrors the Kotlin companion that OneConfig v0 mods call
     public static final Companion Companion = new Companion();
 
     private final char code;

@@ -17,6 +17,6 @@ public class GuiMessageDialog extends DisconnectedScreen {
     @Override
     public void init() {
         super.init();
-        ((Button) buttons.get(0)).message = I18n.get(buttonText);
+        buttons.get(0).message = I18n.get(buttonText);
     }
 }

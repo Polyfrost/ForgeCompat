@@ -1,10 +1,11 @@
-/**
+/*
  * This software is provided under the terms of the Minecraft Forge Public
  * License v1.0.
  */
 
 package net.minecraftforge.common.config;
 
+import java.util.Locale;
 import net.minecraftforge.fml.client.config.GuiConfigEntries.IConfigEntry;
 import net.minecraftforge.fml.client.config.GuiEditArrayEntries.IArrayEntry;
 
@@ -99,7 +100,7 @@ public class Property
 
     Property(String name, String value, Type type, boolean read, String[] validValues, String langKey)
     {
-        setName(name);
+        this.name = name;
         this.value = value;
         this.values = new String[0];
         this.type  = type;
@@ -138,7 +139,7 @@ public class Property
 
     Property(String name, String[] values, Type type, boolean read, String[] validValues, String langKey)
     {
-        setName(name);
+        this.name = name;
         this.type   = type;
         this.values = Arrays.copyOf(values, values.length);
         wasRead     = read;
@@ -422,7 +423,7 @@ public class Property
     /**
      * Sets a regex Pattern object used to validate user input for formatted String or String[] properties.
      *
-     * @param validationPattern
+     * @param validationPattern the pattern user input must match
      */
     public Property setValidationPattern(Pattern validationPattern)
     {
@@ -761,7 +762,7 @@ public class Property
      */
     public boolean isBooleanValue()
     {
-        return ("true".equals(value.toLowerCase()) || "false".equals(value.toLowerCase()));
+        return ("true".equals(value.toLowerCase(Locale.ROOT)) || "false".equals(value.toLowerCase(Locale.ROOT)));
     }
 
     /**
@@ -804,7 +805,6 @@ public class Property
     /**
      * Returns the value in this property as a double, if the value is not a valid double, it will return the provided default.
      *
-     * @param _default The default to provide if the current value is not a valid double
      * @return The value
      */
     public double getDouble()
@@ -840,7 +840,9 @@ public class Property
             {
                 nums.add(Integer.parseInt(value));
             }
-            catch (NumberFormatException e){}
+            catch (NumberFormatException e){
+                // skips entries that are not numbers, as Forge does
+            }
         }
 
         int[] primitives = new int[nums.size()];
@@ -889,7 +891,9 @@ public class Property
             {
                 tmp.add(Boolean.parseBoolean(value));
             }
-            catch (NumberFormatException e){}
+            catch (NumberFormatException e){
+                // kept from Forge; parseBoolean never throws
+            }
         }
 
         boolean[] primitives = new boolean[tmp.size()];
@@ -935,7 +939,9 @@ public class Property
             {
                 tmp.add(Double.parseDouble(value));
             }
-            catch (NumberFormatException e) {}
+            catch (NumberFormatException e) {
+                // skips entries that are not numbers, as Forge does
+            }
         }
 
         double[] primitives = new double[tmp.size()];

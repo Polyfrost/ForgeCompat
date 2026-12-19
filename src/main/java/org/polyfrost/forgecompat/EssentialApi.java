@@ -37,6 +37,7 @@ public final class EssentialApi {
         return Minecraft.getInstance().screen;
     }
 
+    @SuppressWarnings("deprecation") // the replacement is experimental and missing from older OneConfig releases
     public static void notify(String title, String message, float seconds, Runnable onClick) {
         if (FabricLoader.getInstance().isModLoaded("oneconfig")) {
             Notifications.Builder builder = Notifications.builder(title, message).duration(seconds * 1000);

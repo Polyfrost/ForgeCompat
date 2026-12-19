@@ -46,7 +46,7 @@ final class AccessTransformers {
     }
 
     private static void accessTransformers(ZipFile zip, String names) throws IOException {
-        for (String name : names.trim().split("\\s+")) {
+        for (String name : names.trim().split("\\s+", -1)) {
             ZipEntry entry = zip.getEntry("META-INF/" + name);
             if (entry == null) continue;
             try (InputStream in = zip.getInputStream(entry)) {
@@ -58,10 +58,10 @@ final class AccessTransformers {
     private static void accessTransformer(String text) {
         Mappings mappings = Mappings.get();
         StringBuilder out = new StringBuilder();
-        for (String line : text.split("\n")) {
+        for (String line : text.split("\n", -1)) {
             int hash = line.indexOf('#');
-            String[] p = (hash < 0 ? line : line.substring(0, hash)).trim().split("\\s+");
-            if (p.length < 2 || p[0].startsWith("private") || p.length > 2 && p[2].startsWith("*")) continue;
+            String[] p = (hash < 0 ? line : line.substring(0, hash)).trim().split("\\s+", -1);
+            if (p.length < 2 || p[0].startsWith("private") || (p.length > 2 && p[2].startsWith("*"))) continue;
             String mcpOwner = p[1].replace('.', '/');
             String owner = mappings.mcpToRuntime(mcpOwner);
             if (owner == null) {

@@ -68,6 +68,7 @@ public interface ModContainer {
         return false;
     }
 
+    @SuppressWarnings("ReferenceEquality") // a mod is its one instance
     default boolean matches(Object mod) {
         return mod == getMod();
     }

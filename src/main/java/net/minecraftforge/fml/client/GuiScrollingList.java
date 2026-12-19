@@ -61,6 +61,7 @@ public abstract class GuiScrollingList {
     }
 
     @Deprecated
+    @SuppressWarnings("InlineMeSuggester") // Forge API: Forge mods call this deprecated name
     protected void func_27259_a(boolean hasFooter, int footerHeight) {
         setHeaderInfo(hasFooter, footerHeight);
     }
@@ -116,7 +117,7 @@ public abstract class GuiScrollingList {
         return x >= left && x <= right && entryIndex >= 0 && relativeY >= 0 && entryIndex < getSize() ? entryIndex : -1;
     }
 
-    public void registerScrollButtons(List buttons, int upActionID, int downActionID) {
+    public void registerScrollButtons(List<Button> buttons, int upActionID, int downActionID) {
         scrollUpActionId = upActionID;
         scrollDownActionId = downActionID;
     }
@@ -131,11 +132,13 @@ public abstract class GuiScrollingList {
     public void actionPerformed(Button button) {
         if (!button.active) return;
         if (button.id == scrollUpActionId) {
-            scrollDistance -= slotHeight * 2 / 3;
+            int step = slotHeight * 2 / 3;
+            scrollDistance -= step;
             initialMouseClickY = -2.0F;
             applyScrollLimits();
         } else if (button.id == scrollDownActionId) {
-            scrollDistance += slotHeight * 2 / 3;
+            int step = slotHeight * 2 / 3;
+            scrollDistance += step;
             initialMouseClickY = -2.0F;
             applyScrollLimits();
         }
@@ -186,7 +189,8 @@ public abstract class GuiScrollingList {
         } else {
             while (isHovering && Mouse.next()) {
                 int scroll = Mouse.getEventDWheel();
-                if (scroll != 0) scrollDistance += (scroll > 0 ? -1 : 1) * slotHeight / 2;
+                int step = (scroll > 0 ? -1 : 1) * slotHeight / 2;
+                if (scroll != 0) scrollDistance += step;
             }
             initialMouseClickY = -1.0F;
         }
@@ -247,7 +251,7 @@ public abstract class GuiScrollingList {
         int extraHeight = getContentHeight() - viewHeight - border;
         if (extraHeight > 0) {
             int height = Math.min(Math.max(viewHeight * viewHeight / getContentHeight(), 32), viewHeight - border * 2);
-            int barTop = Math.max((int) scrollDistance * (viewHeight - height) / extraHeight + top, top);
+            int barTop = Math.max(((int) scrollDistance) * (viewHeight - height) / extraHeight + top, top);
             GlStateManager.disableTexture();
             quad(tess, buf, scrollBarLeft, top, scrollBarRight, bottom, 0);
             quad(tess, buf, scrollBarLeft, barTop, scrollBarRight, barTop + height, 128);

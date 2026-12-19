@@ -56,7 +56,9 @@ public final class Hooks {
             "getDigSpeed/2", "getMetadata/1", "getToolClasses/1", "isSideSolid/3"
     );
 
+    @SuppressWarnings("UnusedVariable") // stands in for Field.modifiers when Forge mods reflect on it
     private static int modifiers;
+    @SuppressWarnings("UnusedVariable") // stands in for Mouse.buttons when Forge mods reflect on it
     private static final ByteBuffer mouseButtons = ByteBuffer.allocate(16);
     private static Object lookAndFeel;
 
@@ -270,10 +272,14 @@ public final class Hooks {
     public static RegistryDelegate<?> delegate(Object entry) {
         ResourceLocation key = entry instanceof Block block ? Block.REGISTRY.getKey(block) : Item.REGISTRY.getKey((Item) entry);
         return new RegistryDelegate<Object>() {
+            @Override
             public Object get() { return entry; }
+            @Override
             public String name() { return String.valueOf(key); }
+            @Override
             public ResourceLocation getResourceName() { return key; }
-            @SuppressWarnings("unchecked")
+            @Override
+            @SuppressWarnings("unchecked") // Block.class and Item.class stand in for the delegate's Object type
             public Class<Object> type() { return (Class<Object>) (entry instanceof Block ? Block.class : Item.class); }
         };
     }
@@ -289,6 +295,7 @@ public final class Hooks {
 
     private static volatile ClientLevel realWorld;
 
+    @SuppressWarnings("ReferenceEquality") // the scene world is another instance than the real one
     public static boolean isSceneWorld(Level world) {
         return world != null && world.isClient && world != realWorld;
     }
@@ -301,6 +308,7 @@ public final class Hooks {
         realWorld = world;
     }
 
+    @SuppressWarnings("ReferenceEquality") // detects whether a listener replaced the sound
     public static SoundPool postPlaySound(SoundEngine engine, SoundManager manager, ResourceLocation location, Operation<SoundPool> original, LocalRef<SoundInstance> sound, CallbackInfo ci) {
         SoundPool pool = original.call(manager, location);
         PlaySoundEvent event = new PlaySoundEvent(engine, sound.get(), pool == null ? null : pool.getCategory());

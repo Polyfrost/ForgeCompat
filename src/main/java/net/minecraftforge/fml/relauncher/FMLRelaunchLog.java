@@ -6,6 +6,7 @@ import org.apache.logging.log4j.LogManager;
 public class FMLRelaunchLog {
     public static FMLRelaunchLog log = new FMLRelaunchLog();
 
+    @SuppressWarnings("AnnotateFormatMethod") // Forge API: Forge mods pass the format strings
     public static void log(String target, Level level, String format, Object... data) {
         LogManager.getLogger(target).log(level, String.format(format, data));
     }
@@ -14,6 +15,7 @@ public class FMLRelaunchLog {
         log("FML", level, format, data);
     }
 
+    @SuppressWarnings("AnnotateFormatMethod") // Forge API: Forge mods pass the format strings
     public static void log(Level level, Throwable ex, String format, Object... data) {
         LogManager.getLogger("FML").log(level, String.format(format, data), ex);
     }

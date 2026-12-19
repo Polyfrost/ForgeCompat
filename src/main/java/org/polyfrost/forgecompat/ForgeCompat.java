@@ -382,7 +382,7 @@ public class ForgeCompat implements PreLaunchEntrypoint {
         if (instance != null) return instance;
         String factory = GUI_FACTORIES.get(modid);
         if (factory == null) return null;
-        instance = (IModGuiFactory) Class.forName(factory, true, ForgeCompat.class.getClassLoader()).getDeclaredConstructor().newInstance();
+        instance = Class.forName(factory, true, ForgeCompat.class.getClassLoader()).asSubclass(IModGuiFactory.class).getDeclaredConstructor().newInstance();
         instance.initialize(Minecraft.getInstance());
         GUI_FACTORY_INSTANCES.put(modid, instance);
         return instance;
@@ -409,7 +409,7 @@ public class ForgeCompat implements PreLaunchEntrypoint {
             }
             try {
                 byte[] out = transformer.transform(notch.replace('/', '.'), mcp.replace('/', '.'), bytes);
-                if (out != bytes && !Arrays.equals(out, bytes)) changed = true;
+                if (!Arrays.equals(out, bytes)) changed = true;
                 bytes = out;
             } catch (Throwable t) {
                 LOGGER.error("Forge transformer {} failed on {}", transformer.getClass().getName(), mcp, t);
@@ -558,6 +558,7 @@ public class ForgeCompat implements PreLaunchEntrypoint {
                 if (value != null) return value;
             }
         } catch (NoSuchFieldException ignored) {
+            // no singleton field, so construct it below
         }
         Constructor<?> constructor = type.getDeclaredConstructor();
         constructor.setAccessible(true);
@@ -586,6 +587,7 @@ public class ForgeCompat implements PreLaunchEntrypoint {
                 return;
             }
         } catch (ZipException | FileNotFoundException ignored) {
+            // not a jar, or already gone
         } catch (IOException e) {
             LOGGER.error("Failed to load Forge mod {} added at runtime", jar.getFileName(), e);
             return;
@@ -696,7 +698,7 @@ public class ForgeCompat implements PreLaunchEntrypoint {
 
     static void remapJar(Map<String, byte[]> entries, Path source, Path out, FileTime mtime) throws IOException {
         Mappings mappings = mappings();
-        entries.keySet().removeIf(name -> name.startsWith("META-INF/") && (name.endsWith(".SF") || name.endsWith(".RSA") || name.endsWith(".DSA"))
+        entries.keySet().removeIf(name -> (name.startsWith("META-INF/") && (name.endsWith(".SF") || name.endsWith(".RSA") || name.endsWith(".DSA")))
                 || name.startsWith("org/spongepowered/") || name.startsWith("org/objectweb/asm/") || name.startsWith("META-INF/services/org.spongepowered.") || name.equals("META-INF/services/javax.annotation.processing.Processor"));
         mappings.modClasses.clear();
         mappings.mixinTargets.clear();
@@ -820,7 +822,7 @@ public class ForgeCompat implements PreLaunchEntrypoint {
 
     private static byte[] remapRefmap(byte[] bytes, Mappings mappings) {
         Matcher matcher = REFMAP_VALUE.matcher(new String(bytes, StandardCharsets.UTF_8));
-        StringBuffer out = new StringBuffer();
+        StringBuilder out = new StringBuilder();
         while (matcher.find()) matcher.appendReplacement(out, Matcher.quoteReplacement(matcher.group(1) + mappings.mapReference(matcher.group(2)) + "\""));
         matcher.appendTail(out);
         return out.toString().getBytes(StandardCharsets.UTF_8);
@@ -902,7 +904,7 @@ public class ForgeCompat implements PreLaunchEntrypoint {
                     value = "L" + mappings().mcpToRuntime("net/minecraft/client/renderer/GlStateManager") + ";" + mappings().srgToRuntime("func_179131_c") + "(FFFF)V";
                 } else if (FORGE_ITEM_STACK.equals(value)) {
                     value = "<init>(L" + mappings().mcpToRuntime("net/minecraft/item/Item") + ";II)V";
-                } else if (value instanceof String s && (s.contains("net/minecraftforge/") || s.contains("net/minecraft/") && !mappings().refmapKeys.contains(s))) {
+                } else if (value instanceof String s && (s.contains("net/minecraftforge/") || (s.contains("net/minecraft/") && !mappings().refmapKeys.contains(s)))) {
                     // targets on Forge-added members are left out of refmaps, so their MCP class names are mapped here
                     Matcher matcher = DESC_CLASS.matcher(s);
                     StringBuilder out = new StringBuilder();
@@ -981,7 +983,7 @@ public class ForgeCompat implements PreLaunchEntrypoint {
         }
 
         private String outerInstance(String owner, String name, String desc) {
-            if (mixinTarget == null || !owner.equals(this.name) || !name.startsWith("this$") && !mappings().capturedFields.contains(owner + "/" + name)) return name;
+            if (mixinTarget == null || !owner.equals(this.name) || (!name.startsWith("this$") && !mappings().capturedFields.contains(owner + "/" + name))) return name;
             String mapped = mappings().fieldByDesc(mixinTarget, desc);
             return mapped == null ? name : mapped;
         }
@@ -1005,7 +1007,7 @@ public class ForgeCompat implements PreLaunchEntrypoint {
                 @Override
                 public void visitEnd() {
                     if (mixinTarget != null && (access & Opcodes.ACC_PRIVATE) == 0 && (isOverwrite(visibleAnnotations) || isOverwrite(invisibleAnnotations))) {
-                        access = access & ~Opcodes.ACC_PROTECTED | Opcodes.ACC_PUBLIC;
+                        access = (access & ~Opcodes.ACC_PROTECTED) | Opcodes.ACC_PUBLIC;
                     }
                     LegacyBytecode.apply(this);
                     accept(hooks(access, name, desc, signature, exceptions.toArray(new String[0])));

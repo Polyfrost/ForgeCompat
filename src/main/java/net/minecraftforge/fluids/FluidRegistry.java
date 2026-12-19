@@ -33,6 +33,7 @@ public class FluidRegistry {
         return fluid == null ? null : new FluidStack(fluid, amount);
     }
 
+    @SuppressWarnings("ReferenceEquality") // registry objects compare by identity
     public static Fluid lookupFluidForBlock(Block block) {
         if (block == Blocks.WATER || block == Blocks.FLOWING_WATER) return WATER;
         if (block == Blocks.LAVA || block == Blocks.FLOWING_LAVA) return LAVA;

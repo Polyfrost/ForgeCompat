@@ -139,6 +139,7 @@ public final class EarlyInit implements LanguageAdapter {
         return !ONECONFIG_V0_TWEAKER.equals(manifest.getValue("TweakClass")) || FabricLoader.getInstance().isModLoaded("oneconfigv1");
     }
 
+    @SuppressWarnings("deprecation") // the game may run Gson 2.2.4, which lacks the static JsonParser methods
     static boolean fabricOwned(ZipFile zip) throws IOException {
         ZipEntry entry = zip.getEntry("fabric.mod.json");
         if (entry == null) return false;
@@ -149,8 +150,8 @@ public final class EarlyInit implements LanguageAdapter {
             return true;
         }
         if (json.has("id") && FORGE_PREFERRED.contains(json.get("id").getAsString())) return false;
-        return json.has("entrypoints") && !json.getAsJsonObject("entrypoints").entrySet().isEmpty()
-                || json.has("mixins") && !json.getAsJsonArray("mixins").isEmpty();
+        return (json.has("entrypoints") && !json.getAsJsonObject("entrypoints").entrySet().isEmpty())
+                || (json.has("mixins") && !json.getAsJsonArray("mixins").isEmpty());
     }
 
     private static boolean listed(String value) {
@@ -161,7 +162,7 @@ public final class EarlyInit implements LanguageAdapter {
         if (listed(manifest.getValue("TweakClass")) || listed(manifest.getValue("FMLCorePlugin"))
                 || mixinConfigs(manifest).stream().anyMatch(BLACKLIST::contains) || modIds(zip).stream().anyMatch(BLACKLIST::contains)) return true;
         return zip.stream().map(ZipEntry::getName).filter(name -> name.endsWith(".class")).anyMatch(name -> BLACKLISTED_PACKAGES.stream().anyMatch(name::startsWith)
-                || name.startsWith("cc/polyfrost/") && !name.startsWith("cc/polyfrost/oneconfig"));
+                || (name.startsWith("cc/polyfrost/") && !name.startsWith("cc/polyfrost/oneconfig")));
     }
 
     static boolean hasMixinConfig(String name) {
