@@ -47,8 +47,7 @@ import static net.minecraftforge.common.config.Property.Type.STRING;
  * This class offers advanced configurations capabilities, allowing to provide
  * various categories for configuration variables.
  */
-public class Configuration
-{
+public class Configuration {
     public static final String CATEGORY_GENERAL = "general";
     public static final String CATEGORY_CLIENT = "client";
     public static final String ALLOWED_CHARS = "._-";
@@ -75,18 +74,16 @@ public class Configuration
     private String definedConfigVersion = null;
     private String loadedConfigVersion = null;
 
-    static
-    {
+    static {
         NEW_LINE = System.getProperty("line.separator");
     }
 
-    public Configuration(){}
+    public Configuration() {}
 
     /**
      * Create a configuration file for the file given in parameter.
      */
-    public Configuration(File file)
-    {
+    public Configuration(File file) {
         this(file, null);
     }
 
@@ -94,30 +91,23 @@ public class Configuration
      * Create a configuration file for the file given in parameter with the provided config version number.
      */
     @SuppressWarnings("this-escape") // Forge's constructor loads the file, and mods rely on that
-    public Configuration(File file, String configVersion)
-    {
+    public Configuration(File file, String configVersion) {
         this.file = file;
         this.definedConfigVersion = configVersion;
         String basePath = ((File) FMLInjectionData.data()[6]).getAbsolutePath().replace(File.separatorChar, '/').replace("/.", "");
         String path = file.getAbsolutePath().replace(File.separatorChar, '/').replace("/./", "/").replace(basePath, "");
-        if (PARENT != null)
-        {
+        if (PARENT != null) {
             PARENT.setChild(path, this);
             isChild = true;
-        }
-        else
-        {
+        } else {
             fileName = path;
-            try
-            {
+            try {
                 load();
-            }
-            catch (Throwable e)
-            {
+            } catch (Throwable e) {
                 File fileBak = new File(file.getAbsolutePath() + "_" +
                         LocalDateTime.now(ZoneId.systemDefault()).format(DateTimeFormatter.ofPattern("yyyyMMdd_HHmmss")) + ".errored");
                 FMLLog.severe("An exception occurred while loading config file %s. This file will be renamed to %s " +
-                		"and a new config file will be generated.", file.getName(), fileBak.getName());
+                        "and a new config file will be generated.", file.getName(), fileBak.getName());
                 e.printStackTrace();
 
                 file.renameTo(fileBak);
@@ -126,30 +116,25 @@ public class Configuration
         }
     }
 
-    public Configuration(File file, String configVersion, boolean caseSensitiveCustomCategories)
-    {
+    public Configuration(File file, String configVersion, boolean caseSensitiveCustomCategories) {
         this(file, configVersion);
         this.caseSensitiveCustomCategories = caseSensitiveCustomCategories;
     }
 
-    public Configuration(File file, boolean caseSensitiveCustomCategories)
-    {
+    public Configuration(File file, boolean caseSensitiveCustomCategories) {
         this(file, null, caseSensitiveCustomCategories);
     }
 
     @Override
-    public String toString()
-    {
+    public String toString() {
         return file.getAbsolutePath();
     }
 
-    public String getDefinedConfigVersion()
-    {
+    public String getDefinedConfigVersion() {
         return this.definedConfigVersion;
     }
 
-    public String getLoadedConfigVersion()
-    {
+    public String getLoadedConfigVersion() {
         return this.loadedConfigVersion;
     }
 
@@ -163,8 +148,7 @@ public class Configuration
      * @param defaultValue the default value
      * @return a boolean Property object without a comment
      */
-    public Property get(String category, String key, boolean defaultValue)
-    {
+    public Property get(String category, String key, boolean defaultValue) {
         return get(category, key, defaultValue, (String) null);
     }
 
@@ -177,13 +161,11 @@ public class Configuration
      * @param comment a String comment
      * @return a boolean Property object without a comment
      */
-    public Property get(String category, String key, boolean defaultValue, String comment)
-    {
+    public Property get(String category, String key, boolean defaultValue, String comment) {
         Property prop = get(category, key, Boolean.toString(defaultValue), comment, BOOLEAN);
         prop.setDefaultValue(Boolean.toString(defaultValue));
 
-        if (!prop.isBooleanValue())
-        {
+        if (!prop.isBooleanValue()) {
             prop.setValue(defaultValue);
         }
         return prop;
@@ -198,8 +180,7 @@ public class Configuration
      * @param defaultValues an array containing the default values
      * @return a boolean array Property without a comment using these defaults: isListLengthFixed = false, maxListLength = -1
      */
-    public Property get(String category, String key, boolean[] defaultValues)
-    {
+    public Property get(String category, String key, boolean[] defaultValues) {
         return get(category, key, defaultValues, (String) null);
     }
 
@@ -212,8 +193,7 @@ public class Configuration
      * @param comment a String comment
      * @return a boolean array Property with a comment using these defaults: isListLengthFixed = false, maxListLength = -1
      */
-    public Property get(String category, String key, boolean[] defaultValues, String comment)
-    {
+    public Property get(String category, String key, boolean[] defaultValues, String comment) {
         return get(category, key, defaultValues, comment, false, -1);
     }
 
@@ -230,11 +210,9 @@ public class Configuration
      * @return a boolean array Property with all settings defined
      */
     public Property get(String category, String key, boolean[] defaultValues, String comment,
-            boolean isListLengthFixed, int maxListLength)
-    {
+            boolean isListLengthFixed, int maxListLength) {
         String[] values = new String[defaultValues.length];
-        for (int i = 0; i < defaultValues.length; i++)
-        {
+        for (int i = 0; i < defaultValues.length; i++) {
             values[i] = Boolean.toString(defaultValues[i]);
         }
 
@@ -243,8 +221,7 @@ public class Configuration
         prop.setIsListLengthFixed(isListLengthFixed);
         prop.setMaxListLength(maxListLength);
 
-        if (!prop.isBooleanList())
-        {
+        if (!prop.isBooleanList()) {
             prop.setValues(values);
         }
 
@@ -265,8 +242,7 @@ public class Configuration
      * @param defaultValue the default value
      * @return an integer Property object with default bounds of Integer.MIN_VALUE and Integer.MAX_VALUE
      */
-    public Property get(String category, String key, int defaultValue)
-    {
+    public Property get(String category, String key, int defaultValue) {
         return get(category, key, defaultValue, (String) null, Integer.MIN_VALUE, Integer.MAX_VALUE);
     }
 
@@ -279,8 +255,7 @@ public class Configuration
      * @param comment a String comment
      * @return an integer Property object with default bounds of Integer.MIN_VALUE and Integer.MAX_VALUE
      */
-    public Property get(String category, String key, int defaultValue, String comment)
-    {
+    public Property get(String category, String key, int defaultValue, String comment) {
         return get(category, key, defaultValue, comment, Integer.MIN_VALUE, Integer.MAX_VALUE);
     }
 
@@ -295,15 +270,13 @@ public class Configuration
      * @param maxValue maximum boundary
      * @return an integer Property object with the defined comment, minimum and maximum bounds
      */
-    public Property get(String category, String key, int defaultValue, String comment, int minValue, int maxValue)
-    {
+    public Property get(String category, String key, int defaultValue, String comment, int minValue, int maxValue) {
         Property prop = get(category, key, Integer.toString(defaultValue), comment, INTEGER);
         prop.setDefaultValue(Integer.toString(defaultValue));
         prop.setMinValue(minValue);
         prop.setMaxValue(maxValue);
 
-        if (!prop.isIntValue())
-        {
+        if (!prop.isIntValue()) {
             prop.setValue(defaultValue);
         }
         return prop;
@@ -318,8 +291,7 @@ public class Configuration
      * @return an integer array Property object with default bounds of Integer.MIN_VALUE and Integer.MAX_VALUE, isListLengthFixed = false,
      *         maxListLength = -1
      */
-    public Property get(String category, String key, int[] defaultValues)
-    {
+    public Property get(String category, String key, int[] defaultValues) {
         return get(category, key, defaultValues, (String) null);
     }
 
@@ -333,8 +305,7 @@ public class Configuration
      * @return an integer array Property object with default bounds of Integer.MIN_VALUE and Integer.MAX_VALUE, isListLengthFixed = false,
      *         maxListLength = -1
      */
-    public Property get(String category, String key, int[] defaultValues, String comment)
-    {
+    public Property get(String category, String key, int[] defaultValues, String comment) {
         return get(category, key, defaultValues, comment, Integer.MIN_VALUE, Integer.MAX_VALUE, false, -1);
     }
 
@@ -350,8 +321,7 @@ public class Configuration
      * @return an integer array Property object with the defined comment, minimum and maximum bounds, isListLengthFixed
      *         = false, maxListLength = -1
      */
-    public Property get(String category, String key, int[] defaultValues, String comment, int minValue, int maxValue)
-    {
+    public Property get(String category, String key, int[] defaultValues, String comment, int minValue, int maxValue) {
         return get(category, key, defaultValues, comment, minValue, maxValue, false, -1);
     }
 
@@ -370,11 +340,9 @@ public class Configuration
      * @return an integer array Property object with all settings defined
      */
     public Property get(String category, String key, int[] defaultValues, String comment, int minValue, int maxValue,
-            boolean isListLengthFixed, int maxListLength)
-    {
+            boolean isListLengthFixed, int maxListLength) {
         String[] values = new String[defaultValues.length];
-        for (int i = 0; i < defaultValues.length; i++)
-        {
+        for (int i = 0; i < defaultValues.length; i++) {
             values[i] = Integer.toString(defaultValues[i]);
         }
 
@@ -385,8 +353,7 @@ public class Configuration
         prop.setIsListLengthFixed(isListLengthFixed);
         prop.setMaxListLength(maxListLength);
 
-        if (!prop.isIntList())
-        {
+        if (!prop.isIntList()) {
             prop.setValues(values);
         }
 
@@ -407,8 +374,7 @@ public class Configuration
      * @param defaultValue the default value
      * @return a double Property object with default bounds of Double.MIN_VALUE and Double.MAX_VALUE
      */
-    public Property get(String category, String key, double defaultValue)
-    {
+    public Property get(String category, String key, double defaultValue) {
         return get(category, key, defaultValue, (String) null);
     }
 
@@ -421,8 +387,7 @@ public class Configuration
      * @param comment a String comment
      * @return a double Property object with default bounds of Double.MIN_VALUE and Double.MAX_VALUE
      */
-    public Property get(String category, String key, double defaultValue, String comment)
-    {
+    public Property get(String category, String key, double defaultValue, String comment) {
         return get(category, key, defaultValue, comment, -Double.MAX_VALUE, Double.MAX_VALUE);
     }
 
@@ -437,15 +402,13 @@ public class Configuration
      * @param maxValue maximum boundary
      * @return a double Property object with the defined comment, minimum and maximum bounds
      */
-    public Property get(String category, String key, double defaultValue, String comment, double minValue, double maxValue)
-    {
+    public Property get(String category, String key, double defaultValue, String comment, double minValue, double maxValue) {
         Property prop = get(category, key, Double.toString(defaultValue), comment, DOUBLE);
         prop.setDefaultValue(Double.toString(defaultValue));
         prop.setMinValue(minValue);
         prop.setMaxValue(maxValue);
 
-        if (!prop.isDoubleValue())
-        {
+        if (!prop.isDoubleValue()) {
             prop.setValue(defaultValue);
         }
         return prop;
@@ -460,8 +423,7 @@ public class Configuration
      * @return a double array Property object with default bounds of Double.MIN_VALUE and Double.MAX_VALUE, isListLengthFixed = false,
      *         maxListLength = -1
      */
-    public Property get(String category, String key, double[] defaultValues)
-    {
+    public Property get(String category, String key, double[] defaultValues) {
         return get(category, key, defaultValues, null);
     }
 
@@ -475,8 +437,7 @@ public class Configuration
      * @return a double array Property object with default bounds of Double.MIN_VALUE and Double.MAX_VALUE, isListLengthFixed = false,
      *         maxListLength = -1
      */
-    public Property get(String category, String key, double[] defaultValues, String comment)
-    {
+    public Property get(String category, String key, double[] defaultValues, String comment) {
         return get(category, key, defaultValues, comment, -Double.MAX_VALUE, Double.MAX_VALUE, false, -1);
     }
 
@@ -492,8 +453,7 @@ public class Configuration
      * @return a double array Property object with the defined comment, minimum and maximum bounds, isListLengthFixed =
      *         false, maxListLength = -1
      */
-    public Property get(String category, String key, double[] defaultValues, String comment, double minValue, double maxValue)
-    {
+    public Property get(String category, String key, double[] defaultValues, String comment, double minValue, double maxValue) {
         return get(category, key, defaultValues, comment, minValue, maxValue, false, -1);
     }
 
@@ -512,14 +472,11 @@ public class Configuration
      * @return a double array Property object with all settings defined
      */
     public Property get(String category, String key, double[] defaultValues, String comment, double minValue, double maxValue,
-            boolean isListLengthFixed, int maxListLength)
-    {
+            boolean isListLengthFixed, int maxListLength) {
         String[] values = new String[defaultValues.length];
-        for (int i = 0; i < defaultValues.length; i++)
-        {
+        for (int i = 0; i < defaultValues.length; i++) {
             values[i] = Double.toString(defaultValues[i]);
         }
-
 
         Property prop = get(category, key, values, comment, DOUBLE);
         prop.setDefaultValues(values);
@@ -528,8 +485,7 @@ public class Configuration
         prop.setIsListLengthFixed(isListLengthFixed);
         prop.setMaxListLength(maxListLength);
 
-        if (!prop.isDoubleList())
-        {
+        if (!prop.isDoubleList()) {
             prop.setValues(values);
         }
 
@@ -550,8 +506,7 @@ public class Configuration
      * @param defaultValue the default value
      * @return a string Property with validationPattern = null, validValues = null
      */
-    public Property get(String category, String key, String defaultValue)
-    {
+    public Property get(String category, String key, String defaultValue) {
         return get(category, key, defaultValue, (String) null);
     }
 
@@ -564,8 +519,7 @@ public class Configuration
      * @param comment a String comment
      * @return a string Property with validationPattern = null, validValues = null
      */
-    public Property get(String category, String key, String defaultValue, String comment)
-    {
+    public Property get(String category, String key, String defaultValue, String comment) {
         return get(category, key, defaultValue, comment, STRING);
     }
 
@@ -579,8 +533,7 @@ public class Configuration
      * @param validationPattern a Pattern object for input validation
      * @return a string Property with the defined validationPattern, validValues = null
      */
-    public Property get(String category, String key, String defaultValue, String comment, Pattern validationPattern)
-    {
+    public Property get(String category, String key, String defaultValue, String comment, Pattern validationPattern) {
         Property prop = get(category, key, defaultValue, comment, STRING);
         prop.setValidationPattern(validationPattern);
         return prop;
@@ -597,8 +550,7 @@ public class Configuration
      *            a value cycle button.
      * @return a string Property with the defined validValues array, validationPattern = null
      */
-    public Property get(String category, String key, String defaultValue, String comment, String[] validValues)
-    {
+    public Property get(String category, String key, String defaultValue, String comment, String[] validValues) {
         Property prop = get(category, key, defaultValue, comment, STRING);
         prop.setValidValues(validValues);
         return prop;
@@ -612,8 +564,7 @@ public class Configuration
      * @param defaultValues an array containing the default values
      * @return a string array Property with validationPattern = null, isListLengthFixed = false, maxListLength = -1
      */
-    public Property get(String category, String key, String[] defaultValues)
-    {
+    public Property get(String category, String key, String[] defaultValues) {
         return get(category, key, defaultValues, (String) null, false, -1, (Pattern) null);
     }
 
@@ -626,8 +577,7 @@ public class Configuration
      * @param comment a String comment
      * @return a string array Property with validationPattern = null, isListLengthFixed = false, maxListLength = -1
      */
-    public Property get(String category, String key, String[] defaultValues, String comment)
-    {
+    public Property get(String category, String key, String[] defaultValues, String comment) {
         return get(category, key, defaultValues, comment, false, -1, (Pattern) null);
     }
 
@@ -641,8 +591,7 @@ public class Configuration
      * @param validationPattern a Pattern object for input validation
      * @return a string array Property with the defined validationPattern, isListLengthFixed = false, maxListLength = -1
      */
-    public Property get(String category, String key, String[] defaultValues, String comment, Pattern validationPattern)
-    {
+    public Property get(String category, String key, String[] defaultValues, String comment, Pattern validationPattern) {
         return get(category, key, defaultValues, comment, false, -1, validationPattern);
     }
 
@@ -660,8 +609,7 @@ public class Configuration
      * @return a string array Property with a comment with all settings defined
      */
     public Property get(String category, String key, String[] defaultValues, String comment,
-            boolean isListLengthFixed, int maxListLength, Pattern validationPattern)
-    {
+            boolean isListLengthFixed, int maxListLength, Pattern validationPattern) {
         Property prop = get(category, key, defaultValues, comment, STRING);
         prop.setIsListLengthFixed(isListLengthFixed);
         prop.setMaxListLength(maxListLength);
@@ -685,21 +633,17 @@ public class Configuration
      * @param type a Property.Type enum value
      * @return a Property object of the specified type using default settings
      */
-    public Property get(String category, String key, String defaultValue, String comment, Property.Type type)
-    {
-        if (!caseSensitiveCustomCategories)
-        {
+    public Property get(String category, String key, String defaultValue, String comment, Property.Type type) {
+        if (!caseSensitiveCustomCategories) {
             category = category.toLowerCase(Locale.ENGLISH);
         }
 
         ConfigCategory cat = getCategory(category);
 
-        if (cat.containsKey(key))
-        {
+        if (cat.containsKey(key)) {
             Property prop = cat.get(key);
 
-            if (prop.getType() == null)
-            {
+            if (prop.getType() == null) {
                 prop = new Property(prop.getName(), prop.getString(), type);
                 cat.put(key, prop);
             }
@@ -707,18 +651,14 @@ public class Configuration
             prop.setDefaultValue(defaultValue);
             prop.comment = comment;
             return prop;
-        }
-        else if (defaultValue != null)
-        {
+        } else if (defaultValue != null) {
             Property prop = new Property(key, defaultValue, type);
             prop.setValue(defaultValue); //Set and mark as dirty to signify it should save
             cat.put(key, prop);
             prop.setDefaultValue(defaultValue);
             prop.comment = comment;
             return prop;
-        }
-        else
-        {
+        } else {
             return null;
         }
     }
@@ -733,21 +673,17 @@ public class Configuration
      * @param type a Property.Type enum value
      * @return a list (array) Property object of the specified type using default settings
      */
-    public Property get(String category, String key, String[] defaultValues, String comment, Property.Type type)
-    {
-        if (!caseSensitiveCustomCategories)
-        {
+    public Property get(String category, String key, String[] defaultValues, String comment, Property.Type type) {
+        if (!caseSensitiveCustomCategories) {
             category = category.toLowerCase(Locale.ENGLISH);
         }
 
         ConfigCategory cat = getCategory(category);
 
-        if (cat.containsKey(key))
-        {
+        if (cat.containsKey(key)) {
             Property prop = cat.get(key);
 
-            if (prop.getType() == null)
-            {
+            if (prop.getType() == null) {
                 prop = new Property(prop.getName(), prop.getString(), type);
                 cat.put(key, prop);
             }
@@ -756,17 +692,13 @@ public class Configuration
             prop.comment = comment;
 
             return prop;
-        }
-        else if (defaultValues != null)
-        {
+        } else if (defaultValues != null) {
             Property prop = new Property(key, defaultValues, type);
             prop.setDefaultValues(defaultValues);
             prop.comment = comment;
             cat.put(key, prop);
             return prop;
-        }
-        else
-        {
+        } else {
             return null;
         }
     }
@@ -777,36 +709,29 @@ public class Configuration
      *
      *************************************************************************************************************** */
 
-    public boolean hasCategory(String category)
-    {
+    public boolean hasCategory(String category) {
         return categories.get(category) != null;
     }
 
-    public boolean hasKey(String category, String key)
-    {
+    public boolean hasKey(String category, String key) {
         ConfigCategory cat = categories.get(category);
         return cat != null && cat.containsKey(key);
     }
 
     @SuppressWarnings("ReferenceEquality") // PARENT is this exact instance
-    public void load()
-    {
-        if (PARENT != null && PARENT != this)
-        {
+    public void load() {
+        if (PARENT != null && PARENT != this) {
             return;
         }
 
         BufferedReader buffer = null;
         UnicodeInputStreamReader input = null;
-        try
-        {
-            if (file.getParentFile() != null)
-            {
+        try {
+            if (file.getParentFile() != null) {
                 file.getParentFile().mkdirs();
             }
 
-            if (!file.exists())
-            {
+            if (!file.exists()) {
                 // Either a previous load attempt failed or the file is new; clear maps
                 categories.clear();
                 children.clear();
@@ -814,8 +739,7 @@ public class Configuration
                     return;
             }
 
-            if (file.canRead())
-            {
+            if (file.canRead()) {
                 input = new UnicodeInputStreamReader(new FileInputStream(file), defaultEncoding);
                 defaultEncoding = input.getEncoding();
                 buffer = new BufferedReader(input);
@@ -828,13 +752,11 @@ public class Configuration
                 String name = null;
                 loadedConfigVersion = null;
 
-                while (true)
-                {
+                while (true) {
                     lineNum++;
                     line = buffer.readLine();
 
-                    if (line == null)
-                    {
+                    if (line == null) {
                         if (lineNum == 1)
                             loadedConfigVersion = definedConfigVersion;
                         break;
@@ -843,14 +765,11 @@ public class Configuration
                     Matcher start = CONFIG_START.matcher(line);
                     Matcher end = CONFIG_END.matcher(line);
 
-                    if (start.matches())
-                    {
+                    if (start.matches()) {
                         fileName = start.group(1);
                         categories = new TreeMap<String, ConfigCategory>();
                         continue;
-                    }
-                    else if (end.matches())
-                    {
+                    } else if (end.matches()) {
                         fileName = end.group(1);
                         Configuration child = new Configuration();
                         child.categories = categories;
@@ -863,26 +782,18 @@ public class Configuration
                     boolean quoted = false;
                     boolean isFirstNonWhitespaceCharOnLine = true;
 
-                    for (int i = 0; i < line.length() && !skip; ++i)
-                    {
-                        if (Character.isLetterOrDigit(line.charAt(i)) || ALLOWED_CHARS.indexOf(line.charAt(i)) != -1 || (quoted && line.charAt(i) != '"'))
-                        {
-                            if (nameStart == -1)
-                            {
+                    for (int i = 0; i < line.length() && !skip; ++i) {
+                        if (Character.isLetterOrDigit(line.charAt(i)) || ALLOWED_CHARS.indexOf(line.charAt(i)) != -1 || (quoted && line.charAt(i) != '"')) {
+                            if (nameStart == -1) {
                                 nameStart = i;
                             }
 
                             nameEnd = i;
                             isFirstNonWhitespaceCharOnLine = false;
-                        }
-                        else if (Character.isWhitespace(line.charAt(i)))
-                        {
+                        } else if (Character.isWhitespace(line.charAt(i))) {
                             // ignore space charaters
-                        }
-                        else
-                        {
-                            switch (line.charAt(i))
-                            {
+                        } else {
+                            switch (line.charAt(i)) {
                                 case '#' -> {
                                     if (tmpList != null) // allow special characters as part of string lists
                                         break;
@@ -893,12 +804,10 @@ public class Configuration
                                 case '"' -> {
                                     if (tmpList != null) // allow special characters as part of string lists
                                         break;
-                                    if (quoted)
-                                    {
+                                    if (quoted) {
                                         quoted = false;
                                     }
-                                    if (!quoted && nameStart == -1)
-                                    {
+                                    if (!quoted && nameStart == -1) {
                                         quoted = true;
                                     }
                                 }
@@ -910,13 +819,10 @@ public class Configuration
                                     String qualifiedName = ConfigCategory.getQualifiedName(name, currentCat);
 
                                     ConfigCategory cat = categories.get(qualifiedName);
-                                    if (cat == null)
-                                    {
+                                    if (cat == null) {
                                         currentCat = new ConfigCategory(name, currentCat);
                                         categories.put(qualifiedName, currentCat);
-                                    }
-                                    else
-                                    {
+                                    } else {
                                         currentCat = cat;
                                     }
                                     name = null;
@@ -925,8 +831,7 @@ public class Configuration
                                 case '}' -> {
                                     if (tmpList != null) // allow special characters as part of string lists
                                         break;
-                                    if (currentCat == null)
-                                    {
+                                    if (currentCat == null) {
                                         throw new RuntimeException(String.format("Config file corrupt, attepted to close to many categories '%s:%d'", fileName, lineNum));
                                     }
                                     currentCat = currentCat.parent;
@@ -937,8 +842,7 @@ public class Configuration
                                         break;
                                     name = line.substring(nameStart, nameEnd + 1);
 
-                                    if (currentCat == null)
-                                    {
+                                    if (currentCat == null) {
                                         throw new RuntimeException(String.format("'%s' has no scope in '%s:%d'", name, fileName, lineNum));
                                     }
 
@@ -956,16 +860,12 @@ public class Configuration
                                 }
 
                                 case '<' -> {
-                                    if ((tmpList != null && i + 1 == line.length()) || (tmpList == null && i + 1 != line.length()))
-                                    {
+                                    if ((tmpList != null && i + 1 == line.length()) || (tmpList == null && i + 1 != line.length())) {
                                         throw new RuntimeException(String.format("Malformed list property \"%s:%d\"", fileName, lineNum));
-                                    }
-                                    else if (i + 1 == line.length())
-                                    {
+                                    } else if (i + 1 == line.length()) {
                                         name = line.substring(nameStart, nameEnd + 1);
 
-                                        if (currentCat == null)
-                                        {
+                                        if (currentCat == null) {
                                             throw new RuntimeException(String.format("'%s' has no scope in '%s:%d'", name, fileName, lineNum));
                                         }
 
@@ -976,13 +876,11 @@ public class Configuration
                                 }
 
                                 case '>' -> {
-                                    if (tmpList == null)
-                                    {
+                                    if (tmpList == null) {
                                         throw new RuntimeException(String.format("Malformed list property \"%s:%d\"", fileName, lineNum));
                                     }
 
-                                    if (isFirstNonWhitespaceCharOnLine)
-                                    {
+                                    if (isFirstNonWhitespaceCharOnLine) {
                                         currentCat.put(name, new Property(name, tmpList.toArray(new String[tmpList.size()]), type));
                                         name = null;
                                         tmpList = null;
@@ -994,8 +892,7 @@ public class Configuration
                                     if (tmpList != null) // allow special characters as part of string lists
                                         break;
 
-                                    if (line.startsWith(CONFIG_VERSION_MARKER))
-                                    {
+                                    if (line.startsWith(CONFIG_VERSION_MARKER)) {
                                         int colon = line.indexOf(':');
                                         if (colon != -1)
                                             loadedConfigVersion = line.substring(colon + 1).trim();
@@ -1014,38 +911,27 @@ public class Configuration
                         }
                     }
 
-                    if (quoted)
-                    {
+                    if (quoted) {
                         throw new RuntimeException(String.format("Unmatched quote in '%s:%d'", fileName, lineNum));
-                    }
-                    else if (tmpList != null && !skip)
-                    {
+                    } else if (tmpList != null && !skip) {
                         tmpList.add(line.trim());
                     }
                 }
             }
-        }
-        catch (IOException e)
-        {
+        } catch (IOException e) {
             FMLLog.log(Level.ERROR, e, "Failed to load config file %s", file.getName());
-        }
-        finally
-        {
-            if (buffer != null)
-            {
-                try
-                {
+        } finally {
+            if (buffer != null) {
+                try {
                     buffer.close();
-                } catch (IOException e){
+                } catch (IOException e) {
                     // closing after a read, nothing left to lose
                 }
             }
-            if (input != null)
-            {
-                try
-                {
+            if (input != null) {
+                try {
                     input.close();
-                } catch (IOException e){
+                } catch (IOException e) {
                     // closing after a read, nothing left to lose
                 }
             }
@@ -1055,28 +941,22 @@ public class Configuration
     }
 
     @SuppressWarnings("ReferenceEquality") // PARENT is this exact instance
-    public void save()
-    {
-        if (PARENT != null && PARENT != this)
-        {
+    public void save() {
+        if (PARENT != null && PARENT != this) {
             PARENT.save();
             return;
         }
 
-        try
-        {
-            if (file.getParentFile() != null)
-            {
+        try {
+            if (file.getParentFile() != null) {
                 file.getParentFile().mkdirs();
             }
 
-            if (!file.exists() && !file.createNewFile())
-            {
+            if (!file.exists() && !file.createNewFile()) {
                 return;
             }
 
-            if (file.canWrite())
-            {
+            if (file.canWrite()) {
                 FileOutputStream fos = new FileOutputStream(file);
                 BufferedWriter buffer = new BufferedWriter(new OutputStreamWriter(fos, Charset.forName(defaultEncoding)));
 
@@ -1085,14 +965,10 @@ public class Configuration
                 if (this.definedConfigVersion != null)
                     buffer.write(CONFIG_VERSION_MARKER + ": " + this.definedConfigVersion + NEW_LINE + NEW_LINE);
 
-                if (children.isEmpty())
-                {
+                if (children.isEmpty()) {
                     save(buffer);
-                }
-                else
-                {
-                    for (Map.Entry<String, Configuration> entry : children.entrySet())
-                    {
+                } else {
+                    for (Map.Entry<String, Configuration> entry : children.entrySet()) {
                         buffer.write("START: \"" + entry.getKey() + "\"" + NEW_LINE);
                         entry.getValue().save(buffer);
                         buffer.write("END: \"" + entry.getKey() + "\"" + NEW_LINE + NEW_LINE);
@@ -1102,50 +978,39 @@ public class Configuration
                 buffer.close();
                 fos.close();
             }
-        }
-        catch (IOException e)
-        {
+        } catch (IOException e) {
             FMLLog.log(Level.ERROR, e, "Failed to save config file %s", file.getName());
         }
     }
 
-    private void save(BufferedWriter out) throws IOException
-    {
-        for (ConfigCategory cat : categories.values())
-        {
-            if (!cat.isChild())
-            {
+    private void save(BufferedWriter out) throws IOException {
+        for (ConfigCategory cat : categories.values()) {
+            if (!cat.isChild()) {
                 cat.write(out, 0);
                 out.newLine();
             }
         }
     }
 
-    public ConfigCategory getCategory(String category)
-    {
+    public ConfigCategory getCategory(String category) {
         ConfigCategory ret = categories.get(category);
 
-        if (ret == null)
-        {
-            if (category.contains(CATEGORY_SPLITTER))
-            {
-                String[] hierarchy = category.split("\\"+CATEGORY_SPLITTER, 0);
+        if (ret == null) {
+            if (category.contains(CATEGORY_SPLITTER)) {
+                String[] hierarchy = category.split("\\" + CATEGORY_SPLITTER, 0);
                 ConfigCategory parent = categories.get(hierarchy[0]);
 
-                if (parent == null)
-                {
+                if (parent == null) {
                     parent = new ConfigCategory(hierarchy[0]);
                     categories.put(parent.getQualifiedName(), parent);
                     changed = true;
                 }
 
-                for (int i = 1; i < hierarchy.length; i++)
-                {
+                for (int i = 1; i < hierarchy.length; i++) {
                     String name = ConfigCategory.getQualifiedName(hierarchy[i], parent);
                     ConfigCategory child = categories.get(name);
 
-                    if (child == null)
-                    {
+                    if (child == null) {
                         child = new ConfigCategory(hierarchy[i], parent);
                         categories.put(name, child);
                         changed = true;
@@ -1154,9 +1019,7 @@ public class Configuration
                     ret = child;
                     parent = child;
                 }
-            }
-            else
-            {
+            } else {
                 ret = new ConfigCategory(category);
                 categories.put(category, ret);
                 changed = true;
@@ -1166,18 +1029,14 @@ public class Configuration
         return ret;
     }
 
-    public void removeCategory(ConfigCategory category)
-    {
-        for (ConfigCategory child : category.getChildren())
-        {
+    public void removeCategory(ConfigCategory category) {
+        for (ConfigCategory child : category.getChildren()) {
             removeCategory(child);
         }
 
-        if (categories.containsKey(category.getQualifiedName()))
-        {
+        if (categories.containsKey(category.getQualifiedName())) {
             categories.remove(category.getQualifiedName());
-            if (category.parent != null)
-            {
+            if (category.parent != null) {
                 category.parent.removeChild(category);
             }
             changed = true;
@@ -1190,16 +1049,14 @@ public class Configuration
      * @param category the config category
      * @param comment a String comment
      */
-    public Configuration setCategoryComment(String category, String comment)
-    {
+    public Configuration setCategoryComment(String category, String comment) {
         if (!caseSensitiveCustomCategories)
             category = category.toLowerCase(Locale.ENGLISH);
         getCategory(category).setComment(comment);
         return this;
     }
 
-    public void addCustomCategoryComment(String category, String comment)
-    {
+    public void addCustomCategoryComment(String category, String comment) {
         this.setCategoryComment(category, comment);
     }
 
@@ -1209,8 +1066,7 @@ public class Configuration
      * @param category the config category
      * @param langKey a language key string such as configcategory.general
      */
-    public Configuration setCategoryLanguageKey(String category, String langKey)
-    {
+    public Configuration setCategoryLanguageKey(String category, String langKey) {
         if (!caseSensitiveCustomCategories)
             category = category.toLowerCase(Locale.ENGLISH);
         getCategory(category).setLanguageKey(langKey);
@@ -1223,8 +1079,7 @@ public class Configuration
      * GuiConfig screen will be provided), {@code GuiPropertyList} (the parent GuiPropertyList will be provided), {@code IConfigElement}
      * (the IConfigElement for this Property will be provided).
      */
-    public Configuration setCategoryConfigEntryClass(String category, Class<? extends IConfigEntry> clazz)
-    {
+    public Configuration setCategoryConfigEntryClass(String category, Class<? extends IConfigEntry> clazz) {
 
         if (!caseSensitiveCustomCategories)
             category = category.toLowerCase(Locale.ENGLISH);
@@ -1237,8 +1092,7 @@ public class Configuration
      * that only properties that are truly dynamic can be changed from the in-game options menu. Only set this flag to
      * true if all child properties/categories are unable to be modified while a world is running.
      */
-    public Configuration setCategoryRequiresWorldRestart(String category, boolean requiresWorldRestart)
-    {
+    public Configuration setCategoryRequiresWorldRestart(String category, boolean requiresWorldRestart) {
         if (!caseSensitiveCustomCategories)
             category = category.toLowerCase(Locale.ENGLISH);
         getCategory(category).setRequiresWorldRestart(requiresWorldRestart);
@@ -1251,8 +1105,7 @@ public class Configuration
      * Minecraft to be restarted when changed. Setting this flag will also prevent modification
      * of the child properties/categories while a world is running.
      */
-    public Configuration setCategoryRequiresMcRestart(String category, boolean requiresMcRestart)
-    {
+    public Configuration setCategoryRequiresMcRestart(String category, boolean requiresMcRestart) {
         if (!caseSensitiveCustomCategories)
             category = category.toLowerCase(Locale.ENGLISH);
         getCategory(category).setRequiresMcRestart(requiresMcRestart);
@@ -1263,23 +1116,18 @@ public class Configuration
      * Sets the order that direct child properties of this config category will be written to the config file and will be displayed in
      * config GUIs.
      */
-    public Configuration setCategoryPropertyOrder(String category, List<String> propOrder)
-    {
+    public Configuration setCategoryPropertyOrder(String category, List<String> propOrder) {
         if (!caseSensitiveCustomCategories)
             category = category.toLowerCase(Locale.ENGLISH);
         getCategory(category).setPropertyOrder(propOrder);
         return this;
     }
 
-    private void setChild(String name, Configuration child)
-    {
-        if (!children.containsKey(name))
-        {
+    private void setChild(String name, Configuration child) {
+        if (!children.containsKey(name)) {
             children.put(name, child);
             changed = true;
-        }
-        else
-        {
+        } else {
             Configuration old = children.get(name);
             child.categories = old.categories;
             child.fileName = old.fileName;
@@ -1287,18 +1135,15 @@ public class Configuration
         }
     }
 
-    public static void enableGlobalConfig()
-    {
+    public static void enableGlobalConfig() {
         PARENT = new Configuration(new File(Loader.instance().getConfigDir(), "global.cfg"));
         PARENT.load();
     }
 
-    public static class UnicodeInputStreamReader extends Reader
-    {
+    public static class UnicodeInputStreamReader extends Reader {
         private final InputStreamReader input;
 
-        public UnicodeInputStreamReader(InputStream source, String encoding) throws IOException
-        {
+        public UnicodeInputStreamReader(InputStream source, String encoding) throws IOException {
             String enc = encoding;
             byte[] data = new byte[4];
 
@@ -1310,91 +1155,72 @@ public class Configuration
             int bom24 = bom16 << 8 | (data[2] & 0xFF);
             int bom32 = bom24 << 8 | (data[3] & 0xFF);
 
-            if (bom24 == 0xEFBBBF)
-            {
+            if (bom24 == 0xEFBBBF) {
                 enc = "UTF-8";
                 size = 3;
-            }
-            else if (bom16 == 0xFEFF)
-            {
+            } else if (bom16 == 0xFEFF) {
                 enc = "UTF-16BE";
                 size = 2;
-            }
-            else if (bom16 == 0xFFFE)
-            {
+            } else if (bom16 == 0xFFFE) {
                 enc = "UTF-16LE";
                 size = 2;
-            }
-            else if (bom32 == 0x0000FEFF)
-            {
+            } else if (bom32 == 0x0000FEFF) {
                 enc = "UTF-32BE";
                 size = 4;
-            }
-            else if (bom32 == 0xFFFE0000) //This will never happen as it'll be caught by UTF-16LE,
+            } else if (bom32 == 0xFFFE0000) //This will never happen as it'll be caught by UTF-16LE,
             {                             //but if anyone ever runs across a 32LE file, i'd like to disect it.
                 enc = "UTF-32LE";
                 size = 4;
             }
 
-            if (size < read)
-            {
+            if (size < read) {
                 pbStream.unread(data, size, read - size);
             }
 
             this.input = new InputStreamReader(pbStream, Charset.forName(enc));
         }
 
-        public String getEncoding()
-        {
+        public String getEncoding() {
             return input.getEncoding();
         }
 
         @Override
-        public int read(char[] cbuf, int off, int len) throws IOException
-        {
+        public int read(char[] cbuf, int off, int len) throws IOException {
             return input.read(cbuf, off, len);
         }
 
         @Override
-        public void close() throws IOException
-        {
+        public void close() throws IOException {
             input.close();
         }
     }
 
-    public boolean hasChanged()
-    {
+    public boolean hasChanged() {
         if (changed) return true;
 
-        for (ConfigCategory cat : categories.values())
-        {
+        for (ConfigCategory cat : categories.values()) {
             if (cat.hasChanged()) return true;
         }
 
-        for (Configuration child : children.values())
-        {
+        for (Configuration child : children.values()) {
             if (child.hasChanged()) return true;
         }
 
         return false;
     }
 
-    private void resetChangedState()
-    {
+    private void resetChangedState() {
         changed = false;
-        for (ConfigCategory cat : categories.values())
-        {
+        for (ConfigCategory cat : categories.values()) {
             cat.resetChangedState();
         }
 
-        for (Configuration child : children.values())
-        {
+        for (Configuration child : children.values()) {
             child.resetChangedState();
         }
     }
 
-    public Set<String> getCategoryNames()
-    {
+    public Set<String> getCategoryNames() {
         return ImmutableSet.copyOf(categories.keySet());
     }
 
@@ -1406,12 +1232,9 @@ public class Configuration
      * @param newPropName the new property name
      * @return true if the category and property exist, false otherwise
      */
-    public boolean renameProperty(String category, String oldPropName, String newPropName)
-    {
-        if (hasCategory(category))
-        {
-            if (getCategory(category).containsKey(oldPropName) && !oldPropName.equalsIgnoreCase(newPropName))
-            {
+    public boolean renameProperty(String category, String oldPropName, String newPropName) {
+        if (hasCategory(category)) {
+            if (getCategory(category).containsKey(oldPropName) && !oldPropName.equalsIgnoreCase(newPropName)) {
                 get(category, newPropName, getCategory(category).get(oldPropName).getString(), "");
                 getCategory(category).remove(oldPropName);
                 return true;
@@ -1428,12 +1251,10 @@ public class Configuration
      * @param newCategory the category the property should be moved to
      * @return true if the old category and property exist, false otherwise
      */
-    public boolean moveProperty(String oldCategory, String propName, String newCategory)
-    {
+    public boolean moveProperty(String oldCategory, String propName, String newCategory) {
         if (!oldCategory.equals(newCategory))
             if (hasCategory(oldCategory))
-                if (getCategory(oldCategory).containsKey(propName))
-                {
+                if (getCategory(oldCategory).containsKey(propName)) {
                     getCategory(newCategory).put(propName, getCategory(oldCategory).remove(propName));
                     return true;
                 }
@@ -1444,14 +1265,12 @@ public class Configuration
      * Copies property objects from another Configuration object to this one using the list of category names. Properties that only exist in the
      * "from" object are ignored. Pass null for the ctgys array to include all categories.
      */
-    public void copyCategoryProps(Configuration fromConfig, String[] ctgys)
-    {
+    public void copyCategoryProps(Configuration fromConfig, String[] ctgys) {
         if (ctgys == null)
             ctgys = this.getCategoryNames().toArray(new String[this.getCategoryNames().size()]);
 
         for (String ctgy : ctgys)
-            if (fromConfig.hasCategory(ctgy) && this.hasCategory(ctgy))
-            {
+            if (fromConfig.hasCategory(ctgy) && this.hasCategory(ctgy)) {
                 ConfigCategory thiscc = this.getCategory(ctgy);
                 ConfigCategory fromcc = fromConfig.getCategory(ctgy);
                 for (Entry<String, Property> entry : thiscc.getValues().entrySet())
@@ -1469,8 +1288,7 @@ public class Configuration
      * @param comment A brief description what the property does.
      * @return The value of the new string property.
      */
-    public String getString(String name, String category, String defaultValue, String comment)
-    {
+    public String getString(String name, String category, String defaultValue, String comment) {
         return getString(name, category, defaultValue, comment, name, null);
     }
 
@@ -1484,8 +1302,7 @@ public class Configuration
      * @param langKey A language key used for localization of GUIs
      * @return The value of the new string property.
      */
-    public String getString(String name, String category, String defaultValue, String comment, String langKey)
-    {
+    public String getString(String name, String category, String defaultValue, String comment, String langKey) {
         return getString(name, category, defaultValue, comment, langKey, null);
     }
 
@@ -1498,8 +1315,7 @@ public class Configuration
      * @param comment A brief description what the property does.
      * @return The value of the new string property.
      */
-    public String getString(String name, String category, String defaultValue, String comment, Pattern pattern)
-    {
+    public String getString(String name, String category, String defaultValue, String comment, Pattern pattern) {
         return getString(name, category, defaultValue, comment, name, pattern);
     }
 
@@ -1513,8 +1329,7 @@ public class Configuration
      * @param langKey A language key used for localization of GUIs
      * @return The value of the new string property.
      */
-    public String getString(String name, String category, String defaultValue, String comment, String langKey, Pattern pattern)
-    {
+    public String getString(String name, String category, String defaultValue, String comment, String langKey, Pattern pattern) {
         Property prop = this.get(category, name, defaultValue);
         prop.setLanguageKey(langKey);
         prop.setValidationPattern(pattern);
@@ -1532,8 +1347,7 @@ public class Configuration
      * @param validValues A list of valid values that this property can be set to.
      * @return The value of the new string property.
      */
-    public String getString(String name, String category, String defaultValue, String comment, String[] validValues)
-    {
+    public String getString(String name, String category, String defaultValue, String comment, String[] validValues) {
         return getString(name, category, defaultValue, comment, validValues, name);
     }
 
@@ -1548,8 +1362,7 @@ public class Configuration
      * @param langKey A language key used for localization of GUIs
      * @return The value of the new string property.
      */
-    public String getString(String name, String category, String defaultValue, String comment, String[] validValues, String langKey)
-    {
+    public String getString(String name, String category, String defaultValue, String comment, String[] validValues, String langKey) {
         Property prop = this.get(category, name, defaultValue);
         prop.setValidValues(validValues);
         prop.setLanguageKey(langKey);
@@ -1566,8 +1379,7 @@ public class Configuration
      * @param comment A brief description what the property does.
      * @return The value of the new string property.
      */
-    public String[] getStringList(String name, String category, String[] defaultValues, String comment)
-    {
+    public String[] getStringList(String name, String category, String[] defaultValues, String comment) {
         return getStringList(name, category, defaultValues, comment, (String[]) null, name);
     }
 
@@ -1580,8 +1392,7 @@ public class Configuration
      * @param comment A brief description what the property does.
      * @return The value of the new string property.
      */
-    public String[] getStringList(String name, String category, String[] defaultValue, String comment, String[] validValues)
-    {
+    public String[] getStringList(String name, String category, String[] defaultValue, String comment, String[] validValues) {
         return getStringList(name, category, defaultValue, comment, validValues, name);
     }
 
@@ -1594,8 +1405,7 @@ public class Configuration
      * @param comment A brief description what the property does.
      * @return The value of the new string property.
      */
-    public String[] getStringList(String name, String category, String[] defaultValue, String comment, String[] validValues, String langKey)
-    {
+    public String[] getStringList(String name, String category, String[] defaultValue, String comment, String[] validValues, String langKey) {
         Property prop = this.get(category, name, defaultValue);
         prop.setLanguageKey(langKey);
         prop.setValidValues(validValues);
@@ -1612,8 +1422,7 @@ public class Configuration
      * @param comment A brief description what the property does.
      * @return The value of the new boolean property.
      */
-    public boolean getBoolean(String name, String category, boolean defaultValue, String comment)
-    {
+    public boolean getBoolean(String name, String category, boolean defaultValue, String comment) {
         return getBoolean(name, category, defaultValue, comment, name);
     }
 
@@ -1627,8 +1436,7 @@ public class Configuration
      * @param langKey A language key used for localization of GUIs
      * @return The value of the new boolean property.
      */
-    public boolean getBoolean(String name, String category, boolean defaultValue, String comment, String langKey)
-    {
+    public boolean getBoolean(String name, String category, boolean defaultValue, String comment, String langKey) {
         Property prop = this.get(category, name, defaultValue);
         prop.setLanguageKey(langKey);
         prop.comment = comment + " [default: " + defaultValue + "]";
@@ -1646,8 +1454,7 @@ public class Configuration
      * @param comment A brief description what the property does.
      * @return The value of the new integer property.
      */
-    public int getInt(String name, String category, int defaultValue, int minValue, int maxValue, String comment)
-    {
+    public int getInt(String name, String category, int defaultValue, int minValue, int maxValue, String comment) {
         return getInt(name, category, defaultValue, minValue, maxValue, comment, name);
     }
 
@@ -1663,8 +1470,7 @@ public class Configuration
      * @param langKey A language key used for localization of GUIs
      * @return The value of the new integer property.
      */
-    public int getInt(String name, String category, int defaultValue, int minValue, int maxValue, String comment, String langKey)
-    {
+    public int getInt(String name, String category, int defaultValue, int minValue, int maxValue, String comment, String langKey) {
         Property prop = this.get(category, name, defaultValue);
         prop.setLanguageKey(langKey);
         prop.comment = comment + " [range: " + minValue + " ~ " + maxValue + ", default: " + defaultValue + "]";
@@ -1684,8 +1490,7 @@ public class Configuration
      * @param comment A brief description what the property does.
      * @return The value of the new float property.
      */
-    public float getFloat(String name, String category, float defaultValue, float minValue, float maxValue, String comment)
-    {
+    public float getFloat(String name, String category, float defaultValue, float minValue, float maxValue, String comment) {
         return getFloat(name, category, defaultValue, minValue, maxValue, comment, name);
     }
 
@@ -1701,26 +1506,21 @@ public class Configuration
      * @param langKey A language key used for localization of GUIs
      * @return The value of the new float property.
      */
-    public float getFloat(String name, String category, float defaultValue, float minValue, float maxValue, String comment, String langKey)
-    {
+    public float getFloat(String name, String category, float defaultValue, float minValue, float maxValue, String comment, String langKey) {
         Property prop = this.get(category, name, Float.toString(defaultValue), name);
         prop.setLanguageKey(langKey);
         prop.comment = comment + " [range: " + minValue + " ~ " + maxValue + ", default: " + defaultValue + "]";
         prop.setMinValue(minValue);
         prop.setMaxValue(maxValue);
-        try
-        {
+        try {
             return Float.parseFloat(prop.getString()) < minValue ? minValue : (Float.parseFloat(prop.getString()) > maxValue ? maxValue : Float.parseFloat(prop.getString()));
-        }
-        catch (Exception e)
-        {
+        } catch (Exception e) {
             FMLLog.log(Level.ERROR, e, "Invalid float value for %s in config file %s", name, file.getName());
         }
         return defaultValue;
     }
 
-    public File getConfigFile()
-    {
+    public File getConfigFile() {
         return file;
     }
 }

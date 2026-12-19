@@ -164,7 +164,8 @@ public final class Hooks {
             Class<?>[] wanted = params == null ? new Class<?>[0] : params;
             for (Method method : owner.getDeclaredMethods()) {
                 if (Arrays.equals(method.getParameterTypes(), wanted)
-                        && srg.equals(mappings.srgMethod(internal, method.getName(), Type.getMethodDescriptor(method)))) return method;
+                        && srg.equals(mappings.srgMethod(internal, method.getName(), Type.getMethodDescriptor(method))))
+                    return method;
             }
             throw e;
         }
