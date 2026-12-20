@@ -330,7 +330,10 @@ public class ForgeCompat implements PreLaunchEntrypoint {
                         byte[] out = transform(internal, bytes);
                         if (out != null) {
                             redirects = CallRedirects.find(bytes, out, owner -> FORGE_CLASSES.contains(owner.replace('/', '.')));
-                            if (!redirects.isEmpty()) out = CallRedirects.apply(out, CallRedirects.invert(redirects));
+                            if (!redirects.isEmpty()) {
+                                LOGGER.debug("Showing Mixin the original calls in {}: {}", name, redirects);
+                                out = CallRedirects.apply(out, CallRedirects.invert(redirects));
+                            }
                             TransformerPlugin.refreshFrames(internal, out);
                             args[2] = bytes = out;
                         }

@@ -20,12 +20,12 @@ final class CallRedirects {
     private CallRedirects() {
     }
 
-    /** original call -> hook, for calls that were redirected everywhere in the class */
+    /** original call -> hook, for calls that were redirected everywhere in the class, method by method */
     static Map<Handle, Handle> find(byte[] before, byte[] after, Predicate<String> hookOwner) {
-        Map<Handle, Integer> old = staticCalls(before);
-        Map<Handle, Integer> current = staticCalls(after);
+        Map<Handle, Map<String, Integer>> old = staticCalls(before);
+        Map<Handle, Map<String, Integer>> current = staticCalls(after);
         Map<Handle, Handle> redirects = new HashMap<>();
-        for (Map.Entry<Handle, Integer> added : current.entrySet()) {
+        for (Map.Entry<Handle, Map<String, Integer>> added : current.entrySet()) {
             Handle hook = added.getKey();
             if (old.containsKey(hook) || !hookOwner.test(hook.getOwner())) continue;
             List<Handle> originals = old.entrySet().stream()
@@ -62,15 +62,17 @@ final class CallRedirects {
         return writer.toByteArray();
     }
 
-    private static Map<Handle, Integer> staticCalls(byte[] bytes) {
-        Map<Handle, Integer> calls = new HashMap<>();
+    /** call -> how often each method (name + desc) makes it */
+    private static Map<Handle, Map<String, Integer>> staticCalls(byte[] bytes) {
+        Map<Handle, Map<String, Integer>> calls = new HashMap<>();
         new ClassReader(bytes).accept(new ClassVisitor(Opcodes.ASM9) {
             @Override
             public MethodVisitor visitMethod(int access, String name, String desc, String signature, String[] exceptions) {
                 return new MethodVisitor(Opcodes.ASM9) {
                     @Override
                     public void visitMethodInsn(int opcode, String owner, String method, String methodDesc, boolean itf) {
-                        if (opcode == Opcodes.INVOKESTATIC) calls.merge(call(owner, method, methodDesc, itf), 1, Integer::sum);
+                        if (opcode != Opcodes.INVOKESTATIC) return;
+                        calls.computeIfAbsent(call(owner, method, methodDesc, itf), k -> new HashMap<>()).merge(name + desc, 1, Integer::sum);
                     }
                 };
             }
