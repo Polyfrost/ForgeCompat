@@ -12,15 +12,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Predicate;
 
-/**
- * Coremods redirect static calls to their own hooks before Mixin runs, so injectors of Fabric mods can't find the
- * original call. These redirects are undone for Mixin and applied again to its output.
- */
 final class CallRedirects {
     private CallRedirects() {
     }
 
-    /** original call -> hook, for calls that were redirected everywhere in the class, method by method */
     static Map<Handle, Handle> find(byte[] before, byte[] after, Predicate<String> hookOwner) {
         Map<Handle, Map<String, Integer>> old = staticCalls(before);
         Map<Handle, Map<String, Integer>> current = staticCalls(after);
@@ -62,7 +57,6 @@ final class CallRedirects {
         return writer.toByteArray();
     }
 
-    /** call -> how often each method (name + desc) makes it */
     private static Map<Handle, Map<String, Integer>> staticCalls(byte[] bytes) {
         Map<Handle, Map<String, Integer>> calls = new HashMap<>();
         new ClassReader(bytes).accept(new ClassVisitor(Opcodes.ASM9) {
