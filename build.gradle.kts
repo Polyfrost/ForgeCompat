@@ -56,8 +56,14 @@ dependencies {
     essentialLibs("gg.essential:universalcraft-1.8.9-forge:543")
     essentialLibs("gg.essential:elementa-1.8.9-forge:657")
     essentialLibs("gg.essential:vigilance-1.8.9-forge:299")
+    testImplementation(platform("org.junit:junit-bom:5.11.4"))
+    testImplementation("org.junit.jupiter:junit-jupiter")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+    testImplementation("org.ow2.asm:asm:9.8")
     errorprone("com.google.errorprone:error_prone_core:2.51.0")
 }
+
+tasks.test { useJUnitPlatform() }
 
 val essentialApiJar = tasks.register<Jar>("essentialApiJar") {
     archiveFileName = "essential-api.jar"

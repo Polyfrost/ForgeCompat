@@ -331,7 +331,7 @@ public class ForgeCompat implements PreLaunchEntrypoint {
                         if (out != null) {
                             if (gameRenderer.equals(name)) {
                                 rescaleHooked = RescalePerspective.hookedMethods(bytes, out);
-                                if (!rescaleHooked.isEmpty()) out = RescalePerspective.unhook(out);
+                                if (!rescaleHooked.isEmpty()) out = RescalePerspective.unhook(out, rescaleHooked);
                             }
                             TransformerPlugin.refreshFrames(internal, out);
                             args[2] = bytes = out;

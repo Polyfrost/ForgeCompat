@@ -7,6 +7,7 @@ import org.objectweb.asm.MethodVisitor;
 import org.objectweb.asm.Opcodes;
 
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Predicate;
@@ -21,24 +22,41 @@ final class RescalePerspective {
     private static final String HOOKS = "com/aspectratio/mod/core/AspectRatioHooks";
     private static final String NAME = "gluPerspective";
     private static final String DESC = "(FFFF)V";
-    private static final String BRIDGE_PREFIX = "mixinextras$bridge$";
+    private static final String BRIDGE_PREFIX = "mixinextras$bridge$" + NAME + "$";
+    private static final String WRAPPED = "$mixinextras$wrapped$";
 
     private RescalePerspective() {
     }
 
     /** Name + descriptor of each method where Rescale swapped every original call for its hook, or empty. */
     static Set<String> hookedMethods(byte[] before, byte[] after) {
-        Map<String, Integer> hooked = calls(after, HOOKS);
-        if (hooked.isEmpty() || !hooked.equals(calls(before, PROJECT)) || !calls(after, PROJECT).isEmpty()) return Set.of();
-        return hooked.keySet();
+        Map<String, Integer> originals = calls(before, PROJECT);
+        Map<String, Integer> remaining = calls(after, PROJECT);
+        Set<String> hooked = new HashSet<>();
+        calls(after, HOOKS).forEach((method, count) -> {
+            if (count.equals(originals.get(method)) && !remaining.containsKey(method)) hooked.add(method);
+        });
+        return hooked;
     }
 
-    static byte[] unhook(byte[] bytes) {
-        return swap(bytes, HOOKS, PROJECT, method -> true);
+    static byte[] unhook(byte[] bytes, Set<String> hooked) {
+        return swap(bytes, HOOKS, PROJECT, hooked::contains);
     }
 
     static byte[] rehook(byte[] bytes, Set<String> hooked) {
-        return swap(bytes, PROJECT, HOOKS, method -> hooked.contains(method) || method.startsWith(BRIDGE_PREFIX));
+        return swap(bytes, PROJECT, HOOKS, method -> hooked.contains(method) || method.startsWith(BRIDGE_PREFIX) || isWrappedBody(method, hooked));
+    }
+
+    private static boolean isWrappedBody(String method, Set<String> hooked) {
+        int at = method.indexOf(WRAPPED);
+        if (at < 0) return false;
+        String name = method.substring(0, at);
+        int open = method.indexOf('(');
+        int close = method.indexOf(')');
+        String params = method.substring(open + 1, close);
+        String ret = method.substring(close);
+        return hooked.stream().anyMatch(h -> h.startsWith(name + "(") && h.endsWith(ret)
+                && params.startsWith(h.substring(h.indexOf('(') + 1, h.indexOf(')'))));
     }
 
     private static byte[] swap(byte[] bytes, String from, String to, Predicate<String> inMethod) {
