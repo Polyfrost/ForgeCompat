@@ -85,6 +85,12 @@ public class EventBus {
     }
 
     private Listener[] listeners(Class<?> type) {
+        Map<Class<?>, Listener[]> byType = this.byType;
+        // computeIfAbsent can lock even when the entry exists
+        Listener[] cached = byType.get(type);
+        if (cached != null) {
+            return cached;
+        }
         return byType.computeIfAbsent(type, t -> {
             Listener[] matching = listeners.stream().filter(listener -> listener.type.isAssignableFrom(t)).toArray(Listener[]::new);
             return matching.length == 0 ? NONE : matching;
