@@ -1,0 +1,131 @@
+package org.polyfrost.forgecompat
+
+import com.google.gson.JsonObject
+import com.google.gson.JsonParser
+import net.fabricmc.loader.impl.launch.FabricLauncherBase
+import org.spongepowered.asm.mixin.Mixins
+import java.io.IOException
+import java.io.InputStream
+import java.math.BigInteger
+import java.net.URI
+import java.net.URLClassLoader
+import java.nio.file.Files
+import java.nio.file.Path
+import java.nio.file.attribute.FileTime
+import java.security.MessageDigest
+import java.util.function.Supplier
+import java.util.zip.ZipFile
+
+internal object Essential {
+    const val TWEAKER = "gg.essential.loader.stage0.EssentialSetupTweaker"
+    private const val MOD_JSON = "essential.mod.json"
+    private const val STAGE2_UPDATES = "https://downloads.essential.gg/v1/mods/essential/loader-stage2/updates/stable/forge_1-8-9/"
+
+    fun load(jars: List<Path>, outDir: Path) {
+        val dir = outDir.resolve("essential")
+        Files.createDirectories(dir)
+        val modJar = update(jars, dir)
+        val mtime = Files.getLastModifiedTime(modJar)
+        ZipFile(modJar.toFile()).use { mod ->
+            val desc = mod.getInputStream(mod.getEntry(MOD_JSON)).use(::parseObject)
+            for (element in desc.getAsJsonArray("jars")) {
+                val file = element.asJsonObject.get("file").asString
+                val out = dir.resolve(file.substring(file.lastIndexOf('/') + 1))
+                if (!isCached(out, mtime)) {
+                    val bytes = mod.getInputStream(mod.getEntry(file)).use { it.readAllBytes() }
+                    ForgeCompat.remapJar(ForgeCompat.readJar(bytes), modJar, out, mtime)
+                }
+                FabricLauncherBase.getLauncher().addToClassPath(out)
+            }
+
+            val out = dir.resolve("essential.jar")
+            if (isCached(out, mtime)) ForgeCompat.scanMods(mod, modJar) else ForgeCompat.remapJar(ForgeCompat.readJar(mod), modJar, out, mtime)
+            FabricLauncherBase.getLauncher().addToClassPath(out)
+        }
+
+        ForgeCompat.addMixinConfig("mixins.essential.json")
+        ForgeCompat.addMixinConfig("forgecompat.essential.mixins.json")
+        Mixins.registerErrorHandlerClass("gg.essential.mixins.MixinErrorHandler")
+        try {
+            Class.forName("gg.essential.api.tweaker.EssentialTweaker").getField("initialized").setBoolean(null, true)
+        } catch (e: ReflectiveOperationException) {
+            throw IllegalStateException("Failed to initialize Essential", e)
+        }
+    }
+
+    fun loadApi(outDir: Path) {
+        val dir = outDir.resolve("essential-api")
+        Files.createDirectories(dir)
+        for (name in arrayOf("universalcraft", "elementa", "vigilance", "essential-api")) {
+            val out = dir.resolve("$name.jar")
+            if (!Files.exists(out)) {
+                val bytes = Essential::class.java.getResourceAsStream("/forgecompat/essential/$name.jar").use { it.readAllBytes() }
+                ForgeCompat.remapJar(ForgeCompat.readJar(bytes), out, out, FileTime.fromMillis(0))
+            }
+            FabricLauncherBase.getLauncher().addToClassPath(out)
+        }
+    }
+
+    private fun isCached(out: Path, mtime: FileTime): Boolean = Files.exists(out) && Files.getLastModifiedTime(out).toMillis() == mtime.toMillis()
+
+    @Suppress("DEPRECATION") // the game may run Gson 2.2.4, which lacks the static JsonParser methods
+    private fun parseObject(input: InputStream): JsonObject = JsonParser().parse(input.reader()).asJsonObject
+
+    private fun update(jars: List<Path>, dir: Path): Path {
+        val stage2 = dir.resolve("stage2.jar")
+        var container = jars[0]
+        var embedded = false
+        for (jar in jars) {
+            ZipFile(jar.toFile()).use { zip ->
+                if (zip.getEntry(MOD_JSON) != null) container = jar
+                if (!embedded) {
+                    val stage1 = zip.getInputStream(zip.getEntry("gg/essential/loader/stage0/stage1.jar")).use { it.readAllBytes() }
+                    val bytes = ForgeCompat.readJar(stage1)["gg/essential/loader/stage1/stage2.jar"]
+                    if (bytes != null) {
+                        Files.write(stage2, bytes)
+                        embedded = true
+                    }
+                }
+            }
+        }
+        if (!embedded) downloadStage2(stage2)
+        try {
+            URLClassLoader(arrayOf(stage2.toUri().toURL(), container.toUri().toURL()), Essential::class.java.classLoader).use { loader ->
+                val updater = loader.loadClass("gg.essential.loader.stage2.EssentialModUpdater").getConstructor().newInstance() as Supplier<*>
+
+                @Suppress("DEPRECATION") // the game may run Gson 2.2.4, which lacks the static JsonParser methods
+                val mods = JsonParser().parse(updater.get() as String).asJsonArray
+                for (element in mods) {
+                    val mod = element.asJsonObject
+                    if (mod.get("id").asString == "essential") return Path.of(mod.get("file").asString)
+                }
+            }
+        } catch (e: ReflectiveOperationException) {
+            throw IOException("Failed to run Essential loader", e)
+        }
+        throw IOException("Essential loader did not provide Essential")
+    }
+
+    private fun downloadStage2(stage2: Path) {
+        val download = stage2.resolveSibling("stage2-download.jar")
+        val cached = if (Files.exists(download)) Files.readAllBytes(download) else null
+        val meta = try {
+            URI.create(STAGE2_UPDATES).toURL().openStream().use(::parseObject)
+        } catch (e: IOException) {
+            if (cached == null) throw e
+            null
+        }
+        val checksum = meta?.get("checksum")?.asString
+        val bytes = if (cached != null && (checksum == null || md5(cached) == checksum)) {
+            cached
+        } else {
+            val fresh = URI.create(meta?.get("url")?.asString).toURL().openStream().use { it.readAllBytes() }
+            if (md5(fresh) != checksum) throw IOException("Essential loader checksum mismatch")
+            Files.write(download, fresh)
+            fresh
+        }
+        Files.write(stage2, ForgeCompat.readJar(bytes)["gg/essential/loader/stage2/real-stage2.jar"] ?: bytes)
+    }
+
+    private fun md5(bytes: ByteArray): String = String.format("%032x", BigInteger(1, MessageDigest.getInstance("MD5").digest(bytes)))
+}

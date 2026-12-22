@@ -9,7 +9,7 @@
     "forgecompat_early": "org.polyfrost.forgecompat.EarlyInit"
   },
   "entrypoints": {
-    "preLaunch": ["org.polyfrost.forgecompat.ForgeCompat"]
+    "preLaunch": [{"adapter": "kotlin", "value": "org.polyfrost.forgecompat.ForgeCompat"}]
   },
   "mixins": ["forgecompat.mixins.json"],
   "accessWidener": "forgecompat.ct",
