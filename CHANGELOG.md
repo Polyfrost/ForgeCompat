@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Fabric Language Kotlin is now required
+
 ## [1.1.12] - 2026-12-24
 
 ### Changed

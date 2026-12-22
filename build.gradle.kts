@@ -1,8 +1,23 @@
 plugins {
     id("org.polyfrost.mod")
+    kotlin("jvm")
 }
 
 polyfrost {
+    lint {
+        // reimplementations of APIs that Forge mods were compiled against, which have to match the original class files
+        // exactly (public fields, statics, nested classes, erased signatures)
+        javaPackages(
+            "cc.polyfrost.oneconfig",
+            "com.mojang.realmsclient.gui",
+            "gg.essential.api",
+            "net.minecraft.client.gui",
+            "net.minecraft.launchwrapper",
+            "net.minecraftforge",
+            "org.apache.logging.log4j.spi",
+            "org.objectweb.asm.commons",
+        )
+    }
     tests {
         // EarlyInit, a language adapter, reads mod JSON with Gson, which fabric-loader-junit only exposes after adapters load
         mixinTest = false
@@ -34,9 +49,7 @@ dependencies {
     for (module in listOf("config", "config-impl", "hud", "ui", "utils", "events", "notifications")) {
         compileOnly("org.polyfrost.oneconfig:$module:${polyfrost.prop("deps.oneconfig")}") { isTransitive = false }
     }
-    compileOnly("org.jetbrains.kotlin:kotlin-stdlib:2.4.20")
-    "essentialApiCompileOnly"("org.jetbrains.kotlin:kotlin-stdlib:2.4.20")
-    "essentialApiCompileOnly"(files(sourceSets.main.get().java.classesDirectory))
+    "essentialApiCompileOnly"(sourceSets.main.get().output.classesDirs)
     essentialLibs("gg.essential:universalcraft-1.8.9-forge:543")
     essentialLibs("gg.essential:elementa-1.8.9-forge:657")
     essentialLibs("gg.essential:vigilance-1.8.9-forge:299")

@@ -16,6 +16,7 @@
   "jars": [{"file": "META-INF/jars/viafabric-stub.jar"}, {"file": "META-INF/jars/creamykeys-stub.jar"}],
   "depends": {
     "fabricloader": ">=${loader_version}",
+    "fabric-language-kotlin": "*",
     "minecraft": "1.8.9",
     "pylon": "*",
     "java": ">=25"
