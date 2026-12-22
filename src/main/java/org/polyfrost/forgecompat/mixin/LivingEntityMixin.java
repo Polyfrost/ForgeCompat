@@ -1,7 +1,7 @@
 package org.polyfrost.forgecompat.mixin;
 
-import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
-import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.sugar.Local;
+import com.llamalad7.mixinextras.sugar.ref.LocalFloatRef;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraftforge.common.ForgeHooks;
@@ -14,14 +14,14 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(LivingEntity.class)
 public class LivingEntityMixin {
-    @WrapMethod(method = "tick")
-    private void forgecompat$inline$livingUpdate(Operation<Void> original) {
+    @Inject(method = "tick", at = @At("HEAD"), cancellable = true)
+    private void forgecompat$livingUpdate(CallbackInfo ci) {
         LivingEntity entity = (LivingEntity) (Object) this;
-        if (!Hooks.isSceneWorld(entity.world) && MinecraftForge.EVENT_BUS.post(new LivingEvent.LivingUpdateEvent(entity))) return;
-        original.call();
+        if (!Hooks.isSceneWorld(entity.world) && MinecraftForge.EVENT_BUS.post(new LivingEvent.LivingUpdateEvent(entity))) ci.cancel();
     }
 
     @Inject(method = "jump", at = @At("TAIL"))
@@ -30,25 +30,23 @@ public class LivingEntityMixin {
         MinecraftForge.EVENT_BUS.post(new LivingEvent.LivingJumpEvent((LivingEntity) (Object) this));
     }
 
-    @WrapMethod(method = "die")
-    private void forgecompat$death(DamageSource source, Operation<Void> original) {
+    @Inject(method = "die", at = @At("HEAD"), cancellable = true)
+    private void forgecompat$death(DamageSource source, CallbackInfo ci) {
         LivingEntity entity = (LivingEntity) (Object) this;
-        if (!Hooks.isSceneWorld(entity.world) && MinecraftForge.EVENT_BUS.post(new LivingDeathEvent(entity, source))) return;
-        original.call(source);
+        if (!Hooks.isSceneWorld(entity.world) && MinecraftForge.EVENT_BUS.post(new LivingDeathEvent(entity, source))) ci.cancel();
     }
 
-    @WrapMethod(method = "applyDamage")
-    private void forgecompat$hurt(DamageSource source, float amount, Operation<Void> original) {
+    @Inject(method = "applyDamage", at = @At("HEAD"), cancellable = true)
+    private void forgecompat$hurt(DamageSource source, float amount, CallbackInfo ci, @Local(argsOnly = true) LocalFloatRef amountRef) {
         LivingEntity entity = (LivingEntity) (Object) this;
-        boolean vanilla = Hooks.isSceneWorld(entity.world) || entity.isInvulnerable(source);
-        float damage = vanilla ? amount : ForgeHooks.onLivingHurt(entity, source, amount);
-        if (vanilla || damage > 0) original.call(source, damage);
+        if (Hooks.isSceneWorld(entity.world) || entity.isInvulnerable(source)) return;
+        amountRef.set(ForgeHooks.onLivingHurt(entity, source, amount));
+        if (amountRef.get() <= 0) ci.cancel();
     }
 
-    @WrapMethod(method = "takeDamage")
-    private boolean forgecompat$attacked(DamageSource source, float amount, Operation<Boolean> original) {
+    @Inject(method = "takeDamage", at = @At("HEAD"), cancellable = true)
+    private void forgecompat$attacked(DamageSource source, float amount, CallbackInfoReturnable<Boolean> cir) {
         LivingEntity entity = (LivingEntity) (Object) this;
-        if (!Hooks.isSceneWorld(entity.world) && MinecraftForge.EVENT_BUS.post(new LivingAttackEvent(entity, source, amount))) return false;
-        return original.call(source, amount);
+        if (!Hooks.isSceneWorld(entity.world) && MinecraftForge.EVENT_BUS.post(new LivingAttackEvent(entity, source, amount))) cir.setReturnValue(false);
     }
 }

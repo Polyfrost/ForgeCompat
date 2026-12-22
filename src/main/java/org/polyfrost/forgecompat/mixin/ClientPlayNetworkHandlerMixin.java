@@ -1,7 +1,5 @@
 package org.polyfrost.forgecompat.mixin;
 
-import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
-import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.network.Connection;
@@ -57,8 +55,8 @@ public class ClientPlayNetworkHandlerMixin {
         MinecraftForge.EVENT_BUS.post(new FMLNetworkEvent.ClientConnectedToServerEvent(connection, "VANILLA"));
     }
 
-    @WrapMethod(method = "handleCustomPayload")
-    private void forgecompat$customPayload(CustomPayloadS2CPacket packet, Operation<Void> original) {
-        if (!minecraft.isSameThread() || !NetworkRegistry.onClientPayload((PacketHandler) this, connection, packet)) original.call(packet);
+    @Inject(method = "handleCustomPayload", at = @At("HEAD"), cancellable = true)
+    private void forgecompat$customPayload(CustomPayloadS2CPacket packet, CallbackInfo ci) {
+        if (minecraft.isSameThread() && NetworkRegistry.onClientPayload((PacketHandler) this, connection, packet)) ci.cancel();
     }
 }

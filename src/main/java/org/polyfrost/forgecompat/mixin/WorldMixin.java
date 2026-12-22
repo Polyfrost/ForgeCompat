@@ -1,7 +1,5 @@
 package org.polyfrost.forgecompat.mixin;
 
-import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
-import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
@@ -15,14 +13,16 @@ import net.minecraftforge.event.entity.EntityJoinWorldEvent;
 import org.polyfrost.forgecompat.Hooks;
 import org.polyfrost.lint.annotations.AllowInjector;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(Level.class)
 public class WorldMixin {
-    @WrapMethod(method = "addEntity")
-    private boolean forgecompat$entityJoin(Entity entity, Operation<Boolean> original) {
+    @Inject(method = "addEntity", at = @At("HEAD"), cancellable = true)
+    private void forgecompat$entityJoin(Entity entity, CallbackInfoReturnable<Boolean> cir) {
         Level world = (Level) (Object) this;
-        if (!Hooks.isSceneWorld(world) && MinecraftForge.EVENT_BUS.post(new EntityJoinWorldEvent(entity, world)) && !(entity instanceof Player)) return false;
-        return original.call(entity);
+        if (!Hooks.isSceneWorld(world) && MinecraftForge.EVENT_BUS.post(new EntityJoinWorldEvent(entity, world)) && !(entity instanceof Player)) cir.setReturnValue(false);
     }
 
     @AllowInjector.MixinMemberPrefix(reason = "Forge API member: Forge mods call it by this name")

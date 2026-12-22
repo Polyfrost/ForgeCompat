@@ -2,9 +2,10 @@ package org.polyfrost.forgecompat.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
-import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.llamalad7.mixinextras.sugar.Local;
+import com.llamalad7.mixinextras.sugar.ref.LocalFloatRef;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.world.entity.Entity;
@@ -60,9 +61,9 @@ public class PlayerEntityMixin {
         return eyeHeight;
     }
 
-    @WrapMethod(method = "attack(Lnet/minecraft/world/entity/Entity;)V")
-    private void forgecompat$attack(Entity target, Operation<Void> original) {
-        if (ForgeHooks.onPlayerAttackTarget((Player) (Object) this, target)) original.call(target);
+    @Inject(method = "attack(Lnet/minecraft/world/entity/Entity;)V", at = @At("HEAD"), cancellable = true)
+    private void forgecompat$attack(Entity target, CallbackInfo ci) {
+        if (!ForgeHooks.onPlayerAttackTarget((Player) (Object) this, target)) ci.cancel();
     }
 
     @ModifyExpressionValue(method = "attack(Lnet/minecraft/world/entity/Entity;)V", at = @At(value = "CONSTANT", args = "doubleValue=0.6D"))
@@ -104,19 +105,18 @@ public class PlayerEntityMixin {
         return !forgecompat$tossing;
     }
 
-    @WrapMethod(method = "takeDamage")
-    private boolean forgecompat$attacked(DamageSource source, float amount, Operation<Boolean> original) {
+    @Inject(method = "takeDamage", at = @At("HEAD"), cancellable = true)
+    private void forgecompat$attacked(DamageSource source, float amount, CallbackInfoReturnable<Boolean> cir) {
         Player player = (Player) (Object) this;
-        if (!Hooks.isSceneWorld(player.world) && MinecraftForge.EVENT_BUS.post(new LivingAttackEvent(player, source, amount))) return false;
-        return original.call(source, amount);
+        if (!Hooks.isSceneWorld(player.world) && MinecraftForge.EVENT_BUS.post(new LivingAttackEvent(player, source, amount))) cir.setReturnValue(false);
     }
 
-    @WrapMethod(method = "applyDamage")
-    private void forgecompat$hurt(DamageSource source, float amount, Operation<Void> original) {
+    @Inject(method = "applyDamage", at = @At("HEAD"), cancellable = true)
+    private void forgecompat$hurt(DamageSource source, float amount, CallbackInfo ci, @Local(argsOnly = true) LocalFloatRef amountRef) {
         Player entity = (Player) (Object) this;
-        boolean vanilla = Hooks.isSceneWorld(entity.world) || entity.isInvulnerable(source);
-        float damage = vanilla ? amount : ForgeHooks.onLivingHurt(entity, source, amount);
-        if (vanilla || damage > 0) original.call(source, damage);
+        if (Hooks.isSceneWorld(entity.world) || entity.isInvulnerable(source)) return;
+        amountRef.set(ForgeHooks.onLivingHurt(entity, source, amount));
+        if (amountRef.get() <= 0) ci.cancel();
     }
 
     @Inject(method = "copyFrom", at = @At("TAIL"))
@@ -124,9 +124,9 @@ public class PlayerEntityMixin {
         MinecraftForge.EVENT_BUS.post(new PlayerEvent.Clone((Player) (Object) this, original, !keepEverything));
     }
 
-    @WrapMethod(method = "setSpawnPoint")
-    private void forgecompat$setSpawn(@Nullable BlockPos pos, boolean forced, Operation<Void> original) {
-        if (!MinecraftForge.EVENT_BUS.post(new PlayerSetSpawnEvent((Player) (Object) this, pos, forced))) original.call(pos, forced);
+    @Inject(method = "setSpawnPoint", at = @At("HEAD"), cancellable = true)
+    private void forgecompat$setSpawn(@Nullable BlockPos pos, boolean forced, CallbackInfo ci) {
+        if (MinecraftForge.EVENT_BUS.post(new PlayerSetSpawnEvent((Player) (Object) this, pos, forced))) ci.cancel();
     }
 
     @Inject(method = "tick", at = @At("HEAD"))

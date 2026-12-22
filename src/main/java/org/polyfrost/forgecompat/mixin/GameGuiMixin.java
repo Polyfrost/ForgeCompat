@@ -1,6 +1,5 @@
 package org.polyfrost.forgecompat.mixin;
 
-import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
@@ -45,11 +44,11 @@ public class GameGuiMixin {
     @Unique
     private boolean forgecompat$portalShown;
 
-    @WrapMethod(method = "render")
-    private void forgecompat$inline$overlayPre(float tickDelta, Operation<Void> original) {
+    @Inject(method = "render", at = @At("HEAD"), cancellable = true)
+    private void forgecompat$overlayPre(float tickDelta, CallbackInfo ci) {
         GuiIngameForge.left_height = 39;
         GuiIngameForge.right_height = 39;
-        if (forgecompat$pre(ElementType.ALL, true, null, tickDelta)) original.call(tickDelta);
+        if (!forgecompat$pre(ElementType.ALL, true, null, tickDelta)) ci.cancel();
     }
 
     @Inject(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/player/Inventory;getArmor(I)Lnet/minecraft/world/item/ItemStack;"))

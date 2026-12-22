@@ -1,9 +1,10 @@
 package org.polyfrost.forgecompat.mixin;
 
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
-import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.llamalad7.mixinextras.sugar.Local;
+import com.llamalad7.mixinextras.sugar.ref.LocalRef;
 import net.minecraft.client.multiplayer.MultiPlayerGameMode;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Timer;
@@ -56,12 +57,13 @@ public class MinecraftMixin {
         for (Path jar : ForgeCompat.RESOURCE_JARS) requiredResourcePacks.add(new ModResourcePack(jar.toFile()));
     }
 
-    @WrapMethod(method = "setScreen")
-    private void forgecompat$guiOpen(@Nullable Screen screen, Operation<Void> original) {
+    @Inject(method = "setScreen", at = @At("HEAD"), cancellable = true)
+    private void forgecompat$guiOpen(@Nullable Screen screen, CallbackInfo ci, @Local(argsOnly = true) LocalRef<@Nullable Screen> screenRef) {
         GuiOpenEvent event = new GuiOpenEvent(screen);
         boolean canceled = MinecraftForge.EVENT_BUS.post(event);
         LabyModHooks.afterGuiOpenEvent();
-        if (!canceled) original.call(event.gui);
+        if (canceled) ci.cancel();
+        else screenRef.set(event.gui);
     }
 
     @Inject(method = "setWorld(Lnet/minecraft/client/multiplayer/ClientLevel;Ljava/lang/String;)V", at = @At("HEAD"))

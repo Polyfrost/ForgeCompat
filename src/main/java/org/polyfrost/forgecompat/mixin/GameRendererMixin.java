@@ -2,10 +2,8 @@ package org.polyfrost.forgecompat.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
-import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
@@ -44,11 +42,12 @@ public abstract class GameRendererMixin {
     @Unique
     private boolean forgecompat$normalFog;
 
-    @WrapMethod(method = "renderSnowAndRain(F)V")
-    private void forgecompat$inline$weatherRenderer(float tickDelta, Operation<Void> original) {
+    @Inject(method = "renderSnowAndRain(F)V", at = @At("HEAD"), cancellable = true)
+    private void forgecompat$weatherRenderer(float tickDelta, CallbackInfo ci) {
         IRenderHandler renderer = minecraft.level.dimension.getWeatherRenderer();
-        if (renderer != null) renderer.render(tickDelta, minecraft.level, minecraft);
-        else original.call(tickDelta);
+        if (renderer == null) return;
+        renderer.render(tickDelta, minecraft.level, minecraft);
+        ci.cancel();
     }
 
     @Inject(method = "setupFog", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Camera;getBlockInside(Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/Entity;F)Lnet/minecraft/world/level/block/Block;", shift = At.Shift.AFTER))
