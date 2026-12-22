@@ -14,16 +14,22 @@ public class Config {
     public final transient Mod mod;
     public final transient String configFile;
     public boolean enabled;
+    public final transient boolean canToggle;
     public final transient HashMap<String, Object> optionNames = new HashMap<>();
     private transient LegacyOneConfig.Bridge bridge;
     private transient boolean initialized;
     private final transient List<Consumer<LegacyOneConfig.Bridge>> pending = new ArrayList<>();
 
-    public Config(Mod modData, String configFile, boolean enabled) {
+    public Config(Mod modData, String configFile, boolean enabled, boolean canToggle) {
         this.mod = modData;
         this.configFile = configFile;
         this.enabled = enabled;
+        this.canToggle = canToggle;
         modData.config = this;
+    }
+
+    public Config(Mod modData, String configFile, boolean enabled) {
+        this(modData, configFile, enabled, true);
     }
 
     public Config(Mod modData, String configFile) {
@@ -38,6 +44,7 @@ public class Config {
 
     private void attach() {
         bridge = LegacyOneConfig.register(this);
+        load();
         pending.forEach(action -> action.accept(bridge));
         pending.clear();
     }
@@ -48,6 +55,13 @@ public class Config {
 
     public void save() {
         if (bridge != null) bridge.save();
+    }
+
+    public void load() {
+        if (bridge != null) bridge.reload();
+    }
+
+    public final void preload() {
     }
 
     protected void registerKeyBind(OneKeyBind keyBind, Runnable runnable) {

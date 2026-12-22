@@ -14,6 +14,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Fixed Antimations crashing the game when joining a world
+- Fixed HitSpan's config and HUDs not loading
+- Fixed many Forge mods made for OneConfig 0 crashing or losing their config, HUDs, keybinds, or events
+- Fixed HUDs of OneConfig 0 mods not staying in place when the window is resized
 - Fixed the game crashing when a Forge mod lists a mixin config that doesn't exist
 
 ## [1.1.12] - 2026-12-24

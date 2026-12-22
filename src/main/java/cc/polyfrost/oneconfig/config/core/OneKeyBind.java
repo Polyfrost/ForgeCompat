@@ -1,6 +1,7 @@
 package cc.polyfrost.oneconfig.config.core;
 
-import org.lwjgl.input.Keyboard;
+import cc.polyfrost.oneconfig.libs.universal.UKeyboard;
+import net.minecraft.client.Options;
 
 import java.util.ArrayList;
 
@@ -12,9 +13,12 @@ public class OneKeyBind {
         for (int key : keys) keyBinds.add(key);
     }
 
+    public OneKeyBind() {
+    }
+
     public boolean isActive() {
         if (keyBinds.isEmpty()) return false;
-        for (int key : keyBinds) if (key <= 0 || !Keyboard.isKeyDown(key)) return false;
+        for (int key : keyBinds) if (!UKeyboard.isKeyDown(key)) return false;
         return true;
     }
 
@@ -47,7 +51,7 @@ public class OneKeyBind {
         StringBuilder out = new StringBuilder();
         for (int key : keyBinds) {
             if (out.length() > 0) out.append(" + ");
-            out.append(Keyboard.getKeyName(key));
+            out.append(Options.getKeyName(key));
         }
         return out.toString();
     }

@@ -52,8 +52,13 @@ dependencies {
     essentialLibs("gg.essential:universalcraft-1.8.9-forge:543")
     essentialLibs("gg.essential:elementa-1.8.9-forge:657")
     essentialLibs("gg.essential:vigilance-1.8.9-forge:299")
+    compileOnly("org.polyfrost:polycompose-core:${polyfrost.prop("deps.polycompose")}") { isTransitive = false }
+    testRuntimeOnly("net.kyori:adventure-api:4.25.0")
+    for (format in listOf("json", "toml", "yaml")) testRuntimeOnly("com.electronwill.night-config:$format:3.9.0")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
+
+configurations.testImplementation { extendsFrom(configurations.compileOnly.get()) }
 
 // it starts Fabric Loader before every test, which can't load EarlyInit (see tests above), and the tests don't need the game
 configurations.testRuntimeClasspath { exclude(group = "net.fabricmc", module = "fabric-loader-junit") }
@@ -84,6 +89,11 @@ loom {
 
 tasks {
     named("runClient") { dependsOn(stubs) }
+
+    test {
+        // Minecraft's logging config writes to the working directory
+        workingDir = temporaryDir
+    }
 
     processResources {
         from(stubs) { into("META-INF/jars") }

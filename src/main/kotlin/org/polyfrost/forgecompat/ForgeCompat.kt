@@ -1,5 +1,7 @@
 package org.polyfrost.forgecompat
 
+import cc.polyfrost.oneconfig.events.EventManager
+import cc.polyfrost.oneconfig.events.event.InitializationEvent
 import com.google.common.collect.ImmutableMap
 import net.fabricmc.loader.api.FabricLoader
 import net.fabricmc.loader.api.entrypoint.PreLaunchEntrypoint
@@ -514,6 +516,7 @@ object ForgeCompat : PreLaunchEntrypoint {
         fireAll(FMLPostInitializationEvent())
         loaderState = LoaderState.AVAILABLE
         fireAll(FMLLoadCompleteEvent())
+        EventManager.INSTANCE.post(InitializationEvent())
         RavenHooks.modsInitialized()
     }
 
