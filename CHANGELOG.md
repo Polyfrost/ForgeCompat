@@ -12,6 +12,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fabric Language Kotlin is now required
 - Stopped logging warnings about mods that aren't installed
 
+### Fixed
+
+- Fixed the game crashing when a Forge mod lists a mixin config that doesn't exist
+
 ## [1.1.12] - 2026-12-24
 
 ### Changed

@@ -168,7 +168,13 @@ object ForgeCompat : PreLaunchEntrypoint {
             if (active) hookModClasses()
             for (name in tweakers) loadTweaker(name, gameDir)
             for (name in plugins) loadPlugin(name, gameDir)
-            for (config in manifestMixinConfigs) addMixinConfig(config)
+            for (config in manifestMixinConfigs) {
+                if (ForgeCompat::class.java.classLoader.getResource(config) != null) {
+                    addMixinConfig(config)
+                } else {
+                    LOGGER.warn("Skipping missing Forge mixin config {}", config)
+                }
+            }
         } catch (e: ReflectiveOperationException) {
             throw IllegalStateException("Failed to load Forge coremod", e)
         }
