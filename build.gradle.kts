@@ -15,8 +15,13 @@ polyfrost {
 }
 
 repositories {
-    maven("https://repo.essential.gg/repository/maven-public") {
-        content { includeGroup("gg.essential") }
+    exclusiveContent {
+        forRepository { maven("https://repo.essential.gg/repository/maven-public") { name = "Essential" } }
+        filter { includeGroup("gg.essential") }
+    }
+    exclusiveContent {
+        forRepository { maven("https://libraries.minecraft.net/") { name = "MojangLibraries" } }
+        filter { includeGroup("java3d") }
     }
 }
 
