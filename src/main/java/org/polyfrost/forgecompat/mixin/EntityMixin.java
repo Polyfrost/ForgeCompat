@@ -2,6 +2,7 @@ package org.polyfrost.forgecompat.mixin;
 
 import net.minecraft.world.entity.Entity;
 import net.minecraft.nbt.CompoundTag;
+import org.jspecify.annotations.Nullable;
 import org.polyfrost.forgecompat.RavenHooks;
 import org.polyfrost.lint.annotations.AllowInjector;
 import org.spongepowered.asm.mixin.Mixin;
@@ -19,7 +20,7 @@ public class EntityMixin {
     }
 
     @Unique
-    private CompoundTag forgecompat$entityData;
+    private @Nullable CompoundTag forgecompat$entityData;
 
     @AllowInjector.MixinMemberPrefix(reason = "Forge API member: Forge mods call it by this name")
     public CompoundTag getEntityData() {

@@ -10,6 +10,7 @@ import com.mojang.blaze3d.platform.GlStateManager;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import org.jspecify.annotations.Nullable;
 import org.polyfrost.forgecompat.OverwriteHooks;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -17,7 +18,7 @@ import org.spongepowered.asm.mixin.injection.At;
 @Mixin(ItemInHandLayer.class)
 public class ItemInHandLayerMixin {
     @ModifyExpressionValue(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;getDisplayItemInHand()Lnet/minecraft/world/item/ItemStack;"))
-    private ItemStack forgecompat$silentHotbarItem(ItemStack original, LivingEntity entity) {
+    private @Nullable ItemStack forgecompat$silentHotbarItem(@Nullable ItemStack original, LivingEntity entity) {
         return OverwriteHooks.heldItem(entity, original);
     }
 

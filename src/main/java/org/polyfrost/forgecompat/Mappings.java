@@ -3,6 +3,7 @@ package org.polyfrost.forgecompat;
 import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.loader.api.MappingResolver;
 import org.apache.logging.log4j.LogManager;
+import org.jspecify.annotations.Nullable;
 import org.objectweb.asm.ClassReader;
 import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.commons.Remapper;
@@ -23,6 +24,8 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
 import java.util.zip.GZIPInputStream;
 
+// EarlyInit runs this while Fabric Loader sets up language adapters. In dev runs, Kotlin isn't loadable at that point.
+@SuppressWarnings("PreferKotlin")
 final class Mappings {
     final Map<String, String> notchToInt = new HashMap<>();
     final Map<String, String> intToNotch = new HashMap<>();
@@ -47,10 +50,10 @@ final class Mappings {
     final Set<String> uniqueMethods = ConcurrentHashMap.newKeySet();
     final Set<String> refmapKeys = ConcurrentHashMap.newKeySet();
     final Set<String> shadowMembers = ConcurrentHashMap.newKeySet();
-    private Map<String, List<String>> mcpToSrg;
+    private @Nullable Map<String, List<String>> mcpToSrg;
     private final Map<String, ClassInfo> intInfoCache = new ConcurrentHashMap<>();
 
-    private static Mappings instance;
+    private static @Nullable Mappings instance;
 
     final Remapper toInt;
     final Remapper toNotch;
@@ -139,23 +142,28 @@ final class Mappings {
         fromSrg = new HierarchyRemapper(mcpToInt, fromSrgMethods, fromSrgFields, this::mcpInfo, false);
     }
 
+    @Nullable
     String mcpToRuntime(String mcpName) {
         return mcpToInt.get(mcpName);
     }
 
+    @Nullable
     String srgToRuntime(String srg) {
         return srgToInt.get(srg);
     }
 
+    @Nullable
     String srgMethodName(String name) {
         return name.startsWith("func_") ? name : runtimeToSrgMethod.get(name);
     }
 
+    @Nullable
     String srgMethod(String owner, String name, String desc) {
         HierarchyRemapper srg = (HierarchyRemapper) toSrg;
         return srg.find(srg.methods, owner, "/" + name + desc);
     }
 
+    @Nullable
     String srgField(String owner, String name, String desc) {
         HierarchyRemapper srg = (HierarchyRemapper) toSrg;
         return srg.find(srg.fields, owner, "/" + name + desc);
@@ -165,10 +173,12 @@ final class Mappings {
         return intMethods.containsKey(owner + "/" + name + desc);
     }
 
+    @Nullable
     String fieldDesc(String owner, String name) {
         return fieldDescs.get(owner + "/" + name);
     }
 
+    @Nullable
     String notchFieldDesc(String owner, String name) {
         for (String type = owner; type != null; type = superOf(type)) {
             String desc = notchFieldDescs.get(type + "/" + name);
@@ -177,12 +187,14 @@ final class Mappings {
         return null;
     }
 
+    @Nullable
     String staticFieldType(String oldOwner, String oldName, String newOwner, String newName) {
         String desc = notchFieldDesc(oldOwner, oldName);
         if (desc != null && !oldOwner.equals(newOwner)) notchFieldDescs.put(newOwner + "/" + newName, desc);
         return desc;
     }
 
+    @Nullable
     String fieldByDesc(String owner, String desc) {
         String found = null;
         for (String key : intFields.keySet()) {
@@ -215,6 +227,7 @@ final class Mappings {
         return semi < 0 ? mapped : "L" + toInt.mapType(owner) + ";" + mapped;
     }
 
+    @Nullable
     ClassInfo intInfo(String name) {
         ClassInfo info = intInfoCache.get(name);
         if (info == null) {
@@ -228,6 +241,7 @@ final class Mappings {
         return info == ClassInfo.MISSING ? null : info;
     }
 
+    @Nullable
     ClassInfo notchInfo(String name) {
         String intName = notchToInt.get(name);
         if (intName == null) {
@@ -240,7 +254,7 @@ final class Mappings {
         return info == null ? null : info.map(intToNotch);
     }
 
-    private ClassInfo mcpInfo(String name) {
+    private @Nullable ClassInfo mcpInfo(String name) {
         ClassInfo info = intInfo(mcpToInt.getOrDefault(name, name));
         return info == null ? null : info.map(intToMcp);
     }
@@ -255,7 +269,7 @@ final class Mappings {
         return "java/lang/Object";
     }
 
-    private String superOf(String name) {
+    private @Nullable String superOf(String name) {
         ClassInfo info = notchInfo(name);
         return info == null ? null : info.superName;
     }
@@ -264,10 +278,10 @@ final class Mappings {
         static final ClassInfo MISSING = new ClassInfo(0, null, new String[0]);
 
         final int access;
-        final String superName;
+        final @Nullable String superName;
         final String[] interfaces;
 
-        ClassInfo(int access, String superName, String[] interfaces) {
+        ClassInfo(int access, @Nullable String superName, String[] interfaces) {
             this.access = access;
             this.superName = superName;
             this.interfaces = interfaces;
@@ -306,7 +320,7 @@ final class Mappings {
 
     private static final List<String> ESSENTIAL_MIXINEXTRAS = List.of("gg/essential/lib/mixinextras/", "gg/essential/lib/internal/mixinextras/");
 
-    private static String essentialMixinExtras(String type) {
+    private static @Nullable String essentialMixinExtras(String type) {
         for (String prefix : ESSENTIAL_MIXINEXTRAS) {
             if (type.startsWith(prefix)) return "com/llamalad7/mixinextras/" + type.substring(prefix.length());
         }
@@ -317,11 +331,11 @@ final class Mappings {
         private final Map<String, String> classes;
         private final Map<String, String> methods;
         private final Map<String, String> fields;
-        private final Function<String, ClassInfo> info;
+        private final Function<String, @Nullable ClassInfo> info;
         private final boolean toIntermediary;
         private final Map<String, String> cache = new ConcurrentHashMap<>();
 
-        HierarchyRemapper(Map<String, String> classes, Map<String, String> methods, Map<String, String> fields, Function<String, ClassInfo> info, boolean toIntermediary) {
+        HierarchyRemapper(Map<String, String> classes, Map<String, String> methods, Map<String, String> fields, Function<String, @Nullable ClassInfo> info, boolean toIntermediary) {
             super(Opcodes.ASM9);
             this.classes = classes;
             this.methods = methods;
@@ -331,7 +345,7 @@ final class Mappings {
         }
 
         @Override
-        public String map(String type) {
+        public @Nullable String map(String type) {
             String mapped = classes.get(type);
             if (mapped != null || !toIntermediary) return mapped;
             // frame computation in Forge transformers has to resolve notch names, see CompatClassWriter
@@ -352,7 +366,7 @@ final class Mappings {
             }
             if (toIntermediary && shadowMembers.contains(owner + "/" + name)) {
                 String runtimeDesc = mapMethodDesc(desc);
-                String target = map(mixinTargets.get(owner));
+                String target = map(mixinTargets.getOrDefault(owner, owner));
                 for (String srg : mcpToSrg(name)) {
                     String mapped = srgMethods.get(target + "/" + srg + runtimeDesc);
                     if (mapped != null) return mapped;
@@ -367,11 +381,11 @@ final class Mappings {
         }
 
         @Override
-        public String mapFieldName(String owner, String name, String desc) {
+        public String mapFieldName(String owner, String name, @Nullable String desc) {
             String srg = toIntermediary ? srgToInt.getOrDefault(name, mcpFields.get(owner + "/" + name)) : null;
             if (srg != null) return srg;
-            if (toIntermediary && shadowMembers.contains(owner + "/" + name)) {
-                String target = map(mixinTargets.get(owner));
+            if (desc != null && toIntermediary && shadowMembers.contains(owner + "/" + name)) {
+                String target = map(mixinTargets.getOrDefault(owner, owner));
                 String runtimeDesc = mapDesc(desc);
                 for (String candidate : mcpToSrg(name)) {
                     String mapped = srgToInt.get(candidate);
@@ -383,7 +397,7 @@ final class Mappings {
         }
 
         @Override
-        public Object mapValue(Object value) {
+        public @Nullable Object mapValue(@Nullable Object value) {
             // reflection by srg name, e.g. getDeclaredField("field_110446_Y")
             if (toIntermediary && value instanceof String name) {
                 String srg = srgToInt.get(name);
@@ -396,7 +410,7 @@ final class Mappings {
             return super.mapValue(value);
         }
 
-        private String find(Map<String, String> table, String owner, String member) {
+        private @Nullable String find(Map<String, String> table, String owner, String member) {
             if (owner.startsWith("[") || owner.startsWith("java/")) return null;
             String key = owner + member;
             String cached = cache.get(key);

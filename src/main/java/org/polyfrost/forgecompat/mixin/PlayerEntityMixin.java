@@ -23,6 +23,7 @@ import net.minecraftforge.event.entity.player.PlayerSetSpawnEvent;
 import net.minecraftforge.fml.common.gameevent.TickEvent;
 import net.minecraftforge.fml.common.network.IGuiHandler;
 import net.minecraftforge.fml.common.network.NetworkRegistry;
+import org.jspecify.annotations.Nullable;
 import org.polyfrost.forgecompat.ForgeCompat;
 import org.polyfrost.forgecompat.Hooks;
 import org.polyfrost.forgecompat.RavenHooks;
@@ -82,7 +83,7 @@ public class PlayerEntityMixin {
     private boolean forgecompat$tossing;
 
     @WrapOperation(method = {"dropItem(Z)Lnet/minecraft/world/entity/item/ItemEntity;", "dropItem(Lnet/minecraft/world/item/ItemStack;Z)Lnet/minecraft/world/entity/item/ItemEntity;"}, at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/player/Player;dropItem(Lnet/minecraft/world/item/ItemStack;ZZ)Lnet/minecraft/world/entity/item/ItemEntity;"))
-    private ItemEntity forgecompat$toss(Player player, ItemStack stack, boolean dropAround, boolean traceItem, Operation<ItemEntity> original) {
+    private @Nullable ItemEntity forgecompat$toss(Player player, @Nullable ItemStack stack, boolean dropAround, boolean traceItem, Operation<ItemEntity> original) {
         if (Hooks.isSceneWorld(player.world)) return original.call(player, stack, dropAround, traceItem);
         forgecompat$tossing = true;
         ItemEntity item;
@@ -124,7 +125,7 @@ public class PlayerEntityMixin {
     }
 
     @WrapMethod(method = "setSpawnPoint")
-    private void forgecompat$setSpawn(BlockPos pos, boolean forced, Operation<Void> original) {
+    private void forgecompat$setSpawn(@Nullable BlockPos pos, boolean forced, Operation<Void> original) {
         if (!MinecraftForge.EVENT_BUS.post(new PlayerSetSpawnEvent((Player) (Object) this, pos, forced))) original.call(pos, forced);
     }
 

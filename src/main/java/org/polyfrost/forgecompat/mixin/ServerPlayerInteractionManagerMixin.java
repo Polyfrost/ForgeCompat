@@ -12,6 +12,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
+import org.jspecify.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 
@@ -32,7 +33,7 @@ public class ServerPlayerInteractionManagerMixin {
     }
 
     @WrapMethod(method = "useBlock")
-    private boolean forgecompat$rightClickBlock(Player player, Level world, ItemStack stack, BlockPos pos, Direction face, float dx, float dy, float dz, Operation<Boolean> original) {
+    private boolean forgecompat$rightClickBlock(Player player, Level world, @Nullable ItemStack stack, BlockPos pos, Direction face, float dx, float dy, float dz, Operation<Boolean> original) {
         if (MinecraftForge.EVENT_BUS.post(new PlayerInteractEvent(player, PlayerInteractEvent.Action.RIGHT_CLICK_BLOCK, pos, face, world))) {
             ((ServerPlayer) player).connection.sendPacket(new BlockUpdateS2CPacket(world, pos));
             return false;

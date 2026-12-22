@@ -8,6 +8,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
+import org.jspecify.annotations.Nullable;
 import org.polyfrost.lint.annotations.AllowInjector;
 import org.spongepowered.asm.mixin.Mixin;
 
@@ -29,7 +30,7 @@ public class ItemMixin {
     }
 
     @AllowInjector.MixinMemberPrefix(reason = "Forge API member: Forge mods call it by this name")
-    public Font getFontRenderer(ItemStack stack) {
+    public @Nullable Font getFontRenderer(ItemStack stack) {
         return null;
     }
 
@@ -49,7 +50,7 @@ public class ItemMixin {
     }
 
     @AllowInjector.MixinMemberPrefix(reason = "Forge API member: Forge mods call it by this name")
-    public ItemStack getContainerItem(ItemStack stack) {
+    public @Nullable ItemStack getContainerItem(ItemStack stack) {
         Item remainder = ((Item) (Object) this).getRecipeRemainder();
         return remainder == null ? null : new ItemStack(remainder);
     }

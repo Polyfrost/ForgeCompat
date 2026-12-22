@@ -16,6 +16,8 @@ import java.util.jar.Attributes;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 
+// EarlyInit runs this while Fabric Loader sets up language adapters. In dev runs, Kotlin isn't loadable at that point.
+@SuppressWarnings("PreferKotlin")
 final class AccessTransformers {
     private static final Logger LOGGER = LogManager.getLogger("ForgeCompat");
 

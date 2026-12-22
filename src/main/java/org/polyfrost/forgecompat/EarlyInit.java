@@ -10,6 +10,7 @@ import net.fabricmc.loader.impl.FabricLoaderImpl;
 import net.fabricmc.loader.impl.ModContainerImpl;
 import net.fabricmc.loader.impl.launch.FabricLauncherBase;
 import org.apache.logging.log4j.LogManager;
+import org.jspecify.annotations.Nullable;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -36,6 +37,9 @@ import java.util.regex.Pattern;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 
+// Forge jars that Fabric Loader put on the class path may bundle an older Kotlin and come before the real one. This class
+// hides them, so no Kotlin class may load until it has.
+@SuppressWarnings("PreferKotlin")
 public final class EarlyInit implements LanguageAdapter {
     static final Set<String> BLACKLIST = Set.of(
             "skinlayers3d", "apec", "armorhud", "autogg_reimagined", "bedwar", "bettersprint", "bfu", "com.chocohead.biab.BornInABarn", "chattriggers", "cpsdisplay",
@@ -154,7 +158,7 @@ public final class EarlyInit implements LanguageAdapter {
                 || (json.has("mixins") && !json.getAsJsonArray("mixins").isEmpty());
     }
 
-    private static boolean listed(String value) {
+    private static boolean listed(@Nullable String value) {
         return value != null && BLACKLIST.contains(value);
     }
 

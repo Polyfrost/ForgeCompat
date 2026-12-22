@@ -10,6 +10,7 @@ import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.client.sounds.SoundEngine;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.resources.ResourceLocation;
+import org.jspecify.annotations.Nullable;
 import org.polyfrost.forgecompat.Hooks;
 import org.polyfrost.lint.annotations.AllowInjector;
 import org.spongepowered.asm.mixin.Mixin;
@@ -20,7 +21,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public class SoundEngineMixin {
     @AllowInjector.CancellableInject(reason = "PlaySoundEvent cancels mid-method after the engine's checks, as Forge's patch does")
     @WrapOperation(method = "play", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/sounds/SoundManager;get(Lnet/minecraft/resources/ResourceLocation;)Lnet/minecraft/client/sound/SoundPool;"))
-    private SoundPool forgecompat$playSound(SoundManager manager, ResourceLocation location, Operation<SoundPool> original, @Local(argsOnly = true) LocalRef<SoundInstance> sound, @Cancellable CallbackInfo ci) {
+    private @Nullable SoundPool forgecompat$playSound(SoundManager manager, ResourceLocation location, Operation<SoundPool> original, @Local(argsOnly = true) LocalRef<SoundInstance> sound, @Cancellable CallbackInfo ci) {
         return Hooks.postPlaySound((SoundEngine) (Object) this, manager, location, original, sound, ci);
     }
 }

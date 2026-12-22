@@ -24,6 +24,7 @@ import net.minecraftforge.event.world.WorldEvent;
 import net.minecraftforge.fml.common.FMLCommonHandler;
 import net.minecraftforge.fml.common.gameevent.InputEvent;
 import net.minecraftforge.fml.common.gameevent.TickEvent;
+import org.jspecify.annotations.Nullable;
 import org.polyfrost.forgecompat.ForgeCompat;
 import org.polyfrost.forgecompat.Hooks;
 import org.polyfrost.forgecompat.LabyModHooks;
@@ -56,7 +57,7 @@ public class MinecraftMixin {
     }
 
     @WrapMethod(method = "setScreen")
-    private void forgecompat$guiOpen(Screen screen, Operation<Void> original) {
+    private void forgecompat$guiOpen(@Nullable Screen screen, Operation<Void> original) {
         GuiOpenEvent event = new GuiOpenEvent(screen);
         boolean canceled = MinecraftForge.EVENT_BUS.post(event);
         LabyModHooks.afterGuiOpenEvent();
@@ -65,14 +66,14 @@ public class MinecraftMixin {
 
     @Inject(method = "setWorld(Lnet/minecraft/client/multiplayer/ClientLevel;Ljava/lang/String;)V", at = @At("HEAD"))
     @SuppressWarnings("ReferenceEquality") // worlds compare by identity
-    private void forgecompat$worldUnload(ClientLevel world, String message, CallbackInfo ci) {
+    private void forgecompat$worldUnload(@Nullable ClientLevel world, String message, CallbackInfo ci) {
         ClientLevel previous = Hooks.realWorld();
         if (previous != null && previous != world) MinecraftForge.EVENT_BUS.post(new WorldEvent.Unload(previous));
     }
 
     @Inject(method = "setWorld(Lnet/minecraft/client/multiplayer/ClientLevel;Ljava/lang/String;)V", at = @At("TAIL"))
     @SuppressWarnings("ReferenceEquality") // worlds compare by identity
-    private void forgecompat$worldLoad(ClientLevel world, String message, CallbackInfo ci) {
+    private void forgecompat$worldLoad(@Nullable ClientLevel world, String message, CallbackInfo ci) {
         ClientLevel previous = Hooks.realWorld();
         Hooks.setRealWorld(world);
         if (world != null && world != previous) MinecraftForge.EVENT_BUS.post(new WorldEvent.Load(world));
@@ -133,7 +134,7 @@ public class MinecraftMixin {
     }
 
     @WrapOperation(method = "startUseItem", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/multiplayer/MultiPlayerGameMode;useBlock(Lnet/minecraft/client/player/LocalPlayer;Lnet/minecraft/client/multiplayer/ClientLevel;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/Direction;Lnet/minecraft/world/phys/Vec3;)Z"))
-    private boolean forgecompat$rightClickBlock(MultiPlayerGameMode manager, LocalPlayer player, ClientLevel world, ItemStack stack, BlockPos pos, Direction face, Vec3 hit, Operation<Boolean> original) {
+    private boolean forgecompat$rightClickBlock(MultiPlayerGameMode manager, LocalPlayer player, ClientLevel world, @Nullable ItemStack stack, BlockPos pos, Direction face, Vec3 hit, Operation<Boolean> original) {
         return !MinecraftForge.EVENT_BUS.post(new PlayerInteractEvent(player, PlayerInteractEvent.Action.RIGHT_CLICK_BLOCK, pos, face, world)) && original.call(manager, player, world, stack, pos, face, hit);
     }
 

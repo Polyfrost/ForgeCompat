@@ -22,6 +22,7 @@ import net.minecraftforge.client.GuiIngameForge;
 import net.minecraftforge.client.event.RenderGameOverlayEvent;
 import net.minecraftforge.client.event.RenderGameOverlayEvent.ElementType;
 import net.minecraftforge.common.MinecraftForge;
+import org.jspecify.annotations.Nullable;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -138,7 +139,7 @@ public class GameGuiMixin {
     }
 
     @WrapOperation(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/components/PlayerTabOverlay;render(ILnet/minecraft/world/scores/Scoreboard;Lnet/minecraft/world/scores/Objective;)V"))
-    private void forgecompat$playerList(PlayerTabOverlay overlay, int width, Scoreboard scoreboard, Objective objective, Operation<Void> original, float tickDelta, @Local Window window) {
+    private void forgecompat$playerList(PlayerTabOverlay overlay, int width, Scoreboard scoreboard, @Nullable Objective objective, Operation<Void> original, float tickDelta, @Local Window window) {
         if (!forgecompat$pre(ElementType.PLAYER_LIST, true, window, tickDelta)) return;
         original.call(overlay, width, scoreboard, objective);
         forgecompat$post(ElementType.PLAYER_LIST, window, tickDelta);
@@ -214,7 +215,7 @@ public class GameGuiMixin {
 
     /** @param window null to create one only if a listener needs it */
     @Unique
-    private static boolean forgecompat$pre(ElementType type, boolean enabled, Window window, float tickDelta) {
+    private static boolean forgecompat$pre(ElementType type, boolean enabled, @Nullable Window window, float tickDelta) {
         if (!enabled) return false;
         if (!MinecraftForge.EVENT_BUS.hasListeners(RenderGameOverlayEvent.Pre.class)) return true;
         return !MinecraftForge.EVENT_BUS.post(new RenderGameOverlayEvent.Pre(tickDelta, window != null ? window : new Window(Minecraft.getInstance()), type));
@@ -222,7 +223,7 @@ public class GameGuiMixin {
 
     /** @param window null to create one only if a listener needs it */
     @Unique
-    private static void forgecompat$post(ElementType type, Window window, float tickDelta) {
+    private static void forgecompat$post(ElementType type, @Nullable Window window, float tickDelta) {
         if (MinecraftForge.EVENT_BUS.hasListeners(RenderGameOverlayEvent.Post.class)) MinecraftForge.EVENT_BUS.post(new RenderGameOverlayEvent.Post(tickDelta, window != null ? window : new Window(Minecraft.getInstance()), type));
     }
 }
