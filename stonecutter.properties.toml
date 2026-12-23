@@ -6,3 +6,4 @@ publish.modrinth = "NKspqYSQ"
 publish.github = "Polyfrost/ForgeCompat"
 
 deps.pylon = "0.2.8"
+deps.polycompose = "3.2.2"
