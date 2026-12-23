@@ -9,7 +9,7 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 
 @Mixin(Font.class)
 public abstract class TextRendererMixin {
-    @ModifyVariable(method = {"drawLayer(Ljava/lang/String;Z)V", "getWidth(Ljava/lang/String;)I"}, at = @At("HEAD"), argsOnly = true)
+    @ModifyVariable(method = {"drawLayer(Ljava/lang/String;Z)V", "width(Ljava/lang/String;)I"}, at = @At("HEAD"), argsOnly = true)
     private @Nullable String forgecompat$ravenText(@Nullable String text) {
         return RavenHooks.text(text);
     }
