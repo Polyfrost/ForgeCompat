@@ -88,9 +88,8 @@ public class ReflectionHelper {
         throw new UnableToFindMethodException(names, failed);
     }
 
+    @SuppressWarnings("serial") // the original class declares no serialVersionUID
     public static class UnableToFindFieldException extends RuntimeException {
-        private static final long serialVersionUID = 1L;
-
         public final String[] fieldNames;
 
         public UnableToFindFieldException(String[] fieldNames, Exception cause) {
@@ -99,9 +98,8 @@ public class ReflectionHelper {
         }
     }
 
+    @SuppressWarnings("serial") // the original class declares no serialVersionUID
     public static class UnableToAccessFieldException extends RuntimeException {
-        private static final long serialVersionUID = 1L;
-
         public final String[] fieldNames;
 
         public UnableToAccessFieldException(String[] fieldNames, Exception cause) {
@@ -110,9 +108,8 @@ public class ReflectionHelper {
         }
     }
 
+    @SuppressWarnings("serial") // the original class declares no serialVersionUID
     public static class UnableToFindClassException extends RuntimeException {
-        private static final long serialVersionUID = 1L;
-
         public final String[] classNames;
 
         public UnableToFindClassException(String[] classNames, Exception cause) {
@@ -121,9 +118,8 @@ public class ReflectionHelper {
         }
     }
 
+    @SuppressWarnings("serial") // the original class declares no serialVersionUID
     public static class UnableToFindMethodException extends RuntimeException {
-        private static final long serialVersionUID = 1L;
-
         public final String[] methodNames;
 
         public UnableToFindMethodException(String[] methodNames, Exception cause) {

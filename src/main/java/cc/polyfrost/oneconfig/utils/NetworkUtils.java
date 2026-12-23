@@ -5,16 +5,17 @@ import com.google.gson.JsonParser;
 
 import java.io.InputStreamReader;
 import java.net.HttpURLConnection;
-import java.net.URI;
+import java.net.URL;
 import java.nio.charset.StandardCharsets;
 
 public final class NetworkUtils {
     private NetworkUtils() {
     }
 
+    @SuppressWarnings("deprecation") // URI rejects URLs that mods pass here, such as ones with spaces
     public static String getString(String url) {
         try {
-            HttpURLConnection connection = (HttpURLConnection) URI.create(url).toURL().openConnection();
+            HttpURLConnection connection = (HttpURLConnection) new URL(url).openConnection();
             connection.setRequestProperty("User-Agent", "OneConfig/1.0.0");
             connection.setConnectTimeout(5000);
             connection.setReadTimeout(5000);

@@ -5,9 +5,8 @@ import org.apache.logging.log4j.Marker;
 import org.apache.logging.log4j.message.Message;
 import org.apache.logging.log4j.message.MessageFactory;
 
+@SuppressWarnings("serial") // the original class declares no serialVersionUID
 public class AbstractLoggerWrapper extends ExtendedLoggerWrapper {
-    private static final long serialVersionUID = 1L;
-
     @SuppressWarnings("HidingField") // log4j 2.0 API that old mods link against
     protected final AbstractLogger logger;
 

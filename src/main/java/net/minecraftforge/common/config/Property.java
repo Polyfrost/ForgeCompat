@@ -86,8 +86,9 @@ public class Property {
         this(name, value, type, false, validValues, langKey);
     }
 
+    @SuppressWarnings("this-escape") // Forge sets the name through the setter, which subclasses can override
     Property(String name, String value, Type type, boolean read, String[] validValues, String langKey) {
-        this.name = name;
+        setName(name);
         this.value = value;
         this.values = new String[0];
         this.type = type;
@@ -120,8 +121,9 @@ public class Property {
         this(name, values, type, read, new String[0], langKey);
     }
 
+    @SuppressWarnings("this-escape") // Forge sets the name through the setter, which subclasses can override
     Property(String name, String[] values, Type type, boolean read, String[] validValues, String langKey) {
-        this.name = name;
+        setName(name);
         this.type = type;
         this.values = Arrays.copyOf(values, values.length);
         wasRead = read;

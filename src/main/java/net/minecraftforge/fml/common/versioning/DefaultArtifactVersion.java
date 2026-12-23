@@ -12,8 +12,7 @@
 
 package net.minecraftforge.fml.common.versioning;
 
-import java.util.Objects;
-
+@SuppressWarnings({"overrides", "EqualsHashCode"}) // Forge has no hashCode here, and equals throws for versions without a label
 public class DefaultArtifactVersion implements ArtifactVersion {
 
     private ComparableVersion comparableVersion;
@@ -44,12 +43,6 @@ public class DefaultArtifactVersion implements ArtifactVersion {
     @Override
     public boolean equals(Object obj) {
         return ((DefaultArtifactVersion) obj).containsVersion(this);
-    }
-
-    // equal versions share a label, which is all containsVersion lets this rely on
-    @Override
-    public int hashCode() {
-        return Objects.hashCode(label);
     }
 
     @Override

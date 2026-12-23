@@ -26,7 +26,8 @@ public abstract class RenderTargetMixin {
     public int depthBufferId;
 
     @Unique
-    private boolean forgecompat$stencilEnabled;
+    @AllowInjector.MixinMemberPrefix(reason = "Forge field: Forge mods can reflect on it by this name")
+    private boolean stencilEnabled;
 
     @Shadow
     public abstract void resize(int width, int height);
@@ -34,8 +35,8 @@ public abstract class RenderTargetMixin {
     @AllowInjector.MixinMemberPrefix(reason = "Forge API member: Forge mods call it by this name")
     public boolean enableStencil() {
         if (!GLX.useFbo()) return false;
-        if (!forgecompat$stencilEnabled) {
-            forgecompat$stencilEnabled = true;
+        if (!stencilEnabled) {
+            stencilEnabled = true;
             resize(width, height);
         }
         return true;
@@ -43,16 +44,16 @@ public abstract class RenderTargetMixin {
 
     @AllowInjector.MixinMemberPrefix(reason = "Forge API member: Forge mods call it by this name")
     public boolean isStencilEnabled() {
-        return forgecompat$stencilEnabled;
+        return stencilEnabled;
     }
 
     @ModifyArg(method = "createBuffers", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/render/platform/GLX;renderbufferStorage(IIII)V"), index = 1)
     private int forgecompat$depthStencilFormat(int format) {
-        return forgecompat$stencilEnabled ? GL_DEPTH24_STENCIL8 : format;
+        return stencilEnabled ? GL_DEPTH24_STENCIL8 : format;
     }
 
     @Inject(method = "createBuffers", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/render/platform/GLX;framebufferRenderbuffer(IIII)V", shift = At.Shift.AFTER))
     private void forgecompat$attachStencil(CallbackInfo ci) {
-        if (forgecompat$stencilEnabled) GLX.framebufferRenderbuffer(GLX.GL_FRAMEBUFFER, GL_STENCIL_ATTACHMENT, GLX.GL_RENDERBUFFER, depthBufferId);
+        if (stencilEnabled) GLX.framebufferRenderbuffer(GLX.GL_FRAMEBUFFER, GL_STENCIL_ATTACHMENT, GLX.GL_RENDERBUFFER, depthBufferId);
     }
 }

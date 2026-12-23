@@ -7,7 +7,6 @@ package net.minecraftforge.common.config;
 
 import com.google.common.base.CharMatcher;
 import com.google.common.collect.ImmutableSet;
-import java.nio.charset.Charset;
 import java.time.ZoneId;
 import net.minecraftforge.fml.client.config.GuiConfigEntries.IConfigEntry;
 import net.minecraftforge.fml.common.FMLLog;
@@ -940,7 +939,8 @@ public class Configuration {
         resetChangedState();
     }
 
-    @SuppressWarnings("ReferenceEquality") // PARENT is this exact instance
+    // PARENT is this exact instance, and an unknown charset has to be the IOException handled below
+    @SuppressWarnings({"ReferenceEquality", "JdkObsolete"})
     public void save() {
         if (PARENT != null && PARENT != this) {
             PARENT.save();
@@ -958,7 +958,7 @@ public class Configuration {
 
             if (file.canWrite()) {
                 FileOutputStream fos = new FileOutputStream(file);
-                BufferedWriter buffer = new BufferedWriter(new OutputStreamWriter(fos, Charset.forName(defaultEncoding)));
+                BufferedWriter buffer = new BufferedWriter(new OutputStreamWriter(fos, defaultEncoding));
 
                 buffer.write("# Configuration file" + NEW_LINE + NEW_LINE);
 
@@ -1143,7 +1143,12 @@ public class Configuration {
     public static class UnicodeInputStreamReader extends Reader {
         private final InputStreamReader input;
 
+        @SuppressWarnings("unused") // Forge field that mods can reflect on
+        private final String defaultEnc;
+
+        @SuppressWarnings("JdkObsolete") // an unknown charset has to be an IOException, which load() handles
         public UnicodeInputStreamReader(InputStream source, String encoding) throws IOException {
+            defaultEnc = encoding;
             String enc = encoding;
             byte[] data = new byte[4];
 
@@ -1177,7 +1182,7 @@ public class Configuration {
                 pbStream.unread(data, size, read - size);
             }
 
-            this.input = new InputStreamReader(pbStream, Charset.forName(enc));
+            this.input = new InputStreamReader(pbStream, enc);
         }
 
         public String getEncoding() {
@@ -1515,7 +1520,7 @@ public class Configuration {
         try {
             return Float.parseFloat(prop.getString()) < minValue ? minValue : (Float.parseFloat(prop.getString()) > maxValue ? maxValue : Float.parseFloat(prop.getString()));
         } catch (Exception e) {
-            FMLLog.log(Level.ERROR, e, "Invalid float value for %s in config file %s", name, file.getName());
+            FMLLog.log(Level.ERROR, e, "Invalid float value for %s in config file %s", name, file);
         }
         return defaultValue;
     }

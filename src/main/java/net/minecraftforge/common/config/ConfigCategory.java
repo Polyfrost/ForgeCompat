@@ -9,7 +9,6 @@ import com.google.common.base.Splitter;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableSet;
-import java.util.Objects;
 import net.minecraftforge.fml.client.config.GuiConfigEntries.IConfigEntry;
 
 import java.io.BufferedWriter;
@@ -25,12 +24,15 @@ import static net.minecraftforge.common.config.Configuration.COMMENT_SEPARATOR;
 import static net.minecraftforge.common.config.Configuration.NEW_LINE;
 import static net.minecraftforge.common.config.Configuration.allowedProperties;
 
+@SuppressWarnings({"overrides", "EqualsHashCode"}) // Forge has no hashCode here, and children change while categories are map keys
 public class ConfigCategory implements Map<String, Property> {
     private String name;
     private String comment;
     private String languagekey;
     private ArrayList<ConfigCategory> children = new ArrayList<ConfigCategory>();
     private Map<String, Property> properties = new TreeMap<String, Property>();
+    @SuppressWarnings("unused") // Forge field that mods can reflect on
+    private int propNumber = 0;
     public final ConfigCategory parent;
     private boolean changed = false;
     private boolean requiresWorldRestart = false;
@@ -59,11 +61,6 @@ public class ConfigCategory implements Map<String, Property> {
         }
 
         return false;
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hash(name, children);
     }
 
     public String getName() {
