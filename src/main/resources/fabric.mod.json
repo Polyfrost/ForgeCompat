@@ -3,7 +3,7 @@
   "id": "forgecompat",
   "version": "${mod_version}",
   "name": "Forge Compat",
-  "license": "GPL-3.0-only",
+  "license": "LicenseRef-GPL-3.0-with-Minecraft-Linking-Exception",
   "environment": "client",
   "languageAdapters": {
     "forgecompat_early": "org.polyfrost.forgecompat.EarlyInit"
