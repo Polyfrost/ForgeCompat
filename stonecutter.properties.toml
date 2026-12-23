@@ -3,5 +3,6 @@ mod.name = "Forge Compat"
 mod.version = "1.1.12"
 
 publish.modrinth = "NKspqYSQ"
+publish.github = "Polyfrost/ForgeCompat"
 
 deps.pylon = "0.2.8"
