@@ -12,6 +12,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fabric Language Kotlin is now required
 - Stopped logging warnings about mods that aren't installed
 
+### Fixed
+
+- Fixed Forge mods not being told when a player dies in singleplayer
+- Fixed Forge mods not being told when an entity's name tag, or your own player seen from another camera, has finished rendering
+- Fixed Forge mods not being told when magma cubes and ridden horses jump
+
 ## [1.1.12] - 2026-12-24
 
 ### Changed

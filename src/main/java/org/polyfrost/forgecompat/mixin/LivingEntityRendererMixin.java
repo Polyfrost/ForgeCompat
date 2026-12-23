@@ -19,7 +19,7 @@ public class LivingEntityRendererMixin<T extends LivingEntity> {
         if (MinecraftForge.EVENT_BUS.post(new RenderLivingEvent.Specials.Pre<>(entity, forgecompat$renderer(), x, y, z))) ci.cancel();
     }
 
-    @Inject(method = "renderNameTag(Lnet/minecraft/world/entity/LivingEntity;DDD)V", at = @At("TAIL"))
+    @Inject(method = "renderNameTag(Lnet/minecraft/world/entity/LivingEntity;DDD)V", at = @At("RETURN"))
     private void forgecompat$specialsPost(LivingEntity entity, double x, double y, double z, CallbackInfo ci) {
         if (!MinecraftForge.EVENT_BUS.hasListeners(RenderLivingEvent.Specials.Post.class) || Hooks.isSceneWorld(entity.world)) return;
         MinecraftForge.EVENT_BUS.post(new RenderLivingEvent.Specials.Post<>(entity, forgecompat$renderer(), x, y, z));
