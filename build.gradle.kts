@@ -24,7 +24,6 @@ polyfrost {
     }
     publishing {
         displayName = "{version}+{mc}"
-        versionNumber = "v{version}+{mc}"
         modrinth { requires("pylon") }
     }
 }
