@@ -1,3 +1,9 @@
+## 1.1.12
+- Fixed Rescale breaking other mods that change the game renderer
+- Fixed F11 when Essential's borderless window setting is on
+- Fixed Forge sound events not firing with SoundFix
+- Improved event performance
+
 ## 1.1.11
 - Fixed Xaero's World Map stuck on "Preparing World Map..." and waypoints crashing on servers
 - Fixed Xaero's Minimap not rendering
