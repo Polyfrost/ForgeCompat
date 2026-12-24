@@ -1,22 +1,18 @@
 package org.polyfrost.forgecompat;
 
-import org.jspecify.annotations.Nullable;
 import org.objectweb.asm.ClassReader;
 import org.objectweb.asm.tree.ClassNode;
 import org.objectweb.asm.tree.MethodNode;
+import org.polyfrost.mixin.PolyfrostMixinPlugin;
 import org.spongepowered.asm.mixin.MixinEnvironment;
-import org.spongepowered.asm.mixin.extensibility.IMixinConfigPlugin;
 import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
 import org.spongepowered.asm.mixin.transformer.ClassInfo;
-
-import java.util.List;
-import java.util.Set;
 
 /**
  * Forge transformers run in ForgeCompat's Knot transformer proxy. ForgePatches run in preApply of TransformTargetsMixin,
  * so Mixin's writer computes their frames.
  */
-public class TransformerPlugin implements IMixinConfigPlugin {
+public class TransformerPlugin extends PolyfrostMixinPlugin {
     private static final boolean OVERWRITES_PRESENT = EarlyInit.hasMixinConfig("liquidbounce.forge.mixins.json");
     private static final boolean RAVEN_PRESENT = EarlyInit.hasEntry("keystrokesmod/tweaker/ASMEventHandler.class", "keystrokesmod/tw/ev.class");
 
@@ -40,30 +36,9 @@ public class TransformerPlugin implements IMixinConfigPlugin {
     }
 
     @Override
-    public void onLoad(String mixinPackage) {
-    }
-
-    @Override
-    public @Nullable String getRefMapperConfig() {
-        return null;
-    }
-
-    @Override
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
-        if (mixinClassName.endsWith(".TextRendererMixin")) return RAVEN_PRESENT;
-        return OVERWRITES_PRESENT || !mixinClassName.contains(".mixin.overwrite.");
-    }
-
-    @Override
-    public void acceptTargets(Set<String> myTargets, Set<String> otherTargets) {
-    }
-
-    @Override
-    public @Nullable List<String> getMixins() {
-        return null;
-    }
-
-    @Override
-    public void postApply(String targetClassName, ClassNode targetClass, String mixinClassName, IMixinInfo mixinInfo) {
+        if (mixinClassName.endsWith(".TextRendererMixin") && !RAVEN_PRESENT) return false;
+        if (mixinClassName.contains(".mixin.overwrite.") && !OVERWRITES_PRESENT) return false;
+        return super.shouldApplyMixin(targetClassName, mixinClassName);
     }
 }
