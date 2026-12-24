@@ -52,7 +52,11 @@ dependencies {
     essentialLibs("gg.essential:universalcraft-1.8.9-forge:543")
     essentialLibs("gg.essential:elementa-1.8.9-forge:657")
     essentialLibs("gg.essential:vigilance-1.8.9-forge:299")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
+
+// it starts Fabric Loader before every test, which can't load EarlyInit (see tests above), and the tests don't need the game
+configurations.testRuntimeClasspath { exclude(group = "net.fabricmc", module = "fabric-loader-junit") }
 
 val essentialApiJar = tasks.register<Jar>("essentialApiJar") {
     archiveFileName = "essential-api.jar"
