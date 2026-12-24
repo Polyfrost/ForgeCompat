@@ -1,6 +1,6 @@
 package net.minecraftforge.event.entity;
 
-import net.minecraft.entity.Entity;
+import net.minecraft.world.entity.Entity;
 import net.minecraftforge.fml.common.eventhandler.Event;
 
 public class EntityEvent extends Event {

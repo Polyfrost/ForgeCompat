@@ -2,9 +2,9 @@ package net.minecraftforge.fml.common.event;
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ListMultimap;
-import net.minecraft.block.Block;
-import net.minecraft.item.Item;
-import net.minecraft.resource.Identifier;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.item.Item;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.fml.common.ModContainer;
 import net.minecraftforge.fml.common.registry.GameRegistry;
 
@@ -38,11 +38,11 @@ public class FMLMissingMappingsEvent extends FMLEvent {
         public final GameRegistry.Type type;
         public final String name;
         public final int id;
-        public final Identifier resourceLocation;
+        public final ResourceLocation resourceLocation;
         private Action action = Action.DEFAULT;
         private Object target;
 
-        public MissingMapping(GameRegistry.Type type, Identifier resourceLocation, int id) {
+        public MissingMapping(GameRegistry.Type type, ResourceLocation resourceLocation, int id) {
             this.type = type;
             this.resourceLocation = resourceLocation;
             this.name = resourceLocation.toString();

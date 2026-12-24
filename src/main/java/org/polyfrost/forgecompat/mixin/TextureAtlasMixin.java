@@ -5,6 +5,8 @@ import net.minecraft.client.render.texture.TextureAtlasSprite;
 import net.minecraft.client.resource.manager.ResourceManager;
 import net.minecraftforge.client.event.TextureStitchEvent;
 import net.minecraftforge.common.MinecraftForge;
+import org.jspecify.annotations.Nullable;
+import org.polyfrost.lint.annotations.AllowInjector;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -20,7 +22,8 @@ public class TextureAtlasMixin {
     @Final
     private Map<String, TextureAtlasSprite> sourcedSprites;
 
-    public TextureAtlasSprite getTextureExtry(String name) {
+    @AllowInjector.MixinMemberPrefix(reason = "Forge API member: Forge mods call it by this name")
+    public @Nullable TextureAtlasSprite getTextureExtry(String name) {
         return sourcedSprites.get(name);
     }
 

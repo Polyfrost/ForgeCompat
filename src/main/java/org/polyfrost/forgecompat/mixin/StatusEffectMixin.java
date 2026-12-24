@@ -2,26 +2,32 @@ package org.polyfrost.forgecompat.mixin;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.entity.living.effect.StatusEffect;
-import net.minecraft.entity.living.effect.StatusEffectInstance;
+import net.minecraft.world.effect.MobEffectInstance;
+import org.polyfrost.lint.annotations.AllowInjector;
 import org.spongepowered.asm.mixin.Mixin;
 
 @Mixin(StatusEffect.class)
 public class StatusEffectMixin {
-    public boolean shouldRender(StatusEffectInstance effect) {
+    @AllowInjector.MixinMemberPrefix(reason = "Forge API member: Forge mods call it by this name")
+    public boolean shouldRender(MobEffectInstance effect) {
         return true;
     }
 
-    public boolean shouldRenderInvText(StatusEffectInstance effect) {
+    @AllowInjector.MixinMemberPrefix(reason = "Forge API member: Forge mods call it by this name")
+    public boolean shouldRenderInvText(MobEffectInstance effect) {
         return true;
     }
 
-    public boolean shouldRenderHUD(StatusEffectInstance effect) {
+    @AllowInjector.MixinMemberPrefix(reason = "Forge API member: Forge mods call it by this name")
+    public boolean shouldRenderHUD(MobEffectInstance effect) {
         return true;
     }
 
-    public void renderInventoryEffect(int x, int y, StatusEffectInstance effect, Minecraft mc) {
+    @AllowInjector.MixinMemberPrefix(reason = "Forge API member: Forge mods call it by this name")
+    public void renderInventoryEffect(int x, int y, MobEffectInstance effect, Minecraft mc) {
     }
 
-    public void renderHUDEffect(int x, int y, StatusEffectInstance effect, Minecraft mc, float alpha) {
+    @AllowInjector.MixinMemberPrefix(reason = "Forge API member: Forge mods call it by this name")
+    public void renderHUDEffect(int x, int y, MobEffectInstance effect, Minecraft mc, float alpha) {
     }
 }

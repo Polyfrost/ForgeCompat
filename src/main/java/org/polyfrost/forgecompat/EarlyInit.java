@@ -10,6 +10,7 @@ import net.fabricmc.loader.impl.FabricLoaderImpl;
 import net.fabricmc.loader.impl.ModContainerImpl;
 import net.fabricmc.loader.impl.launch.FabricLauncherBase;
 import org.apache.logging.log4j.LogManager;
+import org.jspecify.annotations.Nullable;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -36,6 +37,9 @@ import java.util.regex.Pattern;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 
+// Forge jars that Fabric Loader put on the class path may bundle an older Kotlin and come before the real one. This class
+// hides them, so no Kotlin class may load until it has.
+@SuppressWarnings("PreferKotlin")
 public final class EarlyInit implements LanguageAdapter {
     static final Set<String> BLACKLIST = Set.of(
             "skinlayers3d", "apec", "armorhud", "autogg_reimagined", "bedwar", "bettersprint", "bfu", "com.chocohead.biab.BornInABarn", "chattriggers", "cpsdisplay",
@@ -139,6 +143,7 @@ public final class EarlyInit implements LanguageAdapter {
         return !ONECONFIG_V0_TWEAKER.equals(manifest.getValue("TweakClass")) || FabricLoader.getInstance().isModLoaded("oneconfigv1");
     }
 
+    @SuppressWarnings("deprecation") // the game may run Gson 2.2.4, which lacks the static JsonParser methods
     static boolean fabricOwned(ZipFile zip) throws IOException {
         ZipEntry entry = zip.getEntry("fabric.mod.json");
         if (entry == null) return false;
@@ -149,19 +154,20 @@ public final class EarlyInit implements LanguageAdapter {
             return true;
         }
         if (json.has("id") && FORGE_PREFERRED.contains(json.get("id").getAsString())) return false;
-        return json.has("entrypoints") && !json.getAsJsonObject("entrypoints").entrySet().isEmpty()
-                || json.has("mixins") && !json.getAsJsonArray("mixins").isEmpty();
+        return (json.has("entrypoints") && !json.getAsJsonObject("entrypoints").entrySet().isEmpty())
+                || (json.has("mixins") && !json.getAsJsonArray("mixins").isEmpty());
     }
 
-    private static boolean listed(String value) {
+    private static boolean listed(@Nullable String value) {
         return value != null && BLACKLIST.contains(value);
     }
 
     static boolean blacklisted(ZipFile zip, Attributes manifest) throws IOException {
         if (listed(manifest.getValue("TweakClass")) || listed(manifest.getValue("FMLCorePlugin"))
-                || mixinConfigs(manifest).stream().anyMatch(BLACKLIST::contains) || modIds(zip).stream().anyMatch(BLACKLIST::contains)) return true;
+                || mixinConfigs(manifest).stream().anyMatch(BLACKLIST::contains) || modIds(zip).stream().anyMatch(BLACKLIST::contains))
+            return true;
         return zip.stream().map(ZipEntry::getName).filter(name -> name.endsWith(".class")).anyMatch(name -> BLACKLISTED_PACKAGES.stream().anyMatch(name::startsWith)
-                || name.startsWith("cc/polyfrost/") && !name.startsWith("cc/polyfrost/oneconfig"));
+                || (name.startsWith("cc/polyfrost/") && !name.startsWith("cc/polyfrost/oneconfig")));
     }
 
     static boolean hasMixinConfig(String name) {

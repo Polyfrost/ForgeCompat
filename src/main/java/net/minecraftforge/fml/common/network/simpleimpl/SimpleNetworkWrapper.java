@@ -1,6 +1,6 @@
 package net.minecraftforge.fml.common.network.simpleimpl;
 
-import net.minecraft.server.entity.living.player.ServerPlayerEntity;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraftforge.fml.common.network.NetworkRegistry;
 import net.minecraftforge.fml.relauncher.Side;
 
@@ -20,7 +20,7 @@ public class SimpleNetworkWrapper {
     public void sendToAll(IMessage message) {
     }
 
-    public void sendTo(IMessage message, ServerPlayerEntity player) {
+    public void sendTo(IMessage message, ServerPlayer player) {
     }
 
     public void sendToServer(IMessage message) {

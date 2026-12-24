@@ -1,7 +1,8 @@
 package org.polyfrost.forgecompat.mixin;
 
-import net.minecraft.client.render.pipeline.RenderTarget;
+import com.mojang.blaze3d.pipeline.RenderTarget;
 import net.minecraft.client.render.platform.GLX;
+import org.polyfrost.lint.annotations.AllowInjector;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
@@ -25,11 +26,13 @@ public abstract class RenderTargetMixin {
     public int depthBufferId;
 
     @Unique
+    @AllowInjector.MixinMemberPrefix(reason = "Forge field: Forge mods can reflect on it by this name")
     private boolean stencilEnabled;
 
     @Shadow
     public abstract void resize(int width, int height);
 
+    @AllowInjector.MixinMemberPrefix(reason = "Forge API member: Forge mods call it by this name")
     public boolean enableStencil() {
         if (!GLX.useFbo()) return false;
         if (!stencilEnabled) {
@@ -39,6 +42,7 @@ public abstract class RenderTargetMixin {
         return true;
     }
 
+    @AllowInjector.MixinMemberPrefix(reason = "Forge API member: Forge mods call it by this name")
     public boolean isStencilEnabled() {
         return stencilEnabled;
     }

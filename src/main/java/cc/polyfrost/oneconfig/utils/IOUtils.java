@@ -1,6 +1,6 @@
 package cc.polyfrost.oneconfig.utils;
 
-import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.client.gui.screens.Screen;
 
 public final class IOUtils {
     private IOUtils() {

@@ -12,8 +12,8 @@ public final class NetworkUtils {
     private NetworkUtils() {
     }
 
+    @SuppressWarnings("deprecation") // URI rejects URLs that mods pass here, such as ones with spaces
     public static String getString(String url) {
-        JsonElement element = null;
         try {
             HttpURLConnection connection = (HttpURLConnection) new URL(url).openConnection();
             connection.setRequestProperty("User-Agent", "OneConfig/1.0.0");
@@ -22,7 +22,7 @@ public final class NetworkUtils {
             try (InputStreamReader reader = new InputStreamReader(connection.getInputStream(), StandardCharsets.UTF_8)) {
                 StringBuilder out = new StringBuilder();
                 char[] buffer = new char[4096];
-                for (int n; (n = reader.read(buffer)) != -1; ) out.append(buffer, 0, n);
+                for (int n; (n = reader.read(buffer)) != -1;) out.append(buffer, 0, n);
                 return out.toString();
             }
         } catch (Exception e) {
@@ -30,6 +30,7 @@ public final class NetworkUtils {
         }
     }
 
+    @SuppressWarnings("deprecation") // the game may run Gson 2.2.4, which lacks the static JsonParser methods
     public static JsonElement getJsonElement(String url) {
         String body = getString(url);
         try {

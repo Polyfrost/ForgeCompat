@@ -1,7 +1,7 @@
 package net.minecraftforge.fml.common.gameevent;
 
-import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.world.World;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
 import net.minecraftforge.fml.common.eventhandler.Event;
 import net.minecraftforge.fml.relauncher.Side;
 
@@ -37,18 +37,18 @@ public class TickEvent extends Event {
     }
 
     public static class WorldTickEvent extends TickEvent {
-        public final World world;
+        public final Level world;
 
-        public WorldTickEvent(Side side, Phase phase, World world) {
+        public WorldTickEvent(Side side, Phase phase, Level world) {
             super(Type.WORLD, side, phase);
             this.world = world;
         }
     }
 
     public static class PlayerTickEvent extends TickEvent {
-        public final PlayerEntity player;
+        public final Player player;
 
-        public PlayerTickEvent(Phase phase, PlayerEntity player) {
+        public PlayerTickEvent(Phase phase, Player player) {
             super(Type.PLAYER, player.world.isClient ? Side.CLIENT : Side.SERVER, phase);
             this.player = player;
         }

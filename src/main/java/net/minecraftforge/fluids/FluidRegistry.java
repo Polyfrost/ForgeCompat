@@ -1,15 +1,15 @@
 package net.minecraftforge.fluids;
 
-import net.minecraft.block.Block;
-import net.minecraft.block.Blocks;
-import net.minecraft.resource.Identifier;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.resources.ResourceLocation;
 
 import java.util.HashMap;
 import java.util.Map;
 
 public class FluidRegistry {
-    public static final Fluid WATER = new Fluid("water", new Identifier("blocks/water_still"), new Identifier("blocks/water_flow")).setBlock(Blocks.WATER).setUnlocalizedName(Blocks.WATER.getTranslationKey());
-    public static final Fluid LAVA = new Fluid("lava", new Identifier("blocks/lava_still"), new Identifier("blocks/lava_flow")).setBlock(Blocks.LAVA).setUnlocalizedName(Blocks.LAVA.getTranslationKey());
+    public static final Fluid WATER = new Fluid("water", new ResourceLocation("blocks/water_still"), new ResourceLocation("blocks/water_flow")).setBlock(Blocks.WATER).setUnlocalizedName(Blocks.WATER.getTranslationKey());
+    public static final Fluid LAVA = new Fluid("lava", new ResourceLocation("blocks/lava_still"), new ResourceLocation("blocks/lava_flow")).setBlock(Blocks.LAVA).setUnlocalizedName(Blocks.LAVA.getTranslationKey());
     private static final Map<String, Fluid> FLUIDS = new HashMap<>(Map.of("water", WATER, "lava", LAVA));
 
     public static boolean registerFluid(Fluid fluid) {
@@ -33,6 +33,7 @@ public class FluidRegistry {
         return fluid == null ? null : new FluidStack(fluid, amount);
     }
 
+    @SuppressWarnings("ReferenceEquality") // registry objects compare by identity
     public static Fluid lookupFluidForBlock(Block block) {
         if (block == Blocks.WATER || block == Blocks.FLOWING_WATER) return WATER;
         if (block == Blocks.LAVA || block == Blocks.FLOWING_LAVA) return LAVA;

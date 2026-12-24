@@ -2,8 +2,8 @@ package net.minecraftforge.fml.common.network;
 
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.ByteBufUtil;
-import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NbtCompound;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.PacketByteBuf;
 import org.apache.commons.lang3.Validate;
 
@@ -22,7 +22,7 @@ public class ByteBufUtils {
         byte b;
         do {
             b = buf.readByte();
-            i |= (b & 127) << j++ * 7;
+            i |= (b & 127) << (j++ * 7);
             if (j > maxSize) throw new RuntimeException("VarInt too big");
         } while ((b & 128) == 128);
         return i;
@@ -49,7 +49,7 @@ public class ByteBufUtils {
     public static void writeVarInt(ByteBuf to, int toWrite, int maxSize) {
         Validate.isTrue(varIntByteCount(toWrite) <= maxSize, "Integer is too big for %d bytes", maxSize);
         while ((toWrite & -128) != 0) {
-            to.writeByte(toWrite & 127 | 128);
+            to.writeByte((toWrite & 127) | 128);
             toWrite >>>= 7;
         }
         to.writeByte(toWrite);
@@ -81,11 +81,11 @@ public class ByteBufUtils {
         }
     }
 
-    public static void writeTag(ByteBuf to, NbtCompound tag) {
+    public static void writeTag(ByteBuf to, CompoundTag tag) {
         new PacketByteBuf(to).writeNbtCompound(tag);
     }
 
-    public static NbtCompound readTag(ByteBuf from) {
+    public static CompoundTag readTag(ByteBuf from) {
         try {
             return new PacketByteBuf(from).readNbtCompound();
         } catch (IOException e) {

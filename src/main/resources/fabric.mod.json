@@ -1,20 +1,22 @@
 {
   "schemaVersion": 1,
   "id": "forgecompat",
-  "version": "${version}",
+  "version": "${mod_version}",
   "name": "Forge Compat",
-  "license": "GPL-3.0-only",
+  "license": "LicenseRef-GPL-3.0-with-Minecraft-Linking-Exception",
   "environment": "client",
   "languageAdapters": {
     "forgecompat_early": "org.polyfrost.forgecompat.EarlyInit"
   },
   "entrypoints": {
-    "preLaunch": ["org.polyfrost.forgecompat.ForgeCompat"]
+    "preLaunch": [{"adapter": "kotlin", "value": "org.polyfrost.forgecompat.ForgeCompat"}]
   },
   "mixins": ["forgecompat.mixins.json"],
+  "accessWidener": "forgecompat.ct",
   "jars": [{"file": "META-INF/jars/viafabric-stub.jar"}, {"file": "META-INF/jars/creamykeys-stub.jar"}],
   "depends": {
     "fabricloader": ">=${loader_version}",
+    "fabric-language-kotlin": "*",
     "minecraft": "1.8.9",
     "pylon": "*",
     "java": ">=25"

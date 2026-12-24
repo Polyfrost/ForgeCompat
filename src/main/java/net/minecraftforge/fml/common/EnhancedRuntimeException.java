@@ -4,6 +4,7 @@ import java.io.PrintStream;
 import java.io.PrintWriter;
 import java.io.StringWriter;
 
+@SuppressWarnings("serial") // the original class declares no serialVersionUID
 public abstract class EnhancedRuntimeException extends RuntimeException {
     public EnhancedRuntimeException() {
     }

@@ -4,6 +4,7 @@ import gg.essential.api.gui.Notifications;
 import gg.essential.api.utils.GuiUtil;
 
 public interface EssentialAPI {
+    @SuppressWarnings("VariableNameSameAsType") // mirrors the Kotlin companion that Essential mods call
     Companion Companion = new Companion();
 
     Notifications notifications();

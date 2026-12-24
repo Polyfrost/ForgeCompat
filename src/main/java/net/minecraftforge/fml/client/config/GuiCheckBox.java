@@ -1,9 +1,9 @@
 package net.minecraftforge.fml.client.config;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.widget.ButtonWidget;
+import net.minecraft.client.gui.components.Button;
 
-public class GuiCheckBox extends ButtonWidget {
+public class GuiCheckBox extends Button {
     private static final int BOX = 11;
     private boolean isChecked;
 
@@ -11,7 +11,7 @@ public class GuiCheckBox extends ButtonWidget {
         super(id, xPos, yPos, displayString);
         this.isChecked = isChecked;
         this.height = BOX;
-        this.width = BOX + 2 + Minecraft.getInstance().textRenderer.getWidth(displayString);
+        this.width = BOX + 2 + Minecraft.getInstance().font.width(displayString);
     }
 
     @Override
@@ -21,8 +21,8 @@ public class GuiCheckBox extends ButtonWidget {
         fill(x, y, x + BOX, y + BOX, 0xFFA0A0A0);
         fill(x + 1, y + 1, x + BOX - 1, y + BOX - 1, 0xFF000000);
         int color = !active ? 0xA0A0A0 : hovered ? 0xFFFFA0 : 0xE0E0E0;
-        if (isChecked) drawCenteredString(mc.textRenderer, "x", x + BOX / 2 + 1, y + 1, color);
-        drawString(mc.textRenderer, message, x + BOX + 2, y + 2, color);
+        if (isChecked) drawCenteredString(mc.font, "x", x + BOX / 2 + 1, y + 1, color);
+        drawString(mc.font, message, x + BOX + 2, y + 2, color);
     }
 
     @Override

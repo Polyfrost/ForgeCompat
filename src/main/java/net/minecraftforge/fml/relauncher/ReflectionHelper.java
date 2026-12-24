@@ -20,7 +20,8 @@ public class ReflectionHelper {
         throw new UnableToFindFieldException(names, failed);
     }
 
-    @SuppressWarnings("unchecked")
+    // Forge API signature that Forge mods link against; the caller picks T
+    @SuppressWarnings({"unchecked", "TypeParameterUnusedInFormals"})
     public static <T, E> T getPrivateValue(Class<? super E> owner, E instance, String... names) {
         try {
             return (T) findField(owner, names).get(instance);
@@ -37,7 +38,8 @@ public class ReflectionHelper {
         }
     }
 
-    @SuppressWarnings("unchecked")
+    // Forge API signature that Forge mods link against; the caller picks T
+    @SuppressWarnings({"unchecked", "TypeParameterUnusedInFormals"})
     public static <T, E> T getPrivateValue(Class<? super E> owner, E instance, int fieldIndex) {
         try {
             Field field = owner.getDeclaredFields()[fieldIndex];
@@ -62,7 +64,7 @@ public class ReflectionHelper {
         Exception failed = null;
         for (String name : classNames) {
             try {
-                @SuppressWarnings("unchecked")
+                @SuppressWarnings("unchecked") // Forge API returns Class<? super Object>
                 Class<? super Object> type = (Class<? super Object>) Hooks.forName(name, false, loader);
                 return type;
             } catch (Exception e) {
@@ -86,6 +88,7 @@ public class ReflectionHelper {
         throw new UnableToFindMethodException(names, failed);
     }
 
+    @SuppressWarnings("serial") // the original class declares no serialVersionUID
     public static class UnableToFindFieldException extends RuntimeException {
         public final String[] fieldNames;
 
@@ -95,6 +98,7 @@ public class ReflectionHelper {
         }
     }
 
+    @SuppressWarnings("serial") // the original class declares no serialVersionUID
     public static class UnableToAccessFieldException extends RuntimeException {
         public final String[] fieldNames;
 
@@ -104,6 +108,7 @@ public class ReflectionHelper {
         }
     }
 
+    @SuppressWarnings("serial") // the original class declares no serialVersionUID
     public static class UnableToFindClassException extends RuntimeException {
         public final String[] classNames;
 
@@ -113,6 +118,7 @@ public class ReflectionHelper {
         }
     }
 
+    @SuppressWarnings("serial") // the original class declares no serialVersionUID
     public static class UnableToFindMethodException extends RuntimeException {
         public final String[] methodNames;
 

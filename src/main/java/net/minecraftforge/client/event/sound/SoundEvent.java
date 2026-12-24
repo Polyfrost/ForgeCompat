@@ -1,8 +1,8 @@
 package net.minecraftforge.client.event.sound;
 
 import net.minecraft.client.sound.Sound;
-import net.minecraft.client.sound.instance.SoundInstance;
-import net.minecraft.client.sound.system.SoundEngine;
+import net.minecraft.client.resources.sounds.SoundInstance;
+import net.minecraft.client.sounds.SoundEngine;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.fml.common.eventhandler.Event;
 

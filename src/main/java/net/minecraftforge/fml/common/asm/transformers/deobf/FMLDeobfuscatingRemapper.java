@@ -1,6 +1,7 @@
 package net.minecraftforge.fml.common.asm.transformers.deobf;
 
 import net.minecraft.launchwrapper.LaunchClassLoader;
+import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.commons.Remapper;
 import org.polyfrost.forgecompat.Hooks;
 
@@ -11,6 +12,7 @@ public class FMLDeobfuscatingRemapper extends Remapper {
     public static final FMLDeobfuscatingRemapper INSTANCE = new FMLDeobfuscatingRemapper();
 
     private FMLDeobfuscatingRemapper() {
+        super(Opcodes.ASM9);
     }
 
     public void setupLoadOnly(String deobfFileName, boolean loadAll) {

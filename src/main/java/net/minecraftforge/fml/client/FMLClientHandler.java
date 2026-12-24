@@ -1,21 +1,21 @@
 package net.minecraftforge.fml.client;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.entity.living.player.LocalClientPlayerEntity;
-import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.client.gui.screen.menu.GameMenuScreen;
-import net.minecraft.client.gui.screen.menu.multiplayer.ConnectScreen;
-import net.minecraft.client.gui.screen.menu.world.SelectWorldScreen;
-import net.minecraft.client.options.ServerListEntry;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.PauseScreen;
+import net.minecraft.client.gui.screens.ConnectScreen;
+import net.minecraft.client.gui.screens.worldselection.SelectWorldScreen;
+import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.client.resource.pack.ResourcePack;
-import net.minecraft.client.world.ClientWorld;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.network.Connection;
 import net.minecraft.network.handler.PacketHandler;
 import net.minecraft.server.network.handler.ServerHandshakePacketHandler;
 import net.minecraft.server.network.handler.ServerLoginPacketHandler;
 import net.minecraft.server.network.handler.ServerPlayPacketHandler;
 import net.minecraft.server.network.handler.ServerQueryPacketHandler;
-import net.minecraft.util.BlockableEventLoop;
+import net.minecraft.util.thread.BlockableEventLoop;
 import net.minecraftforge.client.GuiIngameForge;
 import net.minecraftforge.fml.common.FMLCommonHandler;
 import net.minecraftforge.fml.common.FMLLog;
@@ -59,23 +59,23 @@ public class FMLClientHandler {
     }
 
     public Connection getClientToServerNetworkManager() {
-        return getClient().getNetworkHandler() == null ? null : getClient().getNetworkHandler().getConnection();
+        return getClient().getConnection() == null ? null : getClient().getConnection().getConnection();
     }
 
     public void showGuiScreen(Object screen) {
-        getClient().openScreen((Screen) screen);
+        getClient().setScreen((Screen) screen);
     }
 
-    public void connectToServer(Screen guiMultiplayer, ServerListEntry serverEntry) {
-        getClient().openScreen(new ConnectScreen(guiMultiplayer, getClient(), serverEntry));
+    public void connectToServer(Screen guiMultiplayer, ServerData serverEntry) {
+        getClient().setScreen(new ConnectScreen(guiMultiplayer, getClient(), serverEntry));
     }
 
-    public LocalClientPlayerEntity getClientPlayerEntity() {
+    public LocalPlayer getClientPlayerEntity() {
         return getClient().player;
     }
 
-    public ClientWorld getWorldClient() {
-        return getClient().world;
+    public ClientLevel getWorldClient() {
+        return getClient().level;
     }
 
     public BlockableEventLoop getWorldThread(PacketHandler net) {
@@ -96,6 +96,7 @@ public class FMLClientHandler {
     public void setupServerList() {
     }
 
+    @SuppressWarnings("NonApiType") // Forge API signature that Forge mods link against
     public void addSpecialModEntries(ArrayList<ModContainer> mods) {
     }
 
@@ -120,7 +121,7 @@ public class FMLClientHandler {
         }
     }
 
-    public void showInGameModOptions(GameMenuScreen guiIngameMenu) {
+    public void showInGameModOptions(PauseScreen guiIngameMenu) {
         showGuiScreen(new GuiModList(guiIngameMenu));
     }
 

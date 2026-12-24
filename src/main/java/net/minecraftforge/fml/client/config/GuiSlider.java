@@ -19,6 +19,7 @@ public class GuiSlider extends GuiButtonExt {
         this(id, x, y, width, height, prefix, suf, minVal, maxVal, currentVal, showDec, drawStr, null);
     }
 
+    @SuppressWarnings("this-escape") // Forge's constructor formats the initial value with getValue()
     public GuiSlider(int id, int x, int y, int width, int height, String prefix, String suf, double minVal, double maxVal, double currentVal, boolean showDec, boolean drawStr, ISlider par) {
         super(id, x, y, width, height, prefix);
         minValue = minVal;

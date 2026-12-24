@@ -7,6 +7,7 @@ import net.minecraft.server.command.handler.CommandRegistry;
 import net.minecraft.server.command.source.CommandSource;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.CommandEvent;
+import org.polyfrost.lint.annotations.AllowInjector;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -14,6 +15,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(CommandRegistry.class)
 public class CommandRegistryMixin {
+    @AllowInjector.CancellableInject(reason = "Forge's CommandEvent needs the looked-up command and its args, mid-method")
     @Inject(method = "run(Lnet/minecraft/server/command/source/CommandSource;Ljava/lang/String;)I", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/command/Command;canUse(Lnet/minecraft/server/command/source/CommandSource;)Z"), cancellable = true)
     private void forgecompat$commandEvent(CommandSource source, String message, CallbackInfoReturnable<Integer> cir, @Local Command command, @Local(ordinal = 0) LocalRef<String[]> args) {
         if (!command.canUse(source)) return;

@@ -41,6 +41,7 @@ public class ProgressManager {
             step(classToName.getSimpleName() + String.join("", extra));
         }
 
+        @SuppressWarnings("NonAtomicVolatileUpdate") // only the loading thread steps a bar
         public void step(String message) {
             if (step >= steps) throw new IllegalStateException("too much steps for ProgressBar " + title);
             step++;

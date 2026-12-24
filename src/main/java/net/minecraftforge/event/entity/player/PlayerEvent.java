@@ -1,13 +1,13 @@
 package net.minecraftforge.event.entity.player;
 
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.event.entity.living.LivingEvent;
 
 public class PlayerEvent extends LivingEvent {
-    public final PlayerEntity entityPlayer;
+    public final Player entityPlayer;
 
-    public PlayerEvent(PlayerEntity player) {
+    public PlayerEvent(Player player) {
         super(player);
         this.entityPlayer = player;
     }
@@ -15,7 +15,7 @@ public class PlayerEvent extends LivingEvent {
     public static class StartTracking extends PlayerEvent {
         public final Entity target;
 
-        public StartTracking(PlayerEntity player, Entity target) {
+        public StartTracking(Player player, Entity target) {
             super(player);
             this.target = target;
         }
@@ -24,17 +24,17 @@ public class PlayerEvent extends LivingEvent {
     public static class StopTracking extends PlayerEvent {
         public final Entity target;
 
-        public StopTracking(PlayerEntity player, Entity target) {
+        public StopTracking(Player player, Entity target) {
             super(player);
             this.target = target;
         }
     }
 
     public static class Clone extends PlayerEvent {
-        public final PlayerEntity original;
+        public final Player original;
         public final boolean wasDeath;
 
-        public Clone(PlayerEntity player, PlayerEntity original, boolean wasDeath) {
+        public Clone(Player player, Player original, boolean wasDeath) {
             super(player);
             this.original = original;
             this.wasDeath = wasDeath;
@@ -45,7 +45,7 @@ public class PlayerEvent extends LivingEvent {
         public final String username;
         public String displayname;
 
-        public NameFormat(PlayerEntity player, String username) {
+        public NameFormat(Player player, String username) {
             super(player);
             this.username = username;
             this.displayname = username;

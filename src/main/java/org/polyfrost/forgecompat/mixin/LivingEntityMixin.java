@@ -2,8 +2,8 @@ package org.polyfrost.forgecompat.mixin;
 
 import com.llamalad7.mixinextras.sugar.Local;
 import com.llamalad7.mixinextras.sugar.ref.LocalFloatRef;
-import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.living.LivingEntity;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraftforge.common.ForgeHooks;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.entity.living.LivingAttackEvent;
@@ -20,8 +20,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public class LivingEntityMixin {
     @Inject(method = "tick", at = @At("HEAD"), cancellable = true)
     private void forgecompat$livingUpdate(CallbackInfo ci) {
-        if (Hooks.isSceneWorld(((LivingEntity) (Object) this).world)) return;
-        if (MinecraftForge.EVENT_BUS.post(new LivingEvent.LivingUpdateEvent((LivingEntity) (Object) this))) ci.cancel();
+        LivingEntity entity = (LivingEntity) (Object) this;
+        if (!Hooks.isSceneWorld(entity.world) && MinecraftForge.EVENT_BUS.post(new LivingEvent.LivingUpdateEvent(entity))) ci.cancel();
     }
 
     @Inject(method = "jump", at = @At("TAIL"))
@@ -32,8 +32,8 @@ public class LivingEntityMixin {
 
     @Inject(method = "die", at = @At("HEAD"), cancellable = true)
     private void forgecompat$death(DamageSource source, CallbackInfo ci) {
-        if (Hooks.isSceneWorld(((LivingEntity) (Object) this).world)) return;
-        if (MinecraftForge.EVENT_BUS.post(new LivingDeathEvent((LivingEntity) (Object) this, source))) ci.cancel();
+        LivingEntity entity = (LivingEntity) (Object) this;
+        if (!Hooks.isSceneWorld(entity.world) && MinecraftForge.EVENT_BUS.post(new LivingDeathEvent(entity, source))) ci.cancel();
     }
 
     @Inject(method = "applyDamage", at = @At("HEAD"), cancellable = true)
@@ -46,7 +46,7 @@ public class LivingEntityMixin {
 
     @Inject(method = "takeDamage", at = @At("HEAD"), cancellable = true)
     private void forgecompat$attacked(DamageSource source, float amount, CallbackInfoReturnable<Boolean> cir) {
-        if (Hooks.isSceneWorld(((LivingEntity) (Object) this).world)) return;
-        if (MinecraftForge.EVENT_BUS.post(new LivingAttackEvent((LivingEntity) (Object) this, source, amount))) cir.setReturnValue(false);
+        LivingEntity entity = (LivingEntity) (Object) this;
+        if (!Hooks.isSceneWorld(entity.world) && MinecraftForge.EVENT_BUS.post(new LivingAttackEvent(entity, source, amount))) cir.setReturnValue(false);
     }
 }

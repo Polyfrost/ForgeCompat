@@ -1,7 +1,7 @@
 package org.polyfrost.forgecompat.mixin;
 
-import net.minecraft.world.World;
-import net.minecraft.world.chunk.WorldChunk;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.world.ChunkEvent;
 import org.polyfrost.forgecompat.Hooks;
@@ -12,19 +12,19 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-@Mixin(WorldChunk.class)
+@Mixin(LevelChunk.class)
 public class WorldChunkMixin {
     @Shadow
     @Final
-    private World world;
+    private Level world;
 
     @Inject(method = "load", at = @At("TAIL"))
     private void forgecompat$load(CallbackInfo ci) {
-        if (!Hooks.isSceneWorld(world)) MinecraftForge.EVENT_BUS.post(new ChunkEvent.Load((WorldChunk) (Object) this));
+        if (!Hooks.isSceneWorld(world)) MinecraftForge.EVENT_BUS.post(new ChunkEvent.Load((LevelChunk) (Object) this));
     }
 
     @Inject(method = "unload", at = @At("TAIL"))
     private void forgecompat$unload(CallbackInfo ci) {
-        if (!Hooks.isSceneWorld(world)) MinecraftForge.EVENT_BUS.post(new ChunkEvent.Unload((WorldChunk) (Object) this));
+        if (!Hooks.isSceneWorld(world)) MinecraftForge.EVENT_BUS.post(new ChunkEvent.Unload((LevelChunk) (Object) this));
     }
 }
