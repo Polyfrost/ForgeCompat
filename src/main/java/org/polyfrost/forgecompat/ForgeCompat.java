@@ -315,9 +315,11 @@ public class ForgeCompat implements PreLaunchEntrypoint {
         field.setAccessible(true);
         IMixinTransformer mixin = (IMixinTransformer) field.get(delegate);
         String fontRenderer = mappings().mcpToRuntime("net/minecraft/client/gui/FontRenderer").replace('/', '.');
+        String gameRenderer = mappings().mcpToRuntime("net/minecraft/client/renderer/EntityRenderer").replace('/', '.');
         field.set(delegate, Proxy.newProxyInstance(IMixinTransformer.class.getClassLoader(), new Class<?>[]{IMixinTransformer.class}, (proxy, method, args) -> {
             boolean transform = method.getName().equals("transformClassBytes");
             if (transform && ILLEGAL_CLASS_LOADS.contains((String) args[0])) return null;
+            Set<String> rescaleHooked = Set.of();
             if (transform && args[2] instanceof byte[] bytes) {
                 String name = (String) args[0];
                 if (FORGE_CLASSES.contains(name)) {
@@ -327,6 +329,10 @@ public class ForgeCompat implements PreLaunchEntrypoint {
                     if (mappings().intToNotch.containsKey(internal) || internal.startsWith("net/minecraftforge/")) {
                         byte[] out = transform(internal, bytes);
                         if (out != null) {
+                            if (gameRenderer.equals(name)) {
+                                rescaleHooked = RescalePerspective.hookedMethods(bytes, out);
+                                if (!rescaleHooked.isEmpty()) out = RescalePerspective.unhook(out, rescaleHooked);
+                            }
                             TransformerPlugin.refreshFrames(internal, out);
                             args[2] = bytes = out;
                         }
@@ -335,7 +341,8 @@ public class ForgeCompat implements PreLaunchEntrypoint {
                 }
             }
             try {
-                return method.invoke(mixin, args);
+                Object result = method.invoke(mixin, args);
+                return result instanceof byte[] out && !rescaleHooked.isEmpty() ? RescalePerspective.rehook(out, rescaleHooked) : result;
             } catch (InvocationTargetException e) {
                 if (transform && e.getCause() instanceof IllegalClassLoadError) {
                     ILLEGAL_CLASS_LOADS.add((String) args[0]);
