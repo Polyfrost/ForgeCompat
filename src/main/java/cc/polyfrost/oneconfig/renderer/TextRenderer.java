@@ -3,9 +3,13 @@ package cc.polyfrost.oneconfig.renderer;
 import cc.polyfrost.oneconfig.platform.Platform;
 import com.mojang.blaze3d.platform.GlStateManager;
 
+import java.util.regex.Pattern;
+
 public class TextRenderer {
+    private static final Pattern COLOR_CODE = Pattern.compile("(?i)§[0-9a-f]");
+
     public static int drawBorderedText(String text, float x, float y, int color, int opacity) {
-        String plain = text.replaceAll("(?i)§[0-9a-f]", "§r");
+        String plain = COLOR_CODE.matcher(text).replaceAll("§r");
         int width = 0;
         if (opacity / 4 > 3) {
             for (int xOff = -2; xOff <= 2; xOff++) {
