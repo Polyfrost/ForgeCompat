@@ -12,6 +12,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fabric Language Kotlin is now required
 - Stopped logging warnings about mods that aren't installed
 
+### Fixed
+
+- Fixed Forge mods made for OneConfig 0 forgetting saved data that isn't shown in their settings menu
+
 ## [1.1.12] - 2026-12-24
 
 ### Changed
