@@ -53,7 +53,6 @@ dependencies {
     essentialLibs("gg.essential:elementa-1.8.9-forge:657")
     essentialLibs("gg.essential:vigilance-1.8.9-forge:299")
     testRuntimeOnly("org.polyfrost:polycompose-core:${polyfrost.prop("deps.polycompose")}") { isTransitive = false }
-    testRuntimeOnly("net.kyori:adventure-api:4.25.0")
     for (format in listOf("json", "toml", "yaml")) testRuntimeOnly("com.electronwill.night-config:$format:3.9.0")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
