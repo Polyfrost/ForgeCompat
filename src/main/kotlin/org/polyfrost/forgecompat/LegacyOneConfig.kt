@@ -229,6 +229,8 @@ object LegacyOneConfig {
                 hud.register()
                 Listener.HUDS.add(hud.hud)
             }
+            // mods override load() to apply the values, and Config calls it itself the first time
+            if (this in Listener.BRIDGES) legacy.load()
         }
 
         private fun collect(tree: Tree, owner: Any, stop: Class<*>, category: String?, subcategory: String?, prefix: String) {
