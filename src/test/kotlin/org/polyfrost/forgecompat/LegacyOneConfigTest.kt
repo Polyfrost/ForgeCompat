@@ -14,11 +14,16 @@ import cc.polyfrost.oneconfig.config.data.Mod
 import cc.polyfrost.oneconfig.config.data.ModType
 import cc.polyfrost.oneconfig.config.data.PageLocation
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.polyfrost.compose.render.PolyColor
+import org.polyfrost.oneconfig.api.config.v1.ConfigManager
+import org.polyfrost.oneconfig.api.config.v1.Property
+import kotlin.io.path.deleteIfExists
+import kotlin.io.path.writeText
 import cc.polyfrost.oneconfig.config.annotations.Number as NumberOption
 
 class LegacyOneConfigTest {
@@ -67,6 +72,46 @@ class LegacyOneConfigTest {
     fun modToggleIsOnlyOfferedWhenAllowed() {
         assertNotNull(tree.getProp("enabled"))
         assertNull(LegacyOneConfig.Bridge(TestConfig(false)).makeTree().getProp("enabled"))
+    }
+
+    @Test
+    fun loadingSkipsBadValuesAndListeners() {
+        val bridge = registered()
+        var calls = 0
+        bridge.listener("number") { calls++ }
+
+        file.writeText("""{"checkbox": "broken", "number": 5}""")
+        bridge.reload()
+        assertFalse(config.checkbox)
+        assertEquals(5, config.number)
+        assertEquals(0, calls)
+
+        bridge.getTree().getProp("number").setAs(6)
+        assertEquals(1, calls)
+    }
+
+    @Test
+    fun changesOnPagesAreNoticed() {
+        val bridge = registered()
+        assertFalse(bridge.changed)
+        bridge.getTree().getProp("Sub Page", "nested").setAs(true)
+        assertTrue(bridge.changed)
+    }
+
+    @Test
+    fun hideIfHidesWhileTheOtherOptionIsOn() {
+        val bridge = registered()
+        bridge.hideIf("number", "checkbox")
+        assertEquals(Property.Display.SHOWN, bridge.getTree().getProp("number").display)
+        bridge.getTree().getProp("checkbox").setAs(true)
+        assertEquals(Property.Display.HIDDEN, bridge.getTree().getProp("number").display)
+    }
+
+    private val file get() = ConfigManager.active().folder.resolve(config.configFile)
+
+    private fun registered(): LegacyOneConfig.Bridge {
+        file.deleteIfExists()
+        return LegacyOneConfig.Bridge(config).apply { start() }
     }
 
     private class TestConfig(canToggle: Boolean) : Config(Mod("Test", ModType.UTIL_QOL), "test.json", true, canToggle) {

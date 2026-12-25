@@ -155,6 +155,7 @@ object LegacyOneConfig {
     class Bridge internal constructor(internal val legacy: LegacyConfig) : Config(legacy.configFile, legacy.mod.name, category(legacy.mod.modType)) {
         private val huds = ArrayList<HudWrapper>()
         internal var changed = false
+        private var loading = false
 
         internal fun start() = initialize(false)
 
@@ -171,15 +172,19 @@ object LegacyOneConfig {
         }
 
         public override fun hideIf(option: String, dependentOption: String) {
-            if (has(option) && has(dependentOption)) super.hideIf(option, dependentOption)
+            // unlike OneConfig, OneConfig 0 hides the option while the other one is on
+            if (has(option) && has(dependentOption)) hideIf(option, BooleanSupplier { find(dependentOption)?.get() == true })
         }
 
         fun listener(option: String, runnable: Runnable) {
-            if (has(option)) addCallback(option, runnable)
+            // OneConfig 0 didn't call listeners for values it loaded
+            if (has(option)) addCallback(option, Runnable { if (!loading) runnable.run() })
         }
 
         // OneConfig 0 ignored options it didn't know
-        private fun has(option: String) = getTree().getProp(*option.split('.').toTypedArray()) != null
+        private fun has(option: String) = find(option) != null
+
+        private fun find(option: String): Property<*>? = getTree().getProp(*option.split('.').toTypedArray())
 
         override fun save() {
             changed = false
@@ -188,7 +193,17 @@ object LegacyOneConfig {
 
         fun reload() {
             val stored = ConfigManager.active().load(id)
-            if (stored != null) getTree().overwrite(stored, true)
+            if (stored != null) {
+                loading = true
+                // makes it skip values that don't fit instead of throwing, which OneConfig reports itself on startup
+                Tree.beginFailureCollection()
+                try {
+                    getTree().overwrite(stored, true)
+                } finally {
+                    Tree.endFailureCollection()
+                    loading = false
+                }
+            }
             changed = false
         }
 
@@ -215,14 +230,7 @@ object LegacyOneConfig {
         }
 
         override fun onInitialized(tree: Tree) {
-            tree.onAllProps { _, property ->
-                property.addCallback(
-                    Predicate {
-                        changed = true
-                        false
-                    },
-                )
-            }
+            watch(tree)
             for (hud in huds) {
                 // switching profiles initializes the config again
                 if (hud.hud in Listener.HUDS) continue
@@ -231,6 +239,20 @@ object LegacyOneConfig {
             }
             // mods override load() to apply the values, and Config calls it itself the first time
             if (this in Listener.BRIDGES) legacy.load()
+        }
+
+        private fun watch(tree: Tree) {
+            tree.onAll { _, node ->
+                if (node is Tree) watch(node)
+                if (node is Property<*>) {
+                    node.addCallback(
+                        Predicate {
+                            changed = true
+                            false
+                        },
+                    )
+                }
+            }
         }
 
         private fun collect(tree: Tree, owner: Any, stop: Class<*>, category: String?, subcategory: String?, prefix: String) {
