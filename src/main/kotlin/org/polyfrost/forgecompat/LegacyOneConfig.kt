@@ -429,13 +429,14 @@ object LegacyOneConfig {
                     option(tree, p, Visualizer.SliderVisualizer::class.java, category, name)
                 }
             }
-            huds.add(HudWrapper(this, hud, id, name))
+            // HUDs on different pages can have the same field name
+            var wrapperId = this.id + "/" + id
+            while (huds.any { it.id == wrapperId }) wrapperId += "_"
+            huds.add(HudWrapper(this, hud, wrapperId, name))
         }
     }
 
-    private class HudWrapper(private val config: Bridge, val hud: Hud, fieldId: String, override var name: String) : OneConfigHudWrapper {
-        override var id = config.id + "/" + fieldId
-
+    private class HudWrapper(private val config: Bridge, val hud: Hud, override var id: String, override var name: String) : OneConfigHudWrapper {
         override val modId: String get() = config.id
 
         override var x: Float
