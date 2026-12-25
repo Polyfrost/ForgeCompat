@@ -57,8 +57,10 @@ public abstract class BasicHud extends Hud {
         if (!example && !shouldShow()) return;
         preRender(example);
         position.setSize(getWidth(scale, example) + paddingX * scale * 2f, getHeight(scale, example) + paddingY * scale * 2f);
-        if (shouldDrawBackground() && background) drawBackground(position.getX(), position.getY(), position.getWidth(), position.getHeight(), scale);
-        draw(matrices, position.getX() + paddingX * scale, position.getY() + paddingY * scale, scale, example);
+        float x = position.getX();
+        float y = position.getY();
+        if (shouldDrawBackground() && background) drawBackground(x, y, position.getWidth(), position.getHeight(), scale);
+        draw(matrices, x + paddingX * scale, y + paddingY * scale, scale, example);
     }
 
     @Override
