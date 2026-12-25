@@ -48,7 +48,9 @@ public final class EventManager {
     private EventManager() {
     }
 
+    @SuppressWarnings("ReferenceEquality") // listeners belong to one object instance
     public void register(Object target) {
+        if (listeners.stream().anyMatch(listener -> listener.target == target)) return;
         if (!hooked) {
             hooked = true;
             MinecraftForge.EVENT_BUS.register(new Hook());

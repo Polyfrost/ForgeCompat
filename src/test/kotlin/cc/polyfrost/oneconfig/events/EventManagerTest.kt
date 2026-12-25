@@ -8,7 +8,7 @@ class EventManagerTest {
     private val calls = ArrayList<String>()
 
     @Test
-    fun privateHandlersRunByPriorityUntilUnregistered() {
+    fun privateHandlersRunOnceByPriorityUntilUnregistered() {
         val handler = object {
             @Subscribe
             private fun normal(event: Message) {
@@ -20,6 +20,7 @@ class EventManagerTest {
                 calls.add("early " + event.text)
             }
         }
+        EventManager.INSTANCE.register(handler)
         EventManager.INSTANCE.register(handler)
         EventManager.INSTANCE.post(Message("hi"))
         EventManager.INSTANCE.unregister(handler)
