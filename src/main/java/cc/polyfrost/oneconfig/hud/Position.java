@@ -19,7 +19,8 @@ public class Position {
 
     public void setPosition(float x, float y, float screenWidth, float screenHeight) {
         int row = third(y, height, screenHeight);
-        int column = hud.positionAlignment == 0 ? third(x, width, screenWidth) : hud.positionAlignment - 1;
+        int alignment = hud == null ? 0 : hud.positionAlignment;
+        int column = alignment < 1 || alignment > 3 ? third(x, width, screenWidth) : alignment - 1;
         anchor = AnchorPosition.values()[row * 3 + column];
         this.x = x - (screenWidth - width) * anchor.x;
         this.y = y - (screenHeight - height) * anchor.y;
@@ -33,6 +34,17 @@ public class Position {
 
     public void setPosition(float x, float y) {
         setPosition(x, y, UResolution.getScaledWidth(), UResolution.getScaledHeight());
+    }
+
+    // choosing the anchor again on a screen of another size could pick a different one
+    public float[] forgecompat$save() {
+        return new float[]{anchor.x, anchor.y, x, y};
+    }
+
+    public void forgecompat$load(float[] saved) {
+        anchor = AnchorPosition.values()[(int) (saved[1] * 6 + saved[0] * 2)];
+        x = saved[2];
+        y = saved[3];
     }
 
     public void setSize(float width, float height) {

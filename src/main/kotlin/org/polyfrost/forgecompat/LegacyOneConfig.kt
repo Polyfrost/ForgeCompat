@@ -23,7 +23,6 @@ import cc.polyfrost.oneconfig.hud.BasicHud
 import cc.polyfrost.oneconfig.hud.Hud
 import cc.polyfrost.oneconfig.libs.universal.UKeyboard
 import cc.polyfrost.oneconfig.libs.universal.UMatrixStack
-import cc.polyfrost.oneconfig.libs.universal.UResolution
 import com.mojang.blaze3d.platform.GlStateManager
 import net.minecraft.client.Minecraft
 import net.minecraftforge.client.event.RenderGameOverlayEvent
@@ -377,16 +376,9 @@ object LegacyOneConfig {
             val name = a.name
             option(tree, property(id + "_enabled", name, "", Hud::class.java.getDeclaredField("enabled"), hud), Visualizer.SwitchVisualizer::class.java, category, name)
             val scale = property(id + "_scale", null, "", Hud::class.java.getDeclaredField("scale"), hud)
-            // the anchor depends on the size of the HUD and the screen, which can both be different once this is loaded
             val position = Properties.functional(
-                {
-                    val pos = hud.position
-                    floatArrayOf(pos.x, pos.y, pos.width, pos.height, UResolution.getScaledWidth().toFloat(), UResolution.getScaledHeight().toFloat())
-                },
-                { p ->
-                    hud.position.setSize(p[2], p[3])
-                    hud.position.setPosition(p[0], p[1], p[4], p[5])
-                },
+                { hud.position.`forgecompat$save`() },
+                { p -> hud.position.`forgecompat$load`(p) },
                 id + "_position",
                 null,
                 null,
