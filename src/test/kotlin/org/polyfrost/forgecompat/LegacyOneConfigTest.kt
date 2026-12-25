@@ -4,6 +4,7 @@ import cc.polyfrost.oneconfig.config.Config
 import cc.polyfrost.oneconfig.config.annotations.Button
 import cc.polyfrost.oneconfig.config.annotations.Checkbox
 import cc.polyfrost.oneconfig.config.annotations.Color
+import cc.polyfrost.oneconfig.config.annotations.Exclude
 import cc.polyfrost.oneconfig.config.annotations.Info
 import cc.polyfrost.oneconfig.config.annotations.Page
 import cc.polyfrost.oneconfig.config.annotations.Switch
@@ -110,6 +111,11 @@ class LegacyOneConfigTest {
     }
 
     @Test
+    fun excludedOptionsAreShown() {
+        assertEquals("Excluded", tree.getProp("excluded").title)
+    }
+
+    @Test
     fun changesOnPagesAreNoticed() {
         val bridge = registered()
         assertFalse(bridge.changed)
@@ -145,6 +151,11 @@ class LegacyOneConfigTest {
         @JvmField
         @Color(name = "Color")
         var color = OneColor(0x10, 0x20, 0x30, 0x80)
+
+        @JvmField
+        @Exclude
+        @Switch(name = "Excluded")
+        var excluded = false
 
         @JvmField
         @Info(text = "Careful", type = InfoType.WARNING)

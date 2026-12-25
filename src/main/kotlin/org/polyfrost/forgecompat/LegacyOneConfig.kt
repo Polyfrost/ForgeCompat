@@ -5,7 +5,6 @@ import cc.polyfrost.oneconfig.config.annotations.Checkbox
 import cc.polyfrost.oneconfig.config.annotations.Color
 import cc.polyfrost.oneconfig.config.annotations.Dropdown
 import cc.polyfrost.oneconfig.config.annotations.DualOption
-import cc.polyfrost.oneconfig.config.annotations.Exclude
 import cc.polyfrost.oneconfig.config.annotations.HUD
 import cc.polyfrost.oneconfig.config.annotations.Header
 import cc.polyfrost.oneconfig.config.annotations.Info
@@ -259,7 +258,7 @@ object LegacyOneConfig {
             var cls: Class<*> = owner.javaClass
             while (cls != stop && cls != Any::class.java) {
                 for (f in cls.declaredFields) {
-                    if (f.isSynthetic || f.isAnnotationPresent(Exclude::class.java)) continue
+                    if (f.isSynthetic) continue
                     collect(tree, f, if (Modifier.isStatic(f.modifiers)) null else owner, category, subcategory, prefix + f.name)
                 }
                 collectButtons(tree, owner, cls, category, subcategory, prefix)
