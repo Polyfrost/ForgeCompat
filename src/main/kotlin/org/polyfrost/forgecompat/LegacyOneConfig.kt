@@ -178,7 +178,7 @@ object LegacyOneConfig {
 
         fun listener(option: String, runnable: Runnable) {
             // OneConfig 0 didn't call listeners for values it loaded
-            if (has(option)) addCallback(option, Runnable { if (!loading) runnable.run() })
+            if (has(option)) addCallback(option, Runnable { if (!loading && !ConfigManager.isRebindingProfiles()) runnable.run() })
         }
 
         // OneConfig 0 ignored options it didn't know

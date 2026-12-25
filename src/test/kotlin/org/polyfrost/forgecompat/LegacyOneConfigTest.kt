@@ -91,6 +91,25 @@ class LegacyOneConfigTest {
     }
 
     @Test
+    fun creatingAProfileDoesNotCallListeners() {
+        val bridge = registered()
+        var calls = 0
+        bridge.listener("number") { calls++ }
+        bridge.getTree().getProp("number").setAs(5)
+        bridge.save()
+        assertEquals(1, calls)
+
+        ConfigManager.createProfile("other")
+        try {
+            assertEquals(1, config.number)
+            assertEquals(1, calls)
+        } finally {
+            ConfigManager.openProfile("")
+            ConfigManager.deleteProfile("other")
+        }
+    }
+
+    @Test
     fun changesOnPagesAreNoticed() {
         val bridge = registered()
         assertFalse(bridge.changed)
