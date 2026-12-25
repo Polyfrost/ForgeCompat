@@ -125,6 +125,16 @@ class UnannotatedFieldsTest {
         assertNotNull(after.order)
     }
 
+    @Test
+    fun fieldsAreNeverCleared() {
+        val config = TestConfig()
+        load(config, """{"mode": "REMOVED"}""")
+        assertEquals(Mode.SLOW, config.mode)
+
+        tree(config).getProp("order").setAsReferential(null)
+        assertNotNull(config.order)
+    }
+
     private fun tree(config: Config) = LegacyOneConfig.Bridge(config).makeTree()
 
     private fun load(config: Config, file: String) {

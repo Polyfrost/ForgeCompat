@@ -287,9 +287,13 @@ object LegacyOneConfig {
         }
 
         override fun set0(value: Any?) {
+            // resetting the options would otherwise clear fields that can't be stored
+            if (value == null) return
             try {
                 val json = if (value is String && field.type != String::class.java) value else GSON.toJson(value)
-                LegacyOneConfig.set(field, owner, GSON.fromJson<Any?>(json, field.genericType))
+                // Gson reads enum constants that no longer exist as null
+                val loaded = GSON.fromJson<Any?>(json, field.genericType) ?: return
+                LegacyOneConfig.set(field, owner, loaded)
             } catch (e: RuntimeException) {
                 LogManager.getLogger("ForgeCompat").warn("Failed to load {}", field, e)
             }
