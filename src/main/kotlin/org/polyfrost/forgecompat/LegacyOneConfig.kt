@@ -111,6 +111,15 @@ object LegacyOneConfig {
         return bridge
     }
 
+    // mods can use parts of OneConfig 0 that don't exist here, which shouldn't crash the game
+    private inline fun runLegacy(owner: Any, action: () -> Unit): Boolean = try {
+        action()
+        true
+    } catch (e: LinkageError) {
+        LogManager.getLogger("ForgeCompat").error("{} uses unsupported OneConfig 0 API", owner.javaClass.name, e)
+        false
+    }
+
     object Listener {
         val HUDS: MutableList<Hud> = CopyOnWriteArrayList()
         internal val BRIDGES: MutableList<Bridge> = CopyOnWriteArrayList()
@@ -130,12 +139,12 @@ object LegacyOneConfig {
                 for (bridge in BRIDGES) {
                     if (!bridge.changed) continue
                     bridge.changed = false
-                    bridge.legacy.save()
+                    if (!runLegacy(bridge.legacy) { bridge.legacy.save() }) bridge.save()
                 }
             }
             for (entry in KEYBINDS.entries) {
                 val active = inGame && entry.key.isActive
-                if (active && !entry.value) entry.key.run()
+                if (active && !entry.value) runLegacy(entry.key) { entry.key.run() }
                 entry.setValue(active)
             }
         }
@@ -147,12 +156,7 @@ object LegacyOneConfig {
                 if ((!editing && !hud.isEnabled) || hud in BROKEN_HUDS) continue
                 GlStateManager.enableAlphaTest()
                 GlStateManager.enableBlend()
-                try {
-                    hud.drawAll(MATRICES, editing)
-                } catch (e: LinkageError) {
-                    BROKEN_HUDS.add(hud)
-                    LogManager.getLogger("ForgeCompat").error("Disabling HUD {}, which uses unsupported OneConfig 0 API", hud.javaClass.name, e)
-                }
+                if (!runLegacy(hud) { hud.drawAll(MATRICES, editing) }) BROKEN_HUDS.add(hud)
             }
         }
     }
@@ -308,7 +312,7 @@ object LegacyOneConfig {
             f.getAnnotation(Button::class.java)?.let { a ->
                 val p = Properties.dummy(id, a.name, description(a.description))
                 p.addMetadata("text", a.text)
-                p.addMetadata("runnable", Runnable { (get(f, target) as Runnable).run() })
+                p.addMetadata("runnable", Runnable { runLegacy(legacy) { (get(f, target) as Runnable).run() } })
                 option(tree, p, Visualizer.ButtonVisualizer::class.java, category ?: a.category, subcategory ?: a.subcategory)
                 return
             }
