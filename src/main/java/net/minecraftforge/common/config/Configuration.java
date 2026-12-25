@@ -1160,17 +1160,18 @@ public class Configuration {
             int bom24 = bom16 << 8 | (data[2] & 0xFF);
             int bom32 = bom24 << 8 | (data[3] & 0xFF);
 
+            // save() writes with this encoding, so the UTF-16 and UTF-32 ones have to be those that write the mark again
             if (bom24 == 0xEFBBBF) {
                 enc = "UTF-8";
                 size = 3;
             } else if (bom16 == 0xFEFF) {
-                enc = "UTF-16BE";
+                enc = "UTF-16";
                 size = 2;
             } else if (bom16 == 0xFFFE) {
-                enc = "UTF-16LE";
+                enc = "x-UTF-16LE-BOM";
                 size = 2;
             } else if (bom32 == 0x0000FEFF) {
-                enc = "UTF-32BE";
+                enc = "X-UTF-32BE-BOM";
                 size = 4;
             } else if (bom32 == 0xFFFE0000) //This will never happen as it'll be caught by UTF-16LE,
             {                             //but if anyone ever runs across a 32LE file, i'd like to disect it.
