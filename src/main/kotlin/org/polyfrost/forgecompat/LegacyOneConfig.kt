@@ -115,6 +115,7 @@ object LegacyOneConfig {
         val HUDS: MutableList<Hud> = CopyOnWriteArrayList()
         internal val BRIDGES: MutableList<Bridge> = CopyOnWriteArrayList()
         private val MATRICES = UMatrixStack()
+        private val BROKEN_HUDS: MutableSet<Hud> = HashSet()
         val KEYBINDS: MutableMap<OneKeyBind, Boolean> = ConcurrentHashMap()
 
         @Volatile
@@ -143,10 +144,15 @@ object LegacyOneConfig {
         fun onRender(event: RenderGameOverlayEvent.Post) {
             if (event.type != RenderGameOverlayEvent.ElementType.ALL) return
             for (hud in HUDS) {
-                if (!editing && !hud.isEnabled) continue
+                if ((!editing && !hud.isEnabled) || hud in BROKEN_HUDS) continue
                 GlStateManager.enableAlphaTest()
                 GlStateManager.enableBlend()
-                hud.drawAll(MATRICES, editing)
+                try {
+                    hud.drawAll(MATRICES, editing)
+                } catch (e: LinkageError) {
+                    BROKEN_HUDS.add(hud)
+                    LogManager.getLogger("ForgeCompat").error("Disabling HUD {}, which uses unsupported OneConfig 0 API", hud.javaClass.name, e)
+                }
             }
         }
     }
