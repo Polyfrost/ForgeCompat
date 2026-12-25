@@ -3,14 +3,16 @@ package cc.polyfrost.oneconfig.config.core;
 import org.polyfrost.compose.render.PolyColor;
 
 import java.awt.Color;
+import java.util.Arrays;
 
 public final class OneColor {
     private final short[] hsba;
-    private final int argb;
+    // not in config files, so missing after loading one
+    private transient Integer argb;
     // length of a chroma cycle in milliseconds, or -1 for a static color
     private final int dataBit;
 
-    private OneColor(int argb, short[] hsba, int dataBit) {
+    private OneColor(Integer argb, short[] hsba, int dataBit) {
         this.argb = argb;
         this.hsba = hsba;
         this.dataBit = dataBit;
@@ -52,8 +54,8 @@ public final class OneColor {
     }
 
     public PolyColor forgecompat$toPolyColor() {
-        if (dataBit == -1) return new PolyColor(argb);
-        return new PolyColor(argb, true, (float) (PolyColor.CHROMA_CYCLE_SECONDS * 1000 / dataBit));
+        if (dataBit == -1) return new PolyColor(getRGB());
+        return new PolyColor(argb == null ? getRGB() : argb, true, (float) (PolyColor.CHROMA_CYCLE_SECONDS * 1000 / dataBit));
     }
 
     private static short[] toHsba(int argb) {
@@ -65,9 +67,9 @@ public final class OneColor {
         return (Color.HSBtoRGB(hue, saturation / 100f, brightness / 100f) & 0xFFFFFF) | (alpha << 24);
     }
 
-    // RRGGBBAA, with the alpha optional, or the RGB and G shorthands
+    // RRGGBBAA, or without the alpha, which OneConfig v0 then sets to 0, or the RGB and G shorthands
     private static int parseHex(String hex) {
-        int alpha = hex.length() == 8 ? Integer.parseInt(hex.substring(6), 16) : 255;
+        int alpha = hex.length() == 8 ? Integer.parseInt(hex.substring(6), 16) : 0;
         String rgb = hex.length() > 6 ? hex.substring(0, 6) : hex;
         if (rgb.length() == 3) rgb = rgb.replaceAll("(.)", "$1$1");
         else if (rgb.length() == 1) rgb = rgb.repeat(6);
@@ -76,7 +78,10 @@ public final class OneColor {
     }
 
     public int getRGB() {
-        if (dataBit == -1) return argb;
+        if (dataBit == -1) {
+            if (argb == null) argb = toArgb(hsba[0] / 360f, hsba[1], hsba[2], hsba[3]);
+            return argb;
+        }
         return toArgb(System.currentTimeMillis() % dataBit / (float) dataBit, hsba[1], hsba[2], hsba[3]);
     }
 
@@ -102,5 +107,15 @@ public final class OneColor {
 
     public Color toJavaColor() {
         return new Color(getRGB(), true);
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        return o instanceof OneColor color && Arrays.equals(hsba, color.hsba) && getDataBit() == color.getDataBit();
+    }
+
+    @Override
+    public int hashCode() {
+        return Arrays.hashCode(hsba) * 31 + getDataBit();
     }
 }

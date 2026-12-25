@@ -1,6 +1,8 @@
 package cc.polyfrost.oneconfig.config.core
 
+import com.google.gson.Gson
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNotEquals
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.CsvSource
@@ -8,9 +10,21 @@ import org.polyfrost.compose.render.PolyColor
 
 class OneColorTest {
     @ParameterizedTest
-    @CsvSource("#11223344,44112233", "112233,ff112233", "#abc,ffaabbcc", "5,ff555555", "7f,ff7f0000")
+    @CsvSource("#11223344,44112233", "112233,112233", "#abc,aabbcc", "5,555555", "7f,7f0000")
     fun parsesHex(hex: String, argb: String) {
         assertEquals(argb, Integer.toHexString(OneColor(hex).rgb))
+    }
+
+    @Test
+    fun equalColorsAreEqual() {
+        assertEquals(OneColor(1, 2, 3, 4), OneColor(1, 2, 3, 4))
+        assertNotEquals(OneColor(0, 100, 100, 255, 1000), OneColor(0, 100, 100, 255, 2000))
+    }
+
+    @Test
+    fun loadsFromOneConfig0Files() {
+        val color = Gson().fromJson("""{"hsba": [0, 100, 100, 255], "dataBit": -1}""", OneColor::class.java)
+        assertEquals(0xFFFF0000.toInt(), color.rgb)
     }
 
     @Test
