@@ -14,6 +14,8 @@ import cc.polyfrost.oneconfig.libs.eventbus.Subscribe;
 import cc.polyfrost.oneconfig.utils.hypixel.HypixelUtils;
 import cc.polyfrost.oneconfig.utils.hypixel.LocrawInfo;
 import cc.polyfrost.oneconfig.utils.hypixel.LocrawUtil;
+import io.netty.buffer.ByteBuf;
+import net.minecraft.network.packet.s2c.play.CustomPayloadS2CPacket;
 import net.minecraftforge.client.event.ClientChatReceivedEvent;
 import net.minecraftforge.client.event.GuiOpenEvent;
 import net.minecraftforge.common.MinecraftForge;
@@ -69,13 +71,21 @@ public final class EventManager {
 
     // only once a mod listens, because packets are frequent
     private void forward(Class<?> type) {
-        if (type == ReceivePacketEvent.class) forward(PacketEvent.Receive.class, event -> new ReceivePacketEvent(event.getPacket()));
+        if (type == ReceivePacketEvent.class) org.polyfrost.oneconfig.api.event.v1.EventManager.register(PacketEvent.Receive.class, (Consumer<PacketEvent.Receive>) this::receivePacket);
         else if (type == SendPacketEvent.class) forward(PacketEvent.Send.class, event -> new SendPacketEvent(event.getPacket()));
         else if (type == ChatSendEvent.class) forward(ChatEvent.Send.class, event -> new ChatSendEvent(event.message));
     }
 
     private <E extends Event.Cancellable> void forward(Class<E> type, Function<E, CancellableEvent> legacy) {
         org.polyfrost.oneconfig.api.event.v1.EventManager.register(type, (Consumer<E>) event -> event.cancelled |= cancelled(legacy.apply(event)));
+    }
+
+    // the game and Fabric mods read the same payload buffer after the Forge mods
+    private void receivePacket(PacketEvent.Receive event) {
+        ByteBuf payload = event.getPacket() instanceof CustomPayloadS2CPacket packet ? packet.getData() : null;
+        int position = payload == null ? 0 : payload.readerIndex();
+        event.cancelled |= cancelled(new ReceivePacketEvent(event.getPacket()));
+        if (payload != null) payload.readerIndex(position);
     }
 
     private boolean cancelled(CancellableEvent event) {
