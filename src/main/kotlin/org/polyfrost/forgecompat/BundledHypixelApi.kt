@@ -12,7 +12,8 @@ internal object BundledHypixelApi {
     private const val SENDER = "setPacketSender"
 
     fun relocate(entries: MutableMap<String, ByteArray>, jarName: String) {
-        if ("${API}HypixelModAPI.class" !in entries || entries.none { (name, bytes) -> setsSender(name, bytes) }) return
+        val api = entries["${API}HypixelModAPI.class"] ?: return
+        if (!mentionsSender(api) || entries.none { (name, bytes) -> name.endsWith(".class") && !name.startsWith(API) && mentionsSender(bytes) }) return
         val classes = entries.keys.filterTo(HashSet()) { it.startsWith(PACKAGE) && it.endsWith(".class") }
         val prefix = "forgecompat/bundled/${Integer.toHexString(jarName.hashCode())}/"
         val remapper = object : Remapper(Opcodes.ASM9) {
@@ -32,6 +33,5 @@ internal object BundledHypixelApi {
         entries.putAll(relocated)
     }
 
-    private fun setsSender(name: String, bytes: ByteArray): Boolean =
-        name.endsWith(".class") && !name.startsWith(API) && String(bytes, Charsets.ISO_8859_1).contains(SENDER)
+    private fun mentionsSender(bytes: ByteArray): Boolean = String(bytes, Charsets.ISO_8859_1).contains(SENDER)
 }

@@ -25,7 +25,14 @@ class BundledHypixelApiTest {
         assertEquals(setOf("$API.class", "Mod.class"), entries.keys)
     }
 
-    private fun jar(call: String): MutableMap<String, ByteArray> {
+    @Test
+    fun `mods that bundle an API without a packet sender keep sharing it`() {
+        val entries = jar("setPacketSender", apiMethod = "sendPacket")
+        BundledHypixelApi.relocate(entries, "mod.jar")
+        assertEquals(setOf("$API.class", "Mod.class"), entries.keys)
+    }
+
+    private fun jar(call: String, apiMethod: String = "setPacketSender"): MutableMap<String, ByteArray> {
         val mod = ClassWriter(0)
         mod.visit(Opcodes.V1_8, Opcodes.ACC_PUBLIC, "Mod", null, "java/lang/Object", null)
         with(mod.visitMethod(Opcodes.ACC_STATIC, "init", "()V", null, null)) {
@@ -38,6 +45,7 @@ class BundledHypixelApiTest {
         }
         val api = ClassWriter(0)
         api.visit(Opcodes.V1_8, Opcodes.ACC_PUBLIC, API, null, "java/lang/Object", null)
+        api.visitMethod(Opcodes.ACC_PUBLIC or Opcodes.ACC_ABSTRACT, apiMethod, "()V", null, null).visitEnd()
         return linkedMapOf("$API.class" to api.toByteArray(), "Mod.class" to mod.toByteArray())
     }
 
