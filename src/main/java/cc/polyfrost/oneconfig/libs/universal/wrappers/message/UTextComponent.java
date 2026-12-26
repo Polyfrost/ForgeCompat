@@ -1,6 +1,7 @@
 package cc.polyfrost.oneconfig.libs.universal.wrappers.message;
 
 import cc.polyfrost.oneconfig.libs.universal.ChatColor;
+import cc.polyfrost.oneconfig.libs.universal.UChat;
 import net.minecraft.text.LiteralText;
 
 public class UTextComponent extends LiteralText {
@@ -8,7 +9,7 @@ public class UTextComponent extends LiteralText {
     public static final Companion Companion = new Companion();
 
     public UTextComponent(String text) {
-        super(text);
+        super(UChat.addColor(text));
     }
 
     public static final class Companion {
