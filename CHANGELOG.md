@@ -21,6 +21,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fixed Voxyl, and the Chat and Environmental mods by ChromaticForge, being blocked
 - Fixed the game crashing when a Forge mod lists a mixin config that doesn't exist
 - Fixed Forge mods with their own copy of the Hypixel Mod API, such as BetterNickname, failing to start
+- Fixed chat messages of OneConfig 0 mods showing & color codes as text
 
 ## [1.1.12] - 2026-12-24
 
