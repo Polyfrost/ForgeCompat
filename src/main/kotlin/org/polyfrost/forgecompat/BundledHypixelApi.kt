@@ -6,9 +6,6 @@ import org.objectweb.asm.Opcodes
 import org.objectweb.asm.commons.ClassRemapper
 import org.objectweb.asm.commons.Remapper
 
-// Mods that bundle an early Hypixel Mod API and drive it themselves call methods that the API shipped with Fabric mods
-// no longer has, and only one packet sender can be set. They get a private copy. Mods that bundle the API but leave the
-// sender to the Hypixel Mod API mod have to keep sharing it.
 internal object BundledHypixelApi {
     private const val PACKAGE = "net/hypixel/"
     private const val API = "net/hypixel/modapi/"

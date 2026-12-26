@@ -80,7 +80,6 @@ public final class EventManager {
         org.polyfrost.oneconfig.api.event.v1.EventManager.register(type, (Consumer<E>) event -> event.cancelled |= cancelled(legacy.apply(event)));
     }
 
-    // the game and Fabric mods read the same payload buffer after the Forge mods
     private void receivePacket(PacketEvent.Receive event) {
         ByteBuf payload = event.getPacket() instanceof CustomPayloadS2CPacket packet ? packet.getData() : null;
         int position = payload == null ? 0 : payload.readerIndex();
