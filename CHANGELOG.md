@@ -20,6 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fixed HUDs of OneConfig 0 mods not staying in place when the window is resized
 - Fixed Voxyl, and the Chat and Environmental mods by ChromaticForge, being blocked
 - Fixed the game crashing when a Forge mod lists a mixin config that doesn't exist
+- Fixed Forge mods with their own copy of the Hypixel Mod API, such as BetterNickname, failing to start
 
 ## [1.1.12] - 2026-12-24
 
