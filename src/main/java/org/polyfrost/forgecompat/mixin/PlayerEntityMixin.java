@@ -19,6 +19,7 @@ import net.minecraftforge.common.ForgeHooks;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.entity.item.ItemTossEvent;
 import net.minecraftforge.event.entity.living.LivingAttackEvent;
+import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.entity.player.PlayerSetSpawnEvent;
 import net.minecraftforge.fml.common.gameevent.TickEvent;
@@ -117,6 +118,12 @@ public class PlayerEntityMixin {
         if (Hooks.isSceneWorld(entity.world) || entity.isInvulnerable(source)) return;
         amountRef.set(ForgeHooks.onLivingHurt(entity, source, amount));
         if (amountRef.get() <= 0) ci.cancel();
+    }
+
+    @Inject(method = "die", at = @At("HEAD"), cancellable = true)
+    private void forgecompat$death(DamageSource source, CallbackInfo ci) {
+        Player player = (Player) (Object) this;
+        if (!Hooks.isSceneWorld(player.world) && MinecraftForge.EVENT_BUS.post(new LivingDeathEvent(player, source))) ci.cancel();
     }
 
     @Inject(method = "copyFrom", at = @At("TAIL"))
