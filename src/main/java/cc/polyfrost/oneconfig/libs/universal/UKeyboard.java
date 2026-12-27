@@ -1,6 +1,7 @@
 package cc.polyfrost.oneconfig.libs.universal;
 
 import org.lwjgl.input.Keyboard;
+import org.lwjgl.input.Mouse;
 
 public final class UKeyboard {
     public static final int KEY_NONE = Keyboard.KEY_NONE;
@@ -13,13 +14,15 @@ public final class UKeyboard {
     public static final int KEY_LSHIFT = Keyboard.KEY_LSHIFT, KEY_RSHIFT = Keyboard.KEY_RSHIFT, KEY_LCONTROL = Keyboard.KEY_LCONTROL, KEY_RCONTROL = Keyboard.KEY_RCONTROL,
             KEY_LMENU = Keyboard.KEY_LMENU, KEY_RMENU = Keyboard.KEY_RMENU, KEY_ENTER = Keyboard.KEY_RETURN, KEY_TAB = Keyboard.KEY_TAB, KEY_SPACE = Keyboard.KEY_SPACE,
             KEY_BACKSPACE = Keyboard.KEY_BACK, KEY_DELETE = Keyboard.KEY_DELETE, KEY_UP = Keyboard.KEY_UP, KEY_DOWN = Keyboard.KEY_DOWN, KEY_LEFT = Keyboard.KEY_LEFT,
-            KEY_RIGHT = Keyboard.KEY_RIGHT;
+            KEY_RIGHT = Keyboard.KEY_RIGHT, KEY_GRAVE = Keyboard.KEY_GRAVE, KEY_LBRACKET = Keyboard.KEY_LBRACKET;
+    public static final int KEY_F1 = Keyboard.KEY_F1, KEY_F3 = Keyboard.KEY_F3, KEY_F4 = Keyboard.KEY_F4;
 
     private UKeyboard() {
     }
 
+    // mouse buttons are stored as the button minus 100
     public static boolean isKeyDown(int key) {
-        return key > 0 && Keyboard.isKeyDown(key);
+        return key < 0 ? Mouse.isButtonDown(key + 100) : key > 0 && Keyboard.isKeyDown(key);
     }
 
     public static boolean isCtrlKeyDown() {
