@@ -5,6 +5,7 @@ import cc.polyfrost.oneconfig.config.annotations.Checkbox
 import cc.polyfrost.oneconfig.config.annotations.Color
 import cc.polyfrost.oneconfig.config.annotations.Dropdown
 import cc.polyfrost.oneconfig.config.annotations.DualOption
+import cc.polyfrost.oneconfig.config.annotations.Exclude
 import cc.polyfrost.oneconfig.config.annotations.HUD
 import cc.polyfrost.oneconfig.config.annotations.Header
 import cc.polyfrost.oneconfig.config.annotations.Info
@@ -22,6 +23,10 @@ import cc.polyfrost.oneconfig.hud.BasicHud
 import cc.polyfrost.oneconfig.hud.Hud
 import cc.polyfrost.oneconfig.libs.universal.UKeyboard
 import cc.polyfrost.oneconfig.libs.universal.UMatrixStack
+import com.google.gson.ExclusionStrategy
+import com.google.gson.FieldAttributes
+import com.google.gson.Gson
+import com.google.gson.GsonBuilder
 import com.mojang.blaze3d.platform.GlStateManager
 import net.minecraft.client.Minecraft
 import net.minecraftforge.client.event.RenderGameOverlayEvent
@@ -33,6 +38,7 @@ import org.lwjgl.input.Keyboard
 import org.polyfrost.compose.render.PolyColor
 import org.polyfrost.oneconfig.api.config.v1.Config
 import org.polyfrost.oneconfig.api.config.v1.ConfigManager
+import org.polyfrost.oneconfig.api.config.v1.Node
 import org.polyfrost.oneconfig.api.config.v1.Properties
 import org.polyfrost.oneconfig.api.config.v1.Property
 import org.polyfrost.oneconfig.api.config.v1.Tree
@@ -60,6 +66,20 @@ import cc.polyfrost.oneconfig.config.annotations.Number as NumberOption
 object LegacyOneConfig {
     private var listening = false
     private var deferred: MutableList<Runnable>? = null
+
+    // what OneConfig 0 left out of config files, plus constants, which can't be loaded
+    private val NOT_SAVED = object : ExclusionStrategy {
+        override fun shouldSkipField(f: FieldAttributes): Boolean = f.hasModifier(Modifier.TRANSIENT) ||
+            (f.hasModifier(Modifier.STATIC) && f.hasModifier(Modifier.FINAL)) ||
+            f.getAnnotation(Exclude::class.java) != null ||
+            f.declaredClass.isAssignableFrom(Runnable::class.java) ||
+            LegacyConfig::class.java.isAssignableFrom(f.declaredClass)
+
+        override fun shouldSkipClass(type: Class<*>): Boolean = type.isAnnotationPresent(Exclude::class.java)
+    }
+
+    // no modifiers, as Gson leaves out static fields by default
+    private val GSON: Gson = GsonBuilder().excludeFieldsWithModifiers().setExclusionStrategies(NOT_SAVED).create()
 
     @JvmStatic
     fun isEditing(): Boolean = Listener.editing
@@ -375,6 +395,13 @@ object LegacyOneConfig {
                     return
                 }
             }
+            if (isSaved(f) && tree.get(id) == null) {
+                val p = SavedField(id, f, target)
+                p.addMetadata("hidden", true)
+                // mods can keep anything in these, so leave them out of share codes
+                p.addMetadata("secure", true)
+                tree.put(p)
+            }
         }
 
         private fun collectButtons(tree: Tree, owner: Any, cls: Class<*>, category: String?, subcategory: String?, prefix: String) {
@@ -446,6 +473,55 @@ object LegacyOneConfig {
         }
     }
 
+    // A field that isn't an option. OneConfig can't read every type back, so other than simple values
+    // this stores a string of the JSON that OneConfig 0 would have written.
+    private class SavedField(id: String, private val field: Field, private val owner: Any?) : Property<Any?>(id, null, null, Any::class.java) {
+        override fun get(): Any? {
+            val value = LegacyOneConfig.get(field, owner)
+            if (value is String) return value
+            return try {
+                // also refuses NaN and infinity, which would make the whole file unreadable
+                val json = GSON.toJson(value, field.genericType)
+                when {
+                    // Gson only sees the declared type, so this is all it gets from most interfaces
+                    json == "null" || (json == "{}" && value !is Map<*, *>) -> null
+
+                    field.type.isPrimitive && field.type != Char::class.javaPrimitiveType -> value
+
+                    else -> json
+                }
+            } catch (e: RuntimeException) {
+                notSaved(e)
+            } catch (e: StackOverflowError) {
+                notSaved(e)
+            }
+        }
+
+        private fun notSaved(cause: Throwable): Any? {
+            LogManager.getLogger("ForgeCompat").debug("Not saving {}", field, cause)
+            return null
+        }
+
+        override fun set0(value: Any?) {
+            // resetting the options would otherwise clear fields that can't be stored
+            if (value == null) return
+            try {
+                val json = if (value is String && field.type != String::class.java) value else GSON.toJson(value)
+                // Gson reads enum constants that no longer exist as null
+                val loaded = GSON.fromJson<Any?>(json, field.genericType) ?: return
+                LegacyOneConfig.set(field, owner, loaded)
+            } catch (e: RuntimeException) {
+                LogManager.getLogger("ForgeCompat").warn("Failed to load {}", field, e)
+            }
+        }
+
+        override fun overwrite(with: Node, preserveMissingOptions: Boolean, skipOverwritten: Boolean, root: Tree?) {
+            // OneConfig 0 stored objects and maps directly
+            val stored = if (with is Tree) Properties.simple(id, null, null, with.unpack()) else with
+            super.overwrite(stored, preserveMissingOptions, skipOverwritten, root)
+        }
+    }
+
     private class HudWrapper(private val config: Bridge, val hud: Hud, override var id: String, override var name: String) : OneConfigHudWrapper {
         override val modId: String get() = config.id
 
@@ -510,6 +586,11 @@ object LegacyOneConfig {
         ModType.HYPIXEL, ModType.SKYBLOCK -> Config.Category.HYPIXEL
         ModType.THIRD_PARTY -> Config.Category.OTHER
     }
+
+    private fun isSaved(f: Field) = !NOT_SAVED.shouldSkipField(FieldAttributes(f)) &&
+        !NOT_SAVED.shouldSkipClass(f.type) &&
+        // addHud stores what the HUD classes themselves declare
+        !f.declaringClass.name.startsWith("cc.polyfrost.oneconfig.")
 
     private fun option(tree: Tree, p: Property<*>, visualizer: Class<out Visualizer>, category: String, subcategory: String) {
         p.addMetadata("visualizer", visualizer)
