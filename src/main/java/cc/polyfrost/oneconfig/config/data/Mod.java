@@ -16,6 +16,10 @@ public class Mod implements Comparable<Mod> {
         this.modIcon = modIcon;
     }
 
+    public Mod(String name, ModType modType, String modIcon, int iconWidth, int iconHeight) {
+        this(name, modType, modIcon);
+    }
+
     public Mod(String name, ModType modType) {
         this(name, modType, null);
     }

@@ -64,7 +64,7 @@ public final class EarlyInit implements LanguageAdapter {
     private static final Set<String> FORGE_PREFERRED = Set.of("customskinloader-bootstrap", "zume");
     private static final List<String> BLACKLISTED_PACKAGES = List.of(
             "org/polyfrost/", "cc/woverflow/", "dev/microcontrollers/", "me/microcontrollers/", "com/github/microcontrollersdev/",
-            "com/github/chromaticforge/", "co/skyclient/", "mynameisjeff/skyblockclientupdater/"
+            "co/skyclient/", "mynameisjeff/skyblockclientupdater/"
     );
     static final String ONECONFIG_V0_TWEAKER = "cc.polyfrost.oneconfig.loader.stage0.LaunchWrapperTweaker";
     private static final Pattern MODID = Pattern.compile("\"modid\"\\s*:\\s*\"([^\"]+)\"");

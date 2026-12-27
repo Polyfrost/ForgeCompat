@@ -58,6 +58,10 @@ public enum ChatColor {
             return new String(chars);
         }
 
+        public String stripControlCodes(String input) {
+            return stripColorCodes(input);
+        }
+
         public String stripColorCodes(String input) {
             return input == null ? null : input.replaceAll("(?i)" + COLOR_CHAR + "[0-9A-FK-OR]", "");
         }

@@ -1,23 +1,35 @@
 package cc.polyfrost.oneconfig.hud;
 
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Font;
-import com.mojang.blaze3d.platform.GlStateManager;
+import cc.polyfrost.oneconfig.config.annotations.Color;
+import cc.polyfrost.oneconfig.config.annotations.Dropdown;
+import cc.polyfrost.oneconfig.config.core.OneColor;
+import cc.polyfrost.oneconfig.events.EventManager;
+import cc.polyfrost.oneconfig.events.event.Stage;
+import cc.polyfrost.oneconfig.events.event.TickEvent;
+import cc.polyfrost.oneconfig.libs.eventbus.Subscribe;
+import cc.polyfrost.oneconfig.libs.universal.UMatrixStack;
+import cc.polyfrost.oneconfig.renderer.TextRenderer;
+import cc.polyfrost.oneconfig.renderer.TextRenderer.TextType;
+import org.polyfrost.forgecompat.LegacyOneConfig;
 
 import java.util.ArrayList;
 import java.util.List;
 
-public abstract class TextHud {
-    public boolean enabled;
-    public float x;
-    public float y;
-    public float scale = 1f;
+public abstract class TextHud extends BasicHud {
     protected transient List<String> lines = new ArrayList<>();
+    @Color(name = "Text Color")
+    protected OneColor color = new OneColor(255, 255, 255);
+    @Dropdown(name = "Text Type", options = {"No Shadow", "Shadow", "Full Shadow"})
+    protected int textType;
+
+    public TextHud(boolean enabled, float x, float y, float scale, boolean background, boolean rounded, float cornerRadius, float paddingX, float paddingY, OneColor bgColor, boolean border, float borderSize, OneColor borderColor) {
+        super(enabled, x, y, scale, background, rounded, cornerRadius, paddingX, paddingY, bgColor, border, borderSize, borderColor);
+        EventManager.INSTANCE.register(new TickHandler());
+    }
 
     public TextHud(boolean enabled, int x, int y) {
-        this.enabled = enabled;
-        this.x = x;
-        this.y = y;
+        super(enabled, x, y);
+        EventManager.INSTANCE.register(new TickHandler());
     }
 
     public TextHud(boolean enabled) {
@@ -29,43 +41,52 @@ public abstract class TextHud {
     protected void getLinesFrequent(List<String> lines, boolean example) {
     }
 
-    protected boolean shouldShow() {
-        return enabled;
-    }
-
-    public boolean isEnabled() {
-        return enabled;
-    }
-
-    public final void forgecompat$tick(boolean example) {
-        lines.clear();
-        if (enabled || example) getLines(lines, example);
-    }
-
-    public final void forgecompat$render(boolean example) {
-        if (!enabled && !example) return;
-        getLinesFrequent(lines, example);
-        if (lines.isEmpty()) return;
-        Font font = Minecraft.getInstance().font;
-        GlStateManager.pushMatrix();
-        GlStateManager.translatef(x, y, 0f);
-        GlStateManager.scalef(scale, scale, 1f);
-        int lineY = 0;
+    @Override
+    public void draw(UMatrixStack matrices, float x, float y, float scale, boolean example) {
         for (String line : lines) {
-            font.draw(line, 0f, lineY, 0xFFFFFFFF, false);
-            lineY += 12;
+            drawLine(line, x, y, scale);
+            y += 12 * scale;
         }
-        GlStateManager.popMatrix();
     }
 
-    public final float forgecompat$width() {
-        Font font = Minecraft.getInstance().font;
-        int width = 0;
-        for (String line : lines) width = Math.max(width, font.width(line));
-        return width * scale;
+    protected void drawLine(String line, float x, float y, float scale) {
+        TextRenderer.drawScaledString(line, x, y, color.getRGB(), TextType.toType(textType), scale);
     }
 
-    public final float forgecompat$height() {
-        return lines.isEmpty() ? 0f : (lines.size() * 12 - 4) * scale;
+    protected float getLineWidth(String line, float scale) {
+        return TextRenderer.getStringWidth(line) * scale;
+    }
+
+    @Override
+    protected void preRender(boolean example) {
+        getLinesFrequent(lines, example);
+    }
+
+    // the superclass constructor measures the HUD before lines is assigned
+    @Override
+    protected float getWidth(float scale, boolean example) {
+        float width = 0;
+        if (lines != null) for (String line : lines) width = Math.max(width, getLineWidth(line, scale));
+        return width;
+    }
+
+    @Override
+    protected float getHeight(float scale, boolean example) {
+        return lines == null || lines.isEmpty() ? 0 : (lines.size() * 12 - 4) * scale;
+    }
+
+    @Override
+    public boolean shouldDrawBackground() {
+        return super.shouldDrawBackground() && !lines.isEmpty();
+    }
+
+    private class TickHandler {
+        @Subscribe
+        @SuppressWarnings("UnusedMethod") // EventManager calls it through reflection
+        private void onTick(TickEvent event) {
+            if (event.stage != Stage.END || (!isEnabled() && !LegacyOneConfig.isEditing())) return;
+            lines.clear();
+            getLines(lines, LegacyOneConfig.isEditing());
+        }
     }
 }
