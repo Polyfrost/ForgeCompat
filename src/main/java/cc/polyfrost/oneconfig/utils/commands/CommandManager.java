@@ -22,6 +22,20 @@ import java.util.Locale;
 public class CommandManager {
     public static final CommandManager INSTANCE = new CommandManager();
 
+    public static void register(Object command) {
+        INSTANCE.registerCommand(command);
+    }
+
+    public void registerCommand(Class<?> command) {
+        try {
+            Constructor<?> constructor = command.getDeclaredConstructor();
+            constructor.setAccessible(true);
+            registerCommand(constructor.newInstance());
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalArgumentException("Failed to create command " + command.getName(), e);
+        }
+    }
+
     public void registerCommand(Object command) {
         Command meta = command.getClass().getAnnotation(Command.class);
         if (meta == null) throw new IllegalArgumentException(command.getClass().getName() + " is not annotated with @Command");
