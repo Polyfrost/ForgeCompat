@@ -1,5 +1,7 @@
 package org.polyfrost.forgecompat
 
+import cc.polyfrost.oneconfig.events.EventManager
+import cc.polyfrost.oneconfig.events.event.InitializationEvent
 import com.google.common.collect.ImmutableMap
 import net.fabricmc.loader.api.FabricLoader
 import net.fabricmc.loader.api.entrypoint.PreLaunchEntrypoint
@@ -168,7 +170,13 @@ object ForgeCompat : PreLaunchEntrypoint {
             if (active) hookModClasses()
             for (name in tweakers) loadTweaker(name, gameDir)
             for (name in plugins) loadPlugin(name, gameDir)
-            for (config in manifestMixinConfigs) addMixinConfig(config)
+            for (config in manifestMixinConfigs) {
+                if (ForgeCompat::class.java.classLoader.getResource(config) != null) {
+                    addMixinConfig(config)
+                } else {
+                    LOGGER.warn("Skipping missing Forge mixin config {}", config)
+                }
+            }
         } catch (e: ReflectiveOperationException) {
             throw IllegalStateException("Failed to load Forge coremod", e)
         }
@@ -508,6 +516,7 @@ object ForgeCompat : PreLaunchEntrypoint {
         fireAll(FMLPostInitializationEvent())
         loaderState = LoaderState.AVAILABLE
         fireAll(FMLLoadCompleteEvent())
+        EventManager.INSTANCE.post(InitializationEvent())
         RavenHooks.modsInitialized()
     }
 

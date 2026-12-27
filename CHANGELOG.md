@@ -14,6 +14,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Fixed Antimations crashing the game when joining a world
+- Fixed HitSpan's config and HUDs not loading
+- Fixed many Forge mods made for OneConfig 0 crashing or losing their config, HUDs, keybinds, or events
+- Fixed HUDs of OneConfig 0 mods not staying in place when the window is resized
+- Fixed Voxyl, and the Chat and Environmental mods by ChromaticForge, being blocked
+- Fixed the game crashing when a Forge mod lists a mixin config that doesn't exist
 - Fixed Forge mods not being told when a player dies in singleplayer
 - Fixed Forge mods not being told when an entity's name tag, or your own player seen from another camera, has finished rendering
 - Fixed Forge mods not being told when magma cubes and ridden horses jump
