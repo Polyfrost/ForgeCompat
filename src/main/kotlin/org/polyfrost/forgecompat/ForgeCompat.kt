@@ -3,6 +3,7 @@ package org.polyfrost.forgecompat
 import cc.polyfrost.oneconfig.events.EventManager
 import cc.polyfrost.oneconfig.events.event.InitializationEvent
 import com.google.common.collect.ImmutableMap
+import com.google.common.eventbus.EventBus
 import net.fabricmc.loader.api.FabricLoader
 import net.fabricmc.loader.api.entrypoint.PreLaunchEntrypoint
 import net.fabricmc.loader.impl.FabricLoaderImpl
@@ -14,12 +15,14 @@ import net.minecraft.launchwrapper.Launch
 import net.minecraftforge.client.ClientCommandHandler
 import net.minecraftforge.common.MinecraftForge
 import net.minecraftforge.fml.client.IModGuiFactory
+import net.minecraftforge.fml.common.LoadController
 import net.minecraftforge.fml.common.Loader
 import net.minecraftforge.fml.common.LoaderState
 import net.minecraftforge.fml.common.Mod
 import net.minecraftforge.fml.common.ModContainer
 import net.minecraftforge.fml.common.SidedProxy
 import net.minecraftforge.fml.common.discovery.ASMDataTable
+import net.minecraftforge.fml.common.event.FMLConstructionEvent
 import net.minecraftforge.fml.common.event.FMLInitializationEvent
 import net.minecraftforge.fml.common.event.FMLInterModComms
 import net.minecraftforge.fml.common.event.FMLLoadCompleteEvent
@@ -108,6 +111,7 @@ object ForgeCompat : PreLaunchEntrypoint {
     private const val MIXIN_TWEAKER = "org.spongepowered.asm.launch.MixinTweaker"
     private val SKIPPED_TWEAKERS = setOf(MIXIN_TWEAKER, "com.seosean.showspawntime.tweaker.FMLLoadingPlugin", EarlyInit.ONECONFIG_V0_TWEAKER)
     private val PLUGIN_JARS = HashMap<String, Path>()
+    private val CONTAINER_CLASSES = LinkedHashSet<String>()
     private val FORGE_CLASSES: MutableSet<String> = ConcurrentHashMap.newKeySet()
 
     // class name -> modid
@@ -263,6 +267,8 @@ object ForgeCompat : PreLaunchEntrypoint {
             val index = plugin.javaClass.getAnnotation(IFMLLoadingPlugin.SortingIndex::class.java)
             val srg = index != null && index.value > 1000
             if (transformers != null) for (transformer in transformers) addTransformer(transformer, srg)
+            val container: String? = plugin.modContainerClass
+            if (container != null) CONTAINER_CLASSES.add(container)
             val setup: String? = plugin.setupClass
             if (setup != null) {
                 val hook = newInstance(setup) as IFMLCallHook
@@ -476,7 +482,15 @@ object ForgeCompat : PreLaunchEntrypoint {
         ClientCommandHandler.instance.register(command)
         MinecraftForge.EVENT_BUS.register(command)
         val mods = LinkedHashMap<String, Any>()
+        for (name in CONTAINER_CLASSES) {
+            try {
+                mods[name] = loadContainer(name) ?: continue
+            } catch (t: Throwable) {
+                LOGGER.error("Failed to construct Forge mod container {}", name, t)
+            }
+        }
         for ((name, modid) in MOD_CLASSES) {
+            if (name in mods) continue
             try {
                 injectProxies(Class.forName(name, false, ForgeCompat::class.java.classLoader))
                 val mod = newInstance(name)
@@ -520,6 +534,17 @@ object ForgeCompat : PreLaunchEntrypoint {
         RavenHooks.modsInitialized()
     }
 
+    // coremods can provide a container instead of a @Mod class, which gets its events from the Guava bus it registers to
+    private fun loadContainer(name: String): EventBus? {
+        val container = newInstance(name) as ModContainer
+        val bus = EventBus { error, context -> LOGGER.error("Forge mod container {} failed on {}", name, context.event.javaClass.simpleName, error) }
+        if (!container.registerBus(bus, LoadController())) return null
+        MODS[container.modId] = container
+        MOD_CLASSES[name] = container.modId
+        bus.post(FMLConstructionEvent())
+        return bus
+    }
+
     fun modsInitialized(): Boolean = modsInitialized
 
     @JvmStatic
@@ -560,6 +585,10 @@ object ForgeCompat : PreLaunchEntrypoint {
     }
 
     private fun fire(mod: Any, event: Any) {
+        if (mod is EventBus) {
+            mod.post(event)
+            return
+        }
         for (method in DECLARED.computeIfAbsent(mod.javaClass) { it.declaredMethods }) {
             val params = method.parameterTypes
             if (method.isAnnotationPresent(Mod.EventHandler::class.java) && params.size == 1 && params[0] == event.javaClass) {
