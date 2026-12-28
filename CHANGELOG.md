@@ -20,6 +20,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fixed HUDs of OneConfig 0 mods not staying in place when the window is resized
 - Fixed Voxyl, and the Chat and Environmental mods by ChromaticForge, being blocked
 - Fixed the game crashing when a Forge mod lists a mixin config that doesn't exist
+- Fixed Forge mods not being told when a player dies in singleplayer
+- Fixed Forge mods not being told when an entity's name tag, or your own player seen from another camera, has finished rendering
+- Fixed Forge mods not being told when magma cubes and ridden horses jump
+- Fixed Forge mod configs saved as UTF-16 being reset to defaults the next time they were loaded
+- Fixed Forge mods made for OneConfig 0 forgetting saved data that isn't shown in their settings menu
 - Fixed Forge mods that bundle an early Hypixel Mod API, such as BetterNickname, failing to start
 - Fixed Forge mods that hook into the server connection breaking replays
 - Fixed chat messages of OneConfig 0 mods showing & color codes as text

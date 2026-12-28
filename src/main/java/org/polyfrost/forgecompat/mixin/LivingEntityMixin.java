@@ -4,6 +4,7 @@ import com.llamalad7.mixinextras.sugar.Local;
 import com.llamalad7.mixinextras.sugar.ref.LocalFloatRef;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.common.ForgeHooks;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.entity.living.LivingAttackEvent;
@@ -33,6 +34,8 @@ public class LivingEntityMixin {
     @Inject(method = "die", at = @At("HEAD"), cancellable = true)
     private void forgecompat$death(DamageSource source, CallbackInfo ci) {
         LivingEntity entity = (LivingEntity) (Object) this;
+        // PlayerEntityMixin already posted it, so that canceling skips the rest of the player's method too
+        if (entity instanceof Player) return;
         if (!Hooks.isSceneWorld(entity.world) && MinecraftForge.EVENT_BUS.post(new LivingDeathEvent(entity, source))) ci.cancel();
     }
 
