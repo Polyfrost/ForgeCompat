@@ -443,10 +443,11 @@ final class Mappings {
         private @Nullable String find(Map<String, String> table, String owner, String member) {
             if (owner.startsWith("[") || owner.startsWith("java/")) return null;
             String key = owner + member;
+            String mapped = table.get(key);
+            if (mapped != null) return mapped;
             String cached = cache.get(key);
             if (cached != null) return cached.isEmpty() ? null : cached;
-            String mapped = table.get(key);
-            ClassInfo ci = mapped == null ? info.apply(owner) : null;
+            ClassInfo ci = info.apply(owner);
             if (ci != null) {
                 if (ci.superName != null) mapped = find(table, ci.superName, member);
                 for (int i = 0; mapped == null && i < ci.interfaces.length; i++) mapped = find(table, ci.interfaces[i], member);
