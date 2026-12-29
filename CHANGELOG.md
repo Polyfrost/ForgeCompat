@@ -26,6 +26,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fixed Forge mods not being told when magma cubes and ridden horses jump
 - Fixed Forge mod configs saved as UTF-16 being reset to defaults the next time they were loaded
 - Fixed Forge mods made for OneConfig 0 forgetting saved data that isn't shown in their settings menu
+- Fixed cached Forge mods from older versions of Forge Compat never being deleted and filling up disk space
 - Fixed Forge coremods without a regular mod class (e.g. Gui Scale Mod) not starting
 - Fixed Forge mods that bundle an early Hypixel Mod API, such as BetterNickname, failing to start
 - Fixed Forge mods that hook into the server connection breaking replays
