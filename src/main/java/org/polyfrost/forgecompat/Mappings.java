@@ -141,7 +141,7 @@ final class Mappings {
         return Objects.requireNonNull(fromSrg);
     }
 
-    // Takes several MB, and most mods never look up SRG names, so this waits for the first lookup.
+    // Takes several MB, and only few mods need to convert runtime names to SRG names or back, so this waits until one does.
     // It must not load classes through Knot, as a thread holding Mixin's lock may be waiting for it.
     private void loadSrgRemappers() {
         Map<String, String> notchToMcp = new HashMap<>();
