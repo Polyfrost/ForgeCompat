@@ -121,7 +121,6 @@ object ForgeCompat : PreLaunchEntrypoint {
     private const val FORGE_FONT_COLOR = "Lnet/minecraft/client/gui/FontRenderer;setColor(FFFF)V"
     private const val FORGE_ITEM_STACK = "<init>(Lnet/minecraft/item/Item;IILnet/minecraft/nbt/NBTTagCompound;)V"
     private val MOD_DESC = Type.getDescriptor(Mod::class.java)
-    private const val KOTLIN_METADATA = "Lkotlin/Metadata;"
     private const val MIXIN = "Lorg/spongepowered/asm/mixin/Mixin;"
     private const val SHADOW = "Lorg/spongepowered/asm/mixin/Shadow;"
     private const val OVERWRITE = "Lorg/spongepowered/asm/mixin/Overwrite;"
@@ -638,10 +637,8 @@ object ForgeCompat : PreLaunchEntrypoint {
     private fun scanMod(reader: ClassReader, source: Path) {
         val className = reader.className.replace('/', '.')
         val visitor = object : ClassVisitor(Opcodes.ASM9) {
-            override fun visitAnnotation(desc: String, visible: Boolean): AnnotationVisitor? {
+            override fun visitAnnotation(desc: String, visible: Boolean): AnnotationVisitor {
                 if (desc == MOD_DESC) return ModVisitor(className, source)
-                // compiler data that every Kotlin class has, which would take up several MB with large mods
-                if (desc == KOTLIN_METADATA) return null
                 val info = HashMap<String, Any>()
                 ASM_DATA.addASMData(Type.getType(desc).className, className, className, info)
                 return object : AnnotationVisitor(Opcodes.ASM9) {
