@@ -1,6 +1,7 @@
 package org.polyfrost.forgecompat
 
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
@@ -34,10 +35,10 @@ class OldCachesTest(@param:TempDir private val gameDir: Path) {
     @Test
     fun `starting a version keeps its cache from being deleted by another one`() {
         val root = gameDir.resolve(".forgecompat").createDirectory()
-        for (name in listOf("1.1.12", "1.1.13")) cache(root, name).age(30)
+        cache(root, "1.1.12").age(30)
 
         deleteOldCaches(root.resolve("1.1.12"))
-        deleteOldCaches(root.resolve("1.1.13"))
+        deleteOldCaches(cache(root, "1.1.13"))
 
         assertTrue(root.resolve("1.1.12/essential/essential.jar").exists())
     }
@@ -75,13 +76,22 @@ class OldCachesTest(@param:TempDir private val gameDir: Path) {
     }
 
     @Test
-    fun `the first start of a version deletes nothing`() {
+    fun `old caches are deleted on the second start of a version`() {
         val old = cache(gameDir, "1.1.12")
         old.age(30)
 
         deleteOldCaches(gameDir.resolve("1.1.13"))
-
         assertTrue(old.exists())
+
+        deleteOldCaches(gameDir.resolve("1.1.13"))
+        assertFalse(old.exists())
+    }
+
+    @Test
+    fun `no cache folder is made without one`() {
+        deleteOldCaches(gameDir.resolve(".forgecompat/1.1.13"))
+
+        assertFalse(gameDir.resolve(".forgecompat").exists())
     }
 
     private fun cache(root: Path, version: String): Path {

@@ -8,6 +8,7 @@ import java.nio.file.attribute.FileTime
 import java.time.Instant
 import java.time.temporal.ChronoUnit
 import kotlin.io.path.ExperimentalPathApi
+import kotlin.io.path.createDirectories
 import kotlin.io.path.deleteRecursively
 import kotlin.io.path.exists
 import kotlin.io.path.getLastModifiedTime
@@ -19,13 +20,17 @@ private val LOGGER = LogManager.getLogger("ForgeCompat")
 private val VERSION = Regex("""\d+\.\d+\.\d+(-(alpha|beta|rc)[.\d]*)?(\+[.\d]+)?""")
 
 internal fun deleteOldCaches(current: Path) {
-    // the first start of a version often follows an update, when a game with the previous one may still be running
-    if (!current.exists()) return
+    if (!current.parent.exists()) return
     val now = Instant.now()
-    // such a game reopens its jars when resources reload
+    // another version may be running from the same game folder, and it reopens its jars when resources reload
     // shortcut: a game left running for over a week can lose its cache, use file locks if that ever happens
     val unusedSince = FileTime.from(now.minus(7, ChronoUnit.DAYS))
     try {
+        // the first start of a version often follows an update, when a game with the previous one may still be running
+        if (!current.exists()) {
+            current.createDirectories()
+            return
+        }
         current.setLastModifiedTime(FileTime.from(now))
         for (file in current.parent.toFile().listFiles().orEmpty()) {
             val dir = file.toPath()
