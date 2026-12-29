@@ -159,6 +159,7 @@ object ForgeCompat : PreLaunchEntrypoint {
         val tweakers = ArrayList<String>()
         val manifestMixinConfigs = ArrayList<String>()
         val plugins = ArrayList<String>()
+        deleteOldCaches(outDir)
         try {
             loadForgeMods(tweakers, plugins, manifestMixinConfigs)
         } catch (e: IOException) {
