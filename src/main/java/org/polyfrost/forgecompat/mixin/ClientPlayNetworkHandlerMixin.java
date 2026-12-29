@@ -1,5 +1,6 @@
 package org.polyfrost.forgecompat.mixin;
 
+import io.netty.channel.embedded.EmbeddedChannel;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.network.Connection;
@@ -16,6 +17,7 @@ import org.polyfrost.lint.annotations.AllowInjector;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -28,6 +30,9 @@ public class ClientPlayNetworkHandlerMixin {
     @Shadow
     @Final
     private Connection connection;
+
+    @Unique
+    private boolean forgecompat$postedConnect;
 
     @AllowInjector.CancellableInject(reason = "Must run after the packet thread check and stop vanilla showing the message")
     @Inject(method = "handleChatMessage", at = @At(value = "INVOKE", target = "Lnet/minecraft/network/PacketUtils;ensureOnSameThread(Lnet/minecraft/network/protocol/Packet;Lnet/minecraft/network/handler/PacketHandler;Lnet/minecraft/util/thread/BlockableEventLoop;)V", shift = At.Shift.AFTER), cancellable = true)
@@ -51,7 +56,8 @@ public class ClientPlayNetworkHandlerMixin {
 
     @Inject(method = "handleLogin", at = @At("HEAD"))
     private void forgecompat$connected(LoginS2CPacket packet, CallbackInfo ci) {
-        if (!minecraft.isSameThread()) return;
+        if (!minecraft.isSameThread() || forgecompat$postedConnect || connection.channel instanceof EmbeddedChannel) return;
+        forgecompat$postedConnect = true;
         MinecraftForge.EVENT_BUS.post(new FMLNetworkEvent.ClientConnectedToServerEvent(connection, "VANILLA"));
     }
 

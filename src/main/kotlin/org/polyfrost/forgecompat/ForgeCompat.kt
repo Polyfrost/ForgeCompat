@@ -721,6 +721,7 @@ object ForgeCompat : PreLaunchEntrypoint {
     internal fun remapJar(entries: MutableMap<String, ByteArray>, source: Path, out: Path, mtime: FileTime) {
         val mappings = mappings()
         entries.keys.removeIf(::isDropped)
+        BundledHypixelApi.relocate(entries, source.fileName.toString())
         mappings.modClasses.clear()
         mappings.mixinTargets.clear()
         mappings.capturedFields.clear()
