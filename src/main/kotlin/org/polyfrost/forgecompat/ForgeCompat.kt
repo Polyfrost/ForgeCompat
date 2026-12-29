@@ -267,8 +267,6 @@ object ForgeCompat : PreLaunchEntrypoint {
             val index = plugin.javaClass.getAnnotation(IFMLLoadingPlugin.SortingIndex::class.java)
             val srg = index != null && index.value > 1000
             if (transformers != null) for (transformer in transformers) addTransformer(transformer, srg)
-            val container: String? = plugin.modContainerClass
-            if (container != null) CONTAINER_CLASSES.add(container)
             val setup: String? = plugin.setupClass
             if (setup != null) {
                 val hook = newInstance(setup) as IFMLCallHook
@@ -277,6 +275,8 @@ object ForgeCompat : PreLaunchEntrypoint {
                 hook.injectData(data)
                 hook.call()
             }
+            val container: String? = plugin.modContainerClass
+            if (container != null) CONTAINER_CLASSES.add(container)
         } catch (e: Exception) {
             LOGGER.error("Skipping Forge coremod {} from {}: it failed to load", name, PLUGIN_JARS[name]?.fileName, unwrap(e))
         } catch (e: LinkageError) {
@@ -486,11 +486,21 @@ object ForgeCompat : PreLaunchEntrypoint {
             try {
                 mods[name] = loadContainer(name) ?: continue
             } catch (t: Throwable) {
+                LOGGER.error("Failed to load Forge mod container {}", name, t)
+            }
+        }
+        // mods can check for each other here, so every container has to be registered first
+        mods.entries.removeIf { (name, mod) ->
+            try {
+                fire(mod, FMLConstructionEvent())
+                false
+            } catch (t: Throwable) {
                 LOGGER.error("Failed to construct Forge mod container {}", name, t)
+                true
             }
         }
         for ((name, modid) in MOD_CLASSES) {
-            if (name in mods) continue
+            if (name in CONTAINER_CLASSES) continue
             try {
                 injectProxies(Class.forName(name, false, ForgeCompat::class.java.classLoader))
                 val mod = newInstance(name)
@@ -541,7 +551,6 @@ object ForgeCompat : PreLaunchEntrypoint {
         if (!container.registerBus(bus, LoadController())) return null
         MODS[container.modId] = container
         MOD_CLASSES[name] = container.modId
-        bus.post(FMLConstructionEvent())
         return bus
     }
 
