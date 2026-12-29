@@ -19,6 +19,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
@@ -57,7 +58,8 @@ final class Mappings {
 
     final Remapper toInt;
     final Remapper toNotch;
-    private @Nullable SrgRemappers srgRemappers;
+    private @Nullable Remapper toSrg;
+    private @Nullable Remapper fromSrg;
 
     static synchronized Mappings get() {
         if (instance == null) {
@@ -129,20 +131,19 @@ final class Mappings {
         toNotch = new HierarchyRemapper(intToNotch, intMethods, intFields, this::intInfo, false);
     }
 
-    record SrgRemappers(Remapper to, Remapper from) {
+    synchronized Remapper toSrg() {
+        if (toSrg == null) loadSrgRemappers();
+        return Objects.requireNonNull(toSrg);
     }
 
-    // several MB that only some coremods need, so not loaded before one does
-    synchronized SrgRemappers srg() {
-        SrgRemappers loaded = srgRemappers;
-        if (loaded == null) {
-            loaded = loadSrgRemappers();
-            srgRemappers = loaded;
-        }
-        return loaded;
+    synchronized Remapper fromSrg() {
+        if (fromSrg == null) loadSrgRemappers();
+        return Objects.requireNonNull(fromSrg);
     }
 
-    private SrgRemappers loadSrgRemappers() {
+    // Takes several MB, and most mods never look up SRG names, so this waits for the first lookup.
+    // It must not load classes through Knot, as a thread holding Mixin's lock may be waiting for it.
+    private void loadSrgRemappers() {
         Map<String, String> notchToMcp = new HashMap<>();
         notchToInt.forEach((notch, runtime) -> notchToMcp.put(notch, intToMcp.get(runtime)));
         SimpleRemapper runtimeDescs = new SimpleRemapper(Opcodes.ASM9, notchToInt);
@@ -166,10 +167,8 @@ final class Mappings {
         } catch (IOException e) {
             throw new RuntimeException("Failed to load SRG names", e);
         }
-        return new SrgRemappers(
-                new HierarchyRemapper(intToMcp, toSrgMethods, toSrgFields, this::intInfo, false),
-                new HierarchyRemapper(mcpToInt, fromSrgMethods, fromSrgFields, this::mcpInfo, false)
-        );
+        toSrg = new HierarchyRemapper(intToMcp, toSrgMethods, toSrgFields, this::intInfo, false);
+        fromSrg = new HierarchyRemapper(mcpToInt, fromSrgMethods, fromSrgFields, this::mcpInfo, false);
     }
 
     @Nullable
@@ -189,13 +188,13 @@ final class Mappings {
 
     @Nullable
     String srgMethod(String owner, String name, String desc) {
-        HierarchyRemapper srg = (HierarchyRemapper) srg().to;
+        HierarchyRemapper srg = (HierarchyRemapper) toSrg();
         return srg.find(srg.methods, owner, "/" + name + desc);
     }
 
     @Nullable
     String srgField(String owner, String name, String desc) {
-        HierarchyRemapper srg = (HierarchyRemapper) srg().to;
+        HierarchyRemapper srg = (HierarchyRemapper) toSrg();
         return srg.find(srg.fields, owner, "/" + name + desc);
     }
 
