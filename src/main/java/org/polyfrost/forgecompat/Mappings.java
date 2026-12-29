@@ -19,6 +19,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
@@ -57,14 +58,14 @@ final class Mappings {
 
     final Remapper toInt;
     final Remapper toNotch;
-    final Remapper toSrg;
-    final Remapper fromSrg;
+    private @Nullable Remapper toSrg;
+    private @Nullable Remapper fromSrg;
 
     static synchronized Mappings get() {
         if (instance == null) {
             long start = System.nanoTime();
-            try (InputStream in = Mappings.class.getResourceAsStream("/forgecompat_mappings.gz")) {
-                instance = new Mappings(in);
+            try {
+                instance = new Mappings();
             } catch (IOException e) {
                 throw new RuntimeException("Failed to load ForgeCompat mappings", e);
             }
@@ -73,13 +74,17 @@ final class Mappings {
         return instance;
     }
 
-    Mappings(InputStream in) throws IOException {
+    private static BufferedReader open(String resource) throws IOException {
+        return new BufferedReader(new InputStreamReader(new GZIPInputStream(Mappings.class.getResourceAsStream(resource)), StandardCharsets.UTF_8));
+    }
+
+    private Mappings() throws IOException {
         MappingResolver resolver = FabricLoader.getInstance().getMappingResolver();
         boolean identity = resolver.getCurrentRuntimeNamespace().equals("intermediary");
         Map<String, String> notchToIntermediary = new HashMap<>();
         Map<String, String> notchToMcp = new HashMap<>();
         List<String[]> members = new ArrayList<>();
-        try (BufferedReader reader = new BufferedReader(new InputStreamReader(new GZIPInputStream(in), StandardCharsets.UTF_8))) {
+        try (BufferedReader reader = open("/forgecompat_mappings.gz")) {
             String line;
             while ((line = reader.readLine()) != null) {
                 String[] p = line.split("\t");
@@ -98,24 +103,14 @@ final class Mappings {
         }
         SimpleRemapper intermediaryDescs = new SimpleRemapper(Opcodes.ASM9, notchToIntermediary);
         SimpleRemapper runtimeDescs = new SimpleRemapper(Opcodes.ASM9, notchToInt);
-        SimpleRemapper mcpDescs = new SimpleRemapper(Opcodes.ASM9, notchToMcp);
-        Map<String, String> toSrgMethods = new HashMap<>();
-        Map<String, String> toSrgFields = new HashMap<>();
-        Map<String, String> fromSrgMethods = new HashMap<>();
-        Map<String, String> fromSrgFields = new HashMap<>();
         for (String[] p : members) {
             String owner = notchToIntermediary.getOrDefault(p[1], p[1]).replace('/', '.');
             String intOwner = notchToInt.getOrDefault(p[1], p[1]);
-            String mcpOwner = notchToMcp.getOrDefault(p[1], p[1]);
             if (p[0].equals("M")) {
                 String name = identity ? p[4] : resolver.mapMethodName("intermediary", owner, p[4], intermediaryDescs.mapMethodDesc(p[3]));
                 String runtimeDesc = runtimeDescs.mapMethodDesc(p[3]);
                 notchMethods.put(p[1] + "/" + p[2] + p[3], name);
                 intMethods.put(intOwner + "/" + name + runtimeDesc, p[2]);
-                if (!p[5].equals("-")) {
-                    toSrgMethods.put(intOwner + "/" + name + runtimeDesc, p[5]);
-                    fromSrgMethods.put(mcpOwner + "/" + p[5] + mcpDescs.mapMethodDesc(p[3]), name);
-                }
                 if (p[5].startsWith("func_")) {
                     srgToInt.put(p[5], name);
                     runtimeToSrgMethod.put(name, p[5]);
@@ -128,16 +123,50 @@ final class Mappings {
                 notchFieldDescs.putIfAbsent(p[1] + "/" + p[2], p[3]);
                 intFields.put(intOwner + "/" + name + runtimeDescs.mapDesc(p[3]), p[2]);
                 fieldDescs.put(intOwner + "/" + name, runtimeDescs.mapDesc(p[3]));
-                if (!p[5].equals("-")) {
-                    toSrgFields.put(intOwner + "/" + name + runtimeDescs.mapDesc(p[3]), p[5]);
-                    fromSrgFields.put(mcpOwner + "/" + p[5] + mcpDescs.mapDesc(p[3]), name);
-                }
                 if (p[5].startsWith("field_")) srgToInt.put(p[5], name);
                 else if (!p[5].equals("-")) mcpFields.put(notchToMcp.getOrDefault(p[1], p[1]) + "/" + p[5], name);
             }
         }
         toInt = new HierarchyRemapper(notchToInt, notchMethods, notchFields, this::notchInfo, true);
         toNotch = new HierarchyRemapper(intToNotch, intMethods, intFields, this::intInfo, false);
+    }
+
+    synchronized Remapper toSrg() {
+        if (toSrg == null) loadSrgRemappers();
+        return Objects.requireNonNull(toSrg);
+    }
+
+    synchronized Remapper fromSrg() {
+        if (fromSrg == null) loadSrgRemappers();
+        return Objects.requireNonNull(fromSrg);
+    }
+
+    // Takes several MB, and only few mods need to convert runtime names to SRG names or back, so this waits until one does.
+    // It must not load classes through Knot, as a thread holding Mixin's lock may be waiting for it.
+    private void loadSrgRemappers() {
+        Map<String, String> notchToMcp = new HashMap<>();
+        notchToInt.forEach((notch, runtime) -> notchToMcp.put(notch, intToMcp.get(runtime)));
+        SimpleRemapper runtimeDescs = new SimpleRemapper(Opcodes.ASM9, notchToInt);
+        SimpleRemapper mcpDescs = new SimpleRemapper(Opcodes.ASM9, notchToMcp);
+        Map<String, String> toSrgMethods = new HashMap<>();
+        Map<String, String> toSrgFields = new HashMap<>();
+        Map<String, String> fromSrgMethods = new HashMap<>();
+        Map<String, String> fromSrgFields = new HashMap<>();
+        try (BufferedReader reader = open("/forgecompat_mappings.gz")) {
+            String line;
+            while ((line = reader.readLine()) != null) {
+                String[] p = line.split("\t", -1);
+                if (p[0].equals("C") || p[5].equals("-")) continue;
+                boolean method = p[0].equals("M");
+                String name = (method ? notchMethods : notchFields).get(p[1] + "/" + p[2] + p[3]);
+                String runtimeDesc = method ? runtimeDescs.mapMethodDesc(p[3]) : runtimeDescs.mapDesc(p[3]);
+                String mcpDesc = method ? mcpDescs.mapMethodDesc(p[3]) : mcpDescs.mapDesc(p[3]);
+                (method ? toSrgMethods : toSrgFields).put(notchToInt.getOrDefault(p[1], p[1]) + "/" + name + runtimeDesc, p[5]);
+                (method ? fromSrgMethods : fromSrgFields).put(notchToMcp.getOrDefault(p[1], p[1]) + "/" + p[5] + mcpDesc, name);
+            }
+        } catch (IOException e) {
+            throw new RuntimeException("Failed to load SRG names", e);
+        }
         toSrg = new HierarchyRemapper(intToMcp, toSrgMethods, toSrgFields, this::intInfo, false);
         fromSrg = new HierarchyRemapper(mcpToInt, fromSrgMethods, fromSrgFields, this::mcpInfo, false);
     }
@@ -159,13 +188,13 @@ final class Mappings {
 
     @Nullable
     String srgMethod(String owner, String name, String desc) {
-        HierarchyRemapper srg = (HierarchyRemapper) toSrg;
+        HierarchyRemapper srg = (HierarchyRemapper) toSrg();
         return srg.find(srg.methods, owner, "/" + name + desc);
     }
 
     @Nullable
     String srgField(String owner, String name, String desc) {
-        HierarchyRemapper srg = (HierarchyRemapper) toSrg;
+        HierarchyRemapper srg = (HierarchyRemapper) toSrg();
         return srg.find(srg.fields, owner, "/" + name + desc);
     }
 
@@ -305,7 +334,7 @@ final class Mappings {
     private synchronized List<String> mcpToSrg(String mcp) {
         if (mcpToSrg == null) {
             mcpToSrg = new HashMap<>();
-            try (BufferedReader reader = new BufferedReader(new InputStreamReader(new GZIPInputStream(Mappings.class.getResourceAsStream("/forgecompat_mcp.gz")), StandardCharsets.UTF_8))) {
+            try (BufferedReader reader = open("/forgecompat_mcp.gz")) {
                 String line;
                 while ((line = reader.readLine()) != null) {
                     int tab = line.indexOf('\t');
@@ -413,10 +442,11 @@ final class Mappings {
         private @Nullable String find(Map<String, String> table, String owner, String member) {
             if (owner.startsWith("[") || owner.startsWith("java/")) return null;
             String key = owner + member;
+            String mapped = table.get(key);
+            if (mapped != null) return mapped;
             String cached = cache.get(key);
             if (cached != null) return cached.isEmpty() ? null : cached;
-            String mapped = table.get(key);
-            ClassInfo ci = mapped == null ? info.apply(owner) : null;
+            ClassInfo ci = info.apply(owner);
             if (ci != null) {
                 if (ci.superName != null) mapped = find(table, ci.superName, member);
                 for (int i = 0; mapped == null && i < ci.interfaces.length; i++) mapped = find(table, ci.interfaces[i], member);

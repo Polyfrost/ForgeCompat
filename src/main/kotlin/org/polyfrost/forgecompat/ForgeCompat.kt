@@ -3,6 +3,7 @@ package org.polyfrost.forgecompat
 import cc.polyfrost.oneconfig.events.EventManager
 import cc.polyfrost.oneconfig.events.event.InitializationEvent
 import com.google.common.collect.ImmutableMap
+import com.google.common.eventbus.EventBus
 import net.fabricmc.loader.api.FabricLoader
 import net.fabricmc.loader.api.entrypoint.PreLaunchEntrypoint
 import net.fabricmc.loader.impl.FabricLoaderImpl
@@ -14,12 +15,14 @@ import net.minecraft.launchwrapper.Launch
 import net.minecraftforge.client.ClientCommandHandler
 import net.minecraftforge.common.MinecraftForge
 import net.minecraftforge.fml.client.IModGuiFactory
+import net.minecraftforge.fml.common.LoadController
 import net.minecraftforge.fml.common.Loader
 import net.minecraftforge.fml.common.LoaderState
 import net.minecraftforge.fml.common.Mod
 import net.minecraftforge.fml.common.ModContainer
 import net.minecraftforge.fml.common.SidedProxy
 import net.minecraftforge.fml.common.discovery.ASMDataTable
+import net.minecraftforge.fml.common.event.FMLConstructionEvent
 import net.minecraftforge.fml.common.event.FMLInitializationEvent
 import net.minecraftforge.fml.common.event.FMLInterModComms
 import net.minecraftforge.fml.common.event.FMLLoadCompleteEvent
@@ -108,6 +111,7 @@ object ForgeCompat : PreLaunchEntrypoint {
     private const val MIXIN_TWEAKER = "org.spongepowered.asm.launch.MixinTweaker"
     private val SKIPPED_TWEAKERS = setOf(MIXIN_TWEAKER, "com.seosean.showspawntime.tweaker.FMLLoadingPlugin", EarlyInit.ONECONFIG_V0_TWEAKER)
     private val PLUGIN_JARS = HashMap<String, Path>()
+    private val CONTAINER_CLASSES = LinkedHashSet<String>()
     private val FORGE_CLASSES: MutableSet<String> = ConcurrentHashMap.newKeySet()
 
     // class name -> modid
@@ -272,6 +276,8 @@ object ForgeCompat : PreLaunchEntrypoint {
                 hook.injectData(data)
                 hook.call()
             }
+            val container: String? = plugin.modContainerClass
+            if (container != null) CONTAINER_CLASSES.add(container)
         } catch (e: Exception) {
             LOGGER.error("Skipping Forge coremod {} from {}: it failed to load", name, PLUGIN_JARS[name]?.fileName, unwrap(e))
         } catch (e: LinkageError) {
@@ -432,9 +438,9 @@ object ForgeCompat : PreLaunchEntrypoint {
             if ((transformer in SRG_TRANSFORMERS) != srg) {
                 srg = !srg
                 bytes = if (srg) {
-                    remap(remap(bytes, mappings.toInt, false, false), mappings.toSrg, false, false)
+                    remap(remap(bytes, mappings.toInt, false, false), mappings.toSrg(), false, false)
                 } else {
-                    remap(remap(bytes, mappings.fromSrg, false, false), mappings.toNotch, false, false)
+                    remap(remap(bytes, mappings.fromSrg(), false, false), mappings.toNotch, false, false)
                 }
             }
             try {
@@ -446,7 +452,7 @@ object ForgeCompat : PreLaunchEntrypoint {
             }
         }
         if (!changed && notch != MINECRAFT) return null
-        return remap(bytes, if (srg) mappings.fromSrg else mappings.toInt, false, false)
+        return remap(bytes, if (srg) mappings.fromSrg() else mappings.toInt, false, false)
     }
 
     private fun addInitHook(bytes: ByteArray): ByteArray {
@@ -477,7 +483,25 @@ object ForgeCompat : PreLaunchEntrypoint {
         ClientCommandHandler.instance.register(command)
         MinecraftForge.EVENT_BUS.register(command)
         val mods = LinkedHashMap<String, Any>()
+        for (name in CONTAINER_CLASSES) {
+            try {
+                mods[name] = loadContainer(name) ?: continue
+            } catch (t: Throwable) {
+                LOGGER.error("Failed to load Forge mod container {}", name, t)
+            }
+        }
+        // mods can check for each other here, so every container has to be registered first
+        mods.entries.removeIf { (name, mod) ->
+            try {
+                fire(mod, FMLConstructionEvent())
+                false
+            } catch (t: Throwable) {
+                LOGGER.error("Failed to construct Forge mod container {}", name, t)
+                true
+            }
+        }
         for ((name, modid) in MOD_CLASSES) {
+            if (name in CONTAINER_CLASSES) continue
             try {
                 injectProxies(Class.forName(name, false, ForgeCompat::class.java.classLoader))
                 val mod = newInstance(name)
@@ -521,6 +545,16 @@ object ForgeCompat : PreLaunchEntrypoint {
         RavenHooks.modsInitialized()
     }
 
+    // coremods can provide a container instead of a @Mod class, which gets its events from the Guava bus it registers to
+    private fun loadContainer(name: String): EventBus? {
+        val container = newInstance(name) as ModContainer
+        val bus = EventBus { error, context -> LOGGER.error("Forge mod container {} failed on {}", name, context.event.javaClass.simpleName, error) }
+        if (!container.registerBus(bus, LoadController())) return null
+        MODS[container.modId] = container
+        MOD_CLASSES[name] = container.modId
+        return bus
+    }
+
     fun modsInitialized(): Boolean = modsInitialized
 
     @JvmStatic
@@ -561,6 +595,10 @@ object ForgeCompat : PreLaunchEntrypoint {
     }
 
     private fun fire(mod: Any, event: Any) {
+        if (mod is EventBus) {
+            mod.post(event)
+            return
+        }
         for (method in DECLARED.computeIfAbsent(mod.javaClass) { it.declaredMethods }) {
             val params = method.parameterTypes
             if (method.isAnnotationPresent(Mod.EventHandler::class.java) && params.size == 1 && params[0] == event.javaClass) {
@@ -722,6 +760,7 @@ object ForgeCompat : PreLaunchEntrypoint {
     internal fun remapJar(entries: MutableMap<String, ByteArray>, source: Path, out: Path, mtime: FileTime) {
         val mappings = mappings()
         entries.keys.removeIf(::isDropped)
+        BundledHypixelApi.relocate(entries, source.fileName.toString())
         mappings.modClasses.clear()
         mappings.mixinTargets.clear()
         mappings.capturedFields.clear()

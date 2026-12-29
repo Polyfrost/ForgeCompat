@@ -114,7 +114,7 @@ object Hooks {
     @JvmStatic
     fun obfClass(mcp: String): String {
         val m = ForgeCompat.mappings()
-        val runtime = m.fromSrg.map(mcp) ?: return mapNested(mcp, ::obfClass)
+        val runtime = m.mcpToRuntime(mcp) ?: return mapNested(mcp, ::obfClass)
         return m.intToNotch[runtime] ?: mcp
     }
 

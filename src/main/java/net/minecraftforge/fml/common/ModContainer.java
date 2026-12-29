@@ -1,6 +1,6 @@
 package net.minecraftforge.fml.common;
 
-import net.minecraftforge.fml.common.eventhandler.EventBus;
+import com.google.common.eventbus.EventBus;
 import net.minecraftforge.fml.common.versioning.ArtifactVersion;
 import net.minecraftforge.fml.common.versioning.DefaultArtifactVersion;
 import net.minecraftforge.fml.common.versioning.VersionParser;
