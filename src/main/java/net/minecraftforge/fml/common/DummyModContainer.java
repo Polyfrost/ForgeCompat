@@ -34,7 +34,7 @@ public class DummyModContainer implements ModContainer {
 
     @Override
     public File getSource() {
-        return null;
+        return new File("");
     }
 
     @Override

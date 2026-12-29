@@ -29,7 +29,7 @@ public class FMLPreInitializationEvent extends FMLStateEvent {
 
     public ModMetadata getModMetadata() {
         ModContainer mod = ForgeCompat.MODS.get(modid);
-        return new ModMetadata(modid, mod == null ? modid : mod.getName(), mod == null ? "" : mod.getVersion());
+        return mod == null ? new ModMetadata(modid, modid, "") : mod.getMetadata();
     }
 
     public File getSourceFile() {
