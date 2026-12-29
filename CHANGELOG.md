@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Fabric Language Kotlin is now required
 - Stopped logging warnings about mods that aren't installed
+- Reduced memory usage with Forge mods installed
 
 ### Fixed
 
