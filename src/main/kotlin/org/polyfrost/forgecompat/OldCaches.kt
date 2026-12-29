@@ -12,22 +12,23 @@ import kotlin.io.path.deleteRecursively
 import kotlin.io.path.exists
 import kotlin.io.path.getLastModifiedTime
 import kotlin.io.path.isDirectory
-import kotlin.io.path.listDirectoryEntries
 import kotlin.io.path.name
 import kotlin.io.path.setLastModifiedTime
 
 private val LOGGER = LogManager.getLogger("ForgeCompat")
-private val VERSION = Regex("""\d+\.\d+\.\d+([-+].+)?""")
+private val VERSION = Regex("""\d+\.\d+\.\d+(-(alpha|beta|rc)[.\d]*)?(\+[.\d]+)?""")
 
 internal fun deleteOldCaches(current: Path) {
+    // the first start of a version often follows an update, when a game with the previous one may still be running
+    if (!current.exists()) return
     val now = Instant.now()
-    // another version may be running from the same game folder, and it reopens its jars when resources reload
+    // such a game reopens its jars when resources reload
     // shortcut: a game left running for over a week can lose its cache, use file locks if that ever happens
     val unusedSince = FileTime.from(now.minus(7, ChronoUnit.DAYS))
     try {
-        if (current.exists()) current.setLastModifiedTime(FileTime.from(now))
-        if (!current.parent.exists()) return
-        for (dir in current.parent.listDirectoryEntries()) {
+        current.setLastModifiedTime(FileTime.from(now))
+        for (file in current.parent.toFile().listFiles().orEmpty()) {
+            val dir = file.toPath()
             if (dir == current || !VERSION.matches(dir.name) || !dir.isDirectory(LinkOption.NOFOLLOW_LINKS)) continue
             if (dir.getLastModifiedTime() < unusedSince) delete(dir)
         }

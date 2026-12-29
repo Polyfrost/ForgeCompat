@@ -21,14 +21,14 @@ class OldCachesTest(@param:TempDir private val gameDir: Path) {
     @Test
     fun `only unused caches of other versions are deleted`() {
         val root = gameDir.resolve(".forgecompat").createDirectory()
-        for (name in listOf("1.1.11", "1.1.12+1.8.9", "1.1.13", "backup")) cache(root, name).age(30)
+        for (name in listOf("1.1.11", "1.1.12+1.8.9", "1.1.13-beta.1", "1.1.13", "1.1.11-backup")) cache(root, name).age(30)
         cache(root, "1.1.10").age(1)
         root.resolve("1.0.0").writeText("a file")
         root.resolve("1.0.0").age(30)
 
         deleteOldCaches(root.resolve("1.1.13"))
 
-        assertEquals(setOf("1.1.13", "1.1.10", "backup", "1.0.0"), root.listDirectoryEntries().map { it.name }.toSet())
+        assertEquals(setOf("1.1.13", "1.1.10", "1.1.11-backup", "1.0.0"), root.listDirectoryEntries().map { it.name }.toSet())
     }
 
     @Test
@@ -37,7 +37,6 @@ class OldCachesTest(@param:TempDir private val gameDir: Path) {
         for (name in listOf("1.1.12", "1.1.13")) cache(root, name).age(30)
 
         deleteOldCaches(root.resolve("1.1.12"))
-        cache(root, "1.1.13")
         deleteOldCaches(root.resolve("1.1.13"))
 
         assertTrue(root.resolve("1.1.12/essential/essential.jar").exists())
@@ -52,9 +51,9 @@ class OldCachesTest(@param:TempDir private val gameDir: Path) {
         root.resolve("1.1.10").createSymbolicLinkPointingTo(outside)
         outside.age(30)
 
-        deleteOldCaches(root.resolve("1.1.13"))
+        deleteOldCaches(cache(root, "1.1.13"))
 
-        assertEquals(listOf("1.1.10"), root.listDirectoryEntries().map { it.name })
+        assertEquals(setOf("1.1.10", "1.1.13"), root.listDirectoryEntries().map { it.name }.toSet())
         assertTrue(outside.resolve("essential/essential.jar").exists())
     }
 
@@ -67,16 +66,23 @@ class OldCachesTest(@param:TempDir private val gameDir: Path) {
         locked.forEach { it.toFile().setWritable(false) }
 
         try {
-            deleteOldCaches(root.resolve("1.1.13"))
+            deleteOldCaches(cache(root, "1.1.13"))
         } finally {
             locked.forEach { it.toFile().setWritable(true) }
         }
 
-        assertEquals(setOf("1.1.10", "1.1.12"), root.listDirectoryEntries().map { it.name }.toSet())
+        assertEquals(setOf("1.1.10", "1.1.12", "1.1.13"), root.listDirectoryEntries().map { it.name }.toSet())
     }
 
     @Test
-    fun `a missing cache folder is fine`() = deleteOldCaches(gameDir.resolve(".forgecompat/1.1.13"))
+    fun `the first start of a version deletes nothing`() {
+        val old = cache(gameDir, "1.1.12")
+        old.age(30)
+
+        deleteOldCaches(gameDir.resolve("1.1.13"))
+
+        assertTrue(old.exists())
+    }
 
     private fun cache(root: Path, version: String): Path {
         val dir = root.resolve(version)
