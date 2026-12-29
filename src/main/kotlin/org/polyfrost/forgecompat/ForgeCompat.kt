@@ -437,9 +437,9 @@ object ForgeCompat : PreLaunchEntrypoint {
             if ((transformer in SRG_TRANSFORMERS) != srg) {
                 srg = !srg
                 bytes = if (srg) {
-                    remap(remap(bytes, mappings.toInt, false, false), mappings.toSrg, false, false)
+                    remap(remap(bytes, mappings.toInt, false, false), mappings.toSrg(), false, false)
                 } else {
-                    remap(remap(bytes, mappings.fromSrg, false, false), mappings.toNotch, false, false)
+                    remap(remap(bytes, mappings.fromSrg(), false, false), mappings.toNotch, false, false)
                 }
             }
             try {
@@ -451,7 +451,7 @@ object ForgeCompat : PreLaunchEntrypoint {
             }
         }
         if (!changed && notch != MINECRAFT) return null
-        return remap(bytes, if (srg) mappings.fromSrg else mappings.toInt, false, false)
+        return remap(bytes, if (srg) mappings.fromSrg() else mappings.toInt, false, false)
     }
 
     private fun addInitHook(bytes: ByteArray): ByteArray {
