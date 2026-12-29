@@ -2,19 +2,20 @@ package org.polyfrost.forgecompat
 
 import org.apache.logging.log4j.LogManager
 import java.io.IOException
+import java.nio.file.FileVisitResult
 import java.nio.file.LinkOption
 import java.nio.file.Path
 import java.nio.file.attribute.FileTime
 import java.time.Instant
 import java.time.temporal.ChronoUnit
-import kotlin.io.path.ExperimentalPathApi
 import kotlin.io.path.createDirectories
-import kotlin.io.path.deleteRecursively
+import kotlin.io.path.deleteExisting
 import kotlin.io.path.exists
 import kotlin.io.path.getLastModifiedTime
 import kotlin.io.path.isDirectory
 import kotlin.io.path.name
 import kotlin.io.path.setLastModifiedTime
+import kotlin.io.path.visitFileTree
 
 private val LOGGER = LogManager.getLogger("ForgeCompat")
 private val VERSION = Regex("""\d+\.\d+\.\d+(-(alpha|beta|rc)[.\d]*)?(\+[.\d]+)?""")
@@ -42,11 +43,21 @@ internal fun deleteOldCaches(current: Path) {
     }
 }
 
-@OptIn(ExperimentalPathApi::class) // unchanged since Kotlin 1.8, and the stable File version follows symbolic links
 private fun delete(dir: Path) {
+    LOGGER.info("Deleting the unused cache of version {}", dir.name)
     try {
-        dir.deleteRecursively()
-        LOGGER.info("Deleted the unused cache of version {}", dir.name)
+        dir.visitFileTree {
+            // Windows junctions count as directories, so they would be followed
+            onPreVisitDirectory { _, attributes -> if (attributes.isOther) FileVisitResult.SKIP_SUBTREE else FileVisitResult.CONTINUE }
+            onVisitFile { file, _ ->
+                file.deleteExisting()
+                FileVisitResult.CONTINUE
+            }
+            onPostVisitDirectory { directory, _ ->
+                directory.deleteExisting()
+                FileVisitResult.CONTINUE
+            }
+        }
     } catch (e: IOException) {
         LOGGER.warn("Failed to delete the unused cache of version {}", dir.name, e)
     }
