@@ -50,6 +50,10 @@ public class PlayerEntityMixin {
     @Unique
     private static final float DEFAULT_EYE_HEIGHT = 1.62F;
 
+    @AllowInjector.MixinMemberPrefix(reason = "Forge API member: Forge mods call it by this name")
+    @SuppressWarnings("this-escape") // Forge initializes it this way so subclasses can override the default
+    public float eyeHeight = getDefaultEyeHeight();
+
     @Unique
     private final Collection<Component> forgecompat$prefixes = new ArrayList<>();
 
@@ -61,10 +65,6 @@ public class PlayerEntityMixin {
 
     @Unique
     private String forgecompat$displayName = "";
-
-    @AllowInjector.MixinMemberPrefix(reason = "Forge API member: Forge mods call it by this name")
-    @SuppressWarnings("this-escape") // Forge initializes it this way so subclasses can override the default
-    public float eyeHeight = getDefaultEyeHeight();
 
     @AllowInjector.MixinMemberPrefix(reason = "Forge API member: Forge mods call it by this name")
     public String getDisplayNameString() {
