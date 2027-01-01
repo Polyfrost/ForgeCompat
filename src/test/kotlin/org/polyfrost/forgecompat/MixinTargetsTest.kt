@@ -12,6 +12,7 @@ class MixinTargetsTest {
         assertEquals("f_28396371:L$PLAYER;", map("field_71439_g:Lnet/minecraft/client/entity/EntityPlayerSP;"))
         assertEquals("m_77852500*(L$BLOCK_POS;)V", map("func_180495_p*(Lnet/minecraft/util/BlockPos;)V"))
         assertEquals("m_63866511*", map("func_175068_a*"))
+        assertEquals("m_63866511{1,2}(IFJ)V", map(" func_175068_a{1, 2} (IFJ)V "))
     }
 
     @Test

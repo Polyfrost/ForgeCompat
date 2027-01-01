@@ -123,6 +123,7 @@ object ForgeCompat : PreLaunchEntrypoint {
     private const val MIXIN = "Lorg/spongepowered/asm/mixin/Mixin;"
     private const val SHADOW = "Lorg/spongepowered/asm/mixin/Shadow;"
     private const val OVERWRITE = "Lorg/spongepowered/asm/mixin/Overwrite;"
+    private val PLAIN_MIXIN_VALUES = setOf("id", "slice", "stringValue")
     private const val OVERWRITE_MIXINS = "net/ccbluex/liquidbounce/injection/forge/mixins/"
 
     // Fabric mods can't inject into an overwritten method, so these are stripped and redone as injectors in mixin.overwrite
@@ -935,7 +936,7 @@ object ForgeCompat : PreLaunchEntrypoint {
     private fun forgeTargets(next: AnnotationVisitor?, mixin: String): AnnotationVisitor? = if (next == null) null else ForgeTargets(next, mixin)
 
     private class ForgeTargets(next: AnnotationVisitor, private val mixin: String) : AnnotationVisitor(Opcodes.ASM9, next) {
-        override fun visit(name: String?, value: Any) = super.visit(name, if (value is String && name != "stringValue" && name != "id") MixinTargets.map(value, mixin, mappings()) else value)
+        override fun visit(name: String?, value: Any) = super.visit(name, if (value is String && name !in PLAIN_MIXIN_VALUES) MixinTargets.map(value, mixin, mappings()) else value)
 
         override fun visitAnnotation(name: String?, desc: String): AnnotationVisitor? = forgeTargets(super.visitAnnotation(name, desc), mixin)
 
