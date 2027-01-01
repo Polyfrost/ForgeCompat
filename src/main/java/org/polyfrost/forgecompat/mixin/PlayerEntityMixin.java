@@ -57,10 +57,10 @@ public class PlayerEntityMixin {
     private final Collection<Component> forgecompat$suffixes = new ArrayList<>();
 
     @Unique
-    private @Nullable String forgecompat$username;
+    private String forgecompat$username = "";
 
     @Unique
-    private @Nullable String forgecompat$displayName;
+    private String forgecompat$displayName = "";
 
     @AllowInjector.MixinMemberPrefix(reason = "Forge API member: Forge mods call it by this name")
     @SuppressWarnings("this-escape") // Forge initializes it this way so subclasses can override the default
