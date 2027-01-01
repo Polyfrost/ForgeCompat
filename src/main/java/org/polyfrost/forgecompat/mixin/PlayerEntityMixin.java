@@ -8,6 +8,8 @@ import com.llamalad7.mixinextras.sugar.Local;
 import com.llamalad7.mixinextras.sugar.ref.LocalFloatRef;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.Component;
+import net.minecraft.text.LiteralText;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.damagesource.DamageSource;
@@ -17,6 +19,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
 import net.minecraftforge.common.ForgeHooks;
 import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.ForgeEventFactory;
 import net.minecraftforge.event.entity.item.ItemTossEvent;
 import net.minecraftforge.event.entity.living.LivingAttackEvent;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
@@ -38,6 +41,10 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Objects;
+
 @Mixin(Player.class)
 public class PlayerEntityMixin {
     @Unique
@@ -47,9 +54,69 @@ public class PlayerEntityMixin {
     @SuppressWarnings("this-escape") // Forge initializes it this way so subclasses can override the default
     public float eyeHeight = getDefaultEyeHeight();
 
+    @Unique
+    private final Collection<Component> forgecompat$prefixes = new ArrayList<>();
+
+    @Unique
+    private final Collection<Component> forgecompat$suffixes = new ArrayList<>();
+
+    @Unique
+    private String forgecompat$username = "";
+
+    @Unique
+    private String forgecompat$displayName = "";
+
     @AllowInjector.MixinMemberPrefix(reason = "Forge API member: Forge mods call it by this name")
     public String getDisplayNameString() {
-        return ((Player) (Object) this).getName();
+        Player player = (Player) (Object) this;
+        String name = player.getName();
+        if (Hooks.isSceneWorld(player.world)) return name;
+        if (!Objects.equals(name, forgecompat$username)) refreshDisplayName();
+        return forgecompat$displayName;
+    }
+
+    @AllowInjector.MixinMemberPrefix(reason = "Forge API member: Forge mods call it by this name")
+    public void refreshDisplayName() {
+        Player player = (Player) (Object) this;
+        if (Hooks.isSceneWorld(player.world)) return;
+        String name = player.getName();
+        forgecompat$displayName = ForgeEventFactory.getPlayerDisplayName(player, name);
+        forgecompat$username = name;
+    }
+
+    @AllowInjector.MixinMemberPrefix(reason = "Forge API member: Forge mods call it by this name")
+    public void addPrefix(Component prefix) {
+        forgecompat$prefixes.add(prefix);
+    }
+
+    @AllowInjector.MixinMemberPrefix(reason = "Forge API member: Forge mods call it by this name")
+    public void addSuffix(Component suffix) {
+        forgecompat$suffixes.add(suffix);
+    }
+
+    @AllowInjector.MixinMemberPrefix(reason = "Forge API member: Forge mods call it by this name")
+    public Collection<Component> getPrefixes() {
+        return forgecompat$prefixes;
+    }
+
+    @AllowInjector.MixinMemberPrefix(reason = "Forge API member: Forge mods call it by this name")
+    public Collection<Component> getSuffixes() {
+        return forgecompat$suffixes;
+    }
+
+    @ModifyExpressionValue(method = "getDisplayName", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/player/Player;getName()Ljava/lang/String;", ordinal = 0))
+    private String forgecompat$formatName(String name) {
+        return getDisplayNameString();
+    }
+
+    @ModifyExpressionValue(method = "getDisplayName", at = @At(value = "NEW", target = "(Ljava/lang/String;)Lnet/minecraft/text/LiteralText;"))
+    private LiteralText forgecompat$addPrefixesAndSuffixes(LiteralText name) {
+        if (forgecompat$prefixes.isEmpty() && forgecompat$suffixes.isEmpty()) return name;
+        LiteralText text = new LiteralText("");
+        for (Component prefix : forgecompat$prefixes) text.append(prefix);
+        text.append(name);
+        for (Component suffix : forgecompat$suffixes) text.append(suffix);
+        return text;
     }
 
     @AllowInjector.MixinMemberPrefix(reason = "Forge API member: Forge mods call it by this name")
