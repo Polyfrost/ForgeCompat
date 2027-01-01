@@ -29,7 +29,7 @@ internal object Essential {
             update(jars, dir)
         } catch (e: Exception) {
             ForgeCompat.LOGGER.error("Failed to get Essential from its loader", e)
-            jars.find { jar -> ZipFile(jar.toFile()).use { it.getEntry(MOD_JSON) != null } } ?: return false
+            jars.find(::isEssential) ?: return false
         }
         val mtime = Files.getLastModifiedTime(modJar)
         ZipFile(modJar.toFile()).use { mod ->
@@ -71,6 +71,12 @@ internal object Essential {
             }
             FabricLauncherBase.getLauncher().addToClassPath(out)
         }
+    }
+
+    // other mods that use Essential's loader have their own essential.mod.json
+    private fun isEssential(jar: Path): Boolean = ZipFile(jar.toFile()).use { zip ->
+        val entry = zip.getEntry(MOD_JSON) ?: return false
+        zip.getInputStream(entry).use(::parseObject).get("id")?.asString == "essential"
     }
 
     private fun isCached(out: Path, mtime: FileTime): Boolean = Files.exists(out) && Files.getLastModifiedTime(out).toMillis() == mtime.toMillis()
