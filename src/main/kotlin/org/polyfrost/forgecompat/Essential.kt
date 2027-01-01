@@ -80,23 +80,10 @@ internal object Essential {
 
     private fun update(jars: List<Path>, dir: Path): Path {
         val stage2 = dir.resolve("stage2.jar")
-        var embedded = false
-        for (jar in jars) {
-            ZipFile(jar.toFile()).use { zip ->
-                if (!embedded) {
-                    val stage1 = zip.getInputStream(zip.getEntry("gg/essential/loader/stage0/stage1.jar")).use { it.readAllBytes() }
-                    val bytes = ForgeCompat.readJar(stage1)["gg/essential/loader/stage1/stage2.jar"]
-                    if (bytes != null) {
-                        Files.write(stage2, bytes)
-                        embedded = true
-                    }
-                }
-            }
-        }
-        if (!embedded) downloadStage2(stage2)
+        val embedded = jars.firstNotNullOfOrNull(::embeddedStage2)
+        if (embedded != null) Files.write(stage2, embedded) else downloadStage2(stage2)
         try {
-            val urls = (listOf(stage2) + jars).map { it.toUri().toURL() }
-            URLClassLoader(urls.toTypedArray(), Essential::class.java.classLoader).use { loader ->
+            URLClassLoader(arrayOf(stage2.toUri().toURL()), Essential::class.java.classLoader).use { loader ->
                 val updater = loader.loadClass("gg.essential.loader.stage2.EssentialModUpdater").getConstructor().newInstance() as Supplier<*>
 
                 @Suppress("DEPRECATION") // the game may run Gson 2.2.4, which lacks the static JsonParser methods
@@ -112,25 +99,36 @@ internal object Essential {
         throw IOException("Essential loader did not provide Essential")
     }
 
+    private fun embeddedStage2(jar: Path): ByteArray? = ZipFile(jar.toFile()).use { zip ->
+        val stage1 = zip.getInputStream(zip.getEntry("gg/essential/loader/stage0/stage1.jar")).use { it.readAllBytes() }
+        ForgeCompat.readJar(stage1)["gg/essential/loader/stage1/stage2.jar"]
+    }
+
     private fun downloadStage2(stage2: Path) {
         val download = stage2.resolveSibling("stage2-download.jar")
         val cached = if (Files.exists(download)) Files.readAllBytes(download) else null
-        val meta = try {
-            URI.create(STAGE2_UPDATES).toURL().openStream().use(::parseObject)
+        val bytes = try {
+            val meta = open(STAGE2_UPDATES).use(::parseObject)
+            val checksum = meta.get("checksum").asString
+            if (cached != null && md5(cached) == checksum) {
+                cached
+            } else {
+                val fresh = open(meta.get("url").asString).use { it.readAllBytes() }
+                if (md5(fresh) != checksum) throw IOException("Essential loader checksum mismatch")
+                Files.write(download, fresh)
+                fresh
+            }
         } catch (e: Exception) {
-            if (cached == null) throw e
-            null
-        }
-        val checksum = meta?.get("checksum")?.asString
-        val bytes = if (cached != null && (checksum == null || md5(cached) == checksum)) {
-            cached
-        } else {
-            val fresh = URI.create(meta?.get("url")?.asString).toURL().openStream().use { it.readAllBytes() }
-            if (md5(fresh) != checksum) throw IOException("Essential loader checksum mismatch")
-            Files.write(download, fresh)
-            fresh
+            cached ?: throw e
         }
         Files.write(stage2, ForgeCompat.readJar(bytes)["gg/essential/loader/stage2/real-stage2.jar"] ?: bytes)
+    }
+
+    private fun open(url: String): InputStream {
+        val connection = URI.create(url).toURL().openConnection()
+        connection.connectTimeout = 30_000
+        connection.readTimeout = 30_000
+        return connection.getInputStream()
     }
 
     private fun md5(bytes: ByteArray): String = String.format("%032x", BigInteger(1, MessageDigest.getInstance("MD5").digest(bytes)))
