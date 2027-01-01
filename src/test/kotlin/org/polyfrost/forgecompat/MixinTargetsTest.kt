@@ -21,6 +21,12 @@ class MixinTargetsTest {
             "L$LIVING_RENDERER;m_91367739(L$LIVING_ENTITY;DDDFF)V",
             map("Lnet/minecraft/client/renderer/entity/RendererLivingEntity;func_76986_a(Lnet/minecraft/entity/EntityLivingBase;DDDFF)V"),
         )
+        assertEquals("m_64176336*(L$PACKET_LISTENER;)V", map("func_148833_a*(Lnet/minecraft/network/play/INetHandlerPlayClient;)V"))
+    }
+
+    @Test
+    fun `a MixinExtras expression is not read as a target`() {
+        assertEquals("func_999999999_example(1)", map("func_999999999_example(1)"))
     }
 
     @Test

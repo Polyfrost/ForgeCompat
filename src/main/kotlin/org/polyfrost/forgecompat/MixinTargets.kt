@@ -6,7 +6,8 @@ import java.util.regex.Pattern
 internal object MixinTargets {
     private val DESC_CLASS = Pattern.compile("L([\\w/$]+);")
     private val SRG_NAME = Pattern.compile("\\b(?:func|field)_\\d+_[a-zA-Z]+_?\\b")
-    private val SRG_REFERENCE = Pattern.compile("(?:L[\\w/$]+;)?(?:func|field)_\\d+_[^(:]*(?:[(:][\\w/$;\\[)]+)?")
+    private const val TYPE = "\\[*(?:[BCDFIJSZ]|L[\\w/$]+;)"
+    private val SRG_REFERENCE = Pattern.compile("((?:L[\\w/$]+;)?(?:func|field)_\\d+_\\w+)([*+]|\\{[\\d,]*})?(\\((?:$TYPE)*\\)(?:V|$TYPE)|:$TYPE)?")
     private const val FORGE_DRAW_SCREEN = "Lnet/minecraftforge/client/ForgeHooksClient;drawScreen(Lnet/minecraft/client/gui/GuiScreen;IIF)V"
     private const val FORGE_FONT_COLOR = "Lnet/minecraft/client/gui/FontRenderer;setColor(FFFF)V"
     private const val FORGE_ITEM_STACK = "<init>(Lnet/minecraft/item/Item;IILnet/minecraft/nbt/NBTTagCompound;)V"
@@ -19,12 +20,20 @@ internal object MixinTargets {
 
         target == FORGE_ITEM_STACK -> "<init>(L${mappings.mcpToRuntime("net/minecraft/item/Item")};II)V"
 
-        // mapMcpNames covers names with a quantifier, e.g. func_175068_a*
-        target !in mappings.refmapKeys && SRG_REFERENCE.matcher(target).matches() -> mapMcpNames(mappings.mapReference(target, mixin), mappings)
+        target !in mappings.refmapKeys && SRG_REFERENCE.matcher(target).matches() -> mapSrgReference(target, mixin, mappings)
 
         target.contains("net/minecraftforge/") || (target.contains("net/minecraft/") && target !in mappings.refmapKeys) -> mapMcpNames(target, mappings)
 
         else -> target
+    }
+
+    private fun mapSrgReference(target: String, mixin: String, mappings: Mappings): String {
+        val reference = SRG_REFERENCE.matcher(target).apply { matches() }
+        val quantifier = reference.group(2).orEmpty()
+        val desc = reference.group(3).orEmpty()
+        val mapped = mapMcpNames(mappings.mapReference(reference.group(1) + desc, mixin), mappings)
+        val nameEnd = mapped.indexOfAny(charArrayOf('(', ':')).takeIf { it >= 0 } ?: mapped.length
+        return mapped.substring(0, nameEnd) + quantifier + mapped.substring(nameEnd)
     }
 
     // targets on Forge-added members are left out of refmaps, so their MCP class names are mapped here
