@@ -956,6 +956,8 @@ object ForgeCompat : PreLaunchEntrypoint {
 
                 target == FORGE_ITEM_STACK -> "<init>(L${mappings.mcpToRuntime("net/minecraft/item/Item")};II)V"
 
+                target !in mappings.refmapKeys && SRG_NAME.matcher(target).lookingAt() -> mappings.mapReference(target)
+
                 target.contains("net/minecraftforge/") || (target.contains("net/minecraft/") && target !in mappings.refmapKeys) -> mapMcpNames(target, mappings)
 
                 else -> target
