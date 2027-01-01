@@ -10,6 +10,7 @@ import net.minecraft.text.LiteralText;
 import net.minecraft.network.chat.Component;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import net.minecraftforge.event.entity.player.AttackEntityEvent;
+import net.minecraftforge.event.entity.player.PlayerEvent;
 
 import java.net.URI;
 import java.util.regex.Matcher;
@@ -55,6 +56,12 @@ public class ForgeHooks {
         if (ichat == null) ichat = new LiteralText(end);
         else if (!end.isEmpty()) ichat.append(new LiteralText(end));
         return ichat;
+    }
+
+    public static String getPlayerDisplayName(Player player, String username) {
+        PlayerEvent.NameFormat event = new PlayerEvent.NameFormat(player, username);
+        MinecraftForge.EVENT_BUS.post(event);
+        return event.displayname;
     }
 
     private static Component append(Component chat, Component part) {

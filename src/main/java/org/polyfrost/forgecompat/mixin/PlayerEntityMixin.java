@@ -8,6 +8,7 @@ import com.llamalad7.mixinextras.sugar.Local;
 import com.llamalad7.mixinextras.sugar.ref.LocalFloatRef;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.damagesource.DamageSource;
@@ -38,10 +39,53 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Objects;
+
 @Mixin(Player.class)
 public class PlayerEntityMixin {
+
+    @Unique
+    @Nullable
+    private String forgecompat$displayname;
+
+    @Unique
+    @Nullable
+    private Collection<Component> forgecompat$prefixes;
+
+    @Unique
+    @Nullable
+    private Collection<Component> forgecompat$suffixes;
+
     @Unique
     private static final float DEFAULT_EYE_HEIGHT = 1.62F;
+
+    @Inject(method = "<init>", at = @At("TAIL"))
+    private void forgecompat$init(CallbackInfo ci) {
+        forgecompat$prefixes = new ArrayList<>();
+        forgecompat$suffixes = new ArrayList<>();
+    }
+
+    @AllowInjector.MixinMemberPrefix(reason = "Forge API member: Forge mods call it by this name")
+    public void addPrefix(Component prefix) {
+        Objects.requireNonNull(forgecompat$prefixes).add(prefix);
+    }
+
+    @AllowInjector.MixinMemberPrefix(reason = "Forge API member: Forge mods call it by this name")
+    public Collection<Component> getPrefixes() {
+        return Objects.requireNonNull(forgecompat$prefixes);
+    }
+
+    @AllowInjector.MixinMemberPrefix(reason = "Forge API member: Forge mods call it by this name")
+    public void addSuffix(Component suffix) {
+        Objects.requireNonNull(forgecompat$suffixes).add(suffix);
+    }
+
+    @AllowInjector.MixinMemberPrefix(reason = "Forge API member: Forge mods call it by this name")
+    public Collection<Component> getSuffixes() {
+        return Objects.requireNonNull(forgecompat$suffixes);
+    }
 
     @AllowInjector.MixinMemberPrefix(reason = "Forge API member: Forge mods call it by this name")
     @SuppressWarnings("this-escape") // Forge initializes it this way so subclasses can override the default
@@ -49,7 +93,24 @@ public class PlayerEntityMixin {
 
     @AllowInjector.MixinMemberPrefix(reason = "Forge API member: Forge mods call it by this name")
     public String getDisplayNameString() {
-        return ((Player) (Object) this).getName();
+        if (forgecompat$displayname == null) {
+            Player player = (Player) (Object) this;
+            forgecompat$displayname = ForgeHooks.getPlayerDisplayName(
+                player,
+                player.getName()
+            );
+        }
+
+        return forgecompat$displayname;
+    }
+
+    @AllowInjector.MixinMemberPrefix(reason = "Forge API member: Forge mods call it by this name")
+    public void refreshDisplayName() {
+        Player player = (Player) (Object) this;
+        forgecompat$displayname = ForgeHooks.getPlayerDisplayName(
+            player,
+            player.getName()
+        );
     }
 
     @AllowInjector.MixinMemberPrefix(reason = "Forge API member: Forge mods call it by this name")
