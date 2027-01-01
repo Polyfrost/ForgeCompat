@@ -19,7 +19,6 @@ import net.minecraft.item.PickaxeItem
 import net.minecraft.item.ShovelItem
 import net.minecraft.resources.ResourceLocation
 import net.minecraft.world.entity.Entity
-import net.minecraft.world.entity.player.Player
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.level.BlockGetter
@@ -46,7 +45,7 @@ import java.lang.reflect.Array as ReflectArray
 
 object Hooks {
     val FORGE_METHODS: Set<String> = setOf(
-        "canRiderInteract/0", "getDisplayNameString/0", "shouldSpreadItems/0", "getRegistryName/0",
+        "canRiderInteract/0", "shouldSpreadItems/0", "getRegistryName/0",
         "getDigSpeed/2", "getMetadata/1", "getToolClasses/1", "isSideSolid/3",
     )
 
@@ -223,9 +222,6 @@ object Hooks {
     @Suppress("UNUSED_PARAMETER", "FunctionOnlyReturningConstant")
     @JvmStatic
     fun canRiderInteract(entity: Any?): Boolean = false
-
-    @JvmStatic
-    fun getDisplayNameString(player: Any): String = (player as Player).name
 
     // stands in for a Forge method, so the signature is fixed
     @Suppress("UNUSED_PARAMETER", "FunctionOnlyReturningConstant")
