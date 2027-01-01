@@ -21,10 +21,16 @@ internal object Essential {
     private const val MOD_JSON = "essential.mod.json"
     private const val STAGE2_UPDATES = "https://downloads.essential.gg/v1/mods/essential/loader-stage2/updates/stable/forge_1-8-9/"
 
-    fun load(jars: List<Path>, outDir: Path) {
+    /** Returns whether Essential could be loaded. It can't when it was never downloaded and its servers are unreachable. */
+    fun load(jars: List<Path>, outDir: Path): Boolean {
         val dir = outDir.resolve("essential")
         Files.createDirectories(dir)
-        val modJar = update(jars, dir)
+        val modJar = try {
+            update(jars, dir)
+        } catch (e: IOException) {
+            ForgeCompat.LOGGER.error("Failed to download Essential", e)
+            return false
+        }
         val mtime = Files.getLastModifiedTime(modJar)
         ZipFile(modJar.toFile()).use { mod ->
             val desc = mod.getInputStream(mod.getEntry(MOD_JSON)).use(::parseObject)
@@ -51,6 +57,7 @@ internal object Essential {
         } catch (e: ReflectiveOperationException) {
             throw IllegalStateException("Failed to initialize Essential", e)
         }
+        return true
     }
 
     fun loadApi(outDir: Path) {
@@ -73,11 +80,11 @@ internal object Essential {
 
     private fun update(jars: List<Path>, dir: Path): Path {
         val stage2 = dir.resolve("stage2.jar")
-        var container = jars[0]
+        var essentialJar: Path? = null
         var embedded = false
         for (jar in jars) {
             ZipFile(jar.toFile()).use { zip ->
-                if (zip.getEntry(MOD_JSON) != null) container = jar
+                if (zip.getEntry(MOD_JSON) != null) essentialJar = jar
                 if (!embedded) {
                     val stage1 = zip.getInputStream(zip.getEntry("gg/essential/loader/stage0/stage1.jar")).use { it.readAllBytes() }
                     val bytes = ForgeCompat.readJar(stage1)["gg/essential/loader/stage1/stage2.jar"]
@@ -90,7 +97,7 @@ internal object Essential {
         }
         if (!embedded) downloadStage2(stage2)
         try {
-            URLClassLoader(arrayOf(stage2.toUri().toURL(), container.toUri().toURL()), Essential::class.java.classLoader).use { loader ->
+            URLClassLoader(arrayOf(stage2.toUri().toURL(), (essentialJar ?: jars[0]).toUri().toURL()), Essential::class.java.classLoader).use { loader ->
                 val updater = loader.loadClass("gg.essential.loader.stage2.EssentialModUpdater").getConstructor().newInstance() as Supplier<*>
 
                 @Suppress("DEPRECATION") // the game may run Gson 2.2.4, which lacks the static JsonParser methods
@@ -103,7 +110,7 @@ internal object Essential {
         } catch (e: ReflectiveOperationException) {
             throw IOException("Failed to run Essential loader", e)
         }
-        throw IOException("Essential loader did not provide Essential")
+        return essentialJar ?: throw IOException("Essential loader did not provide Essential")
     }
 
     private fun downloadStage2(stage2: Path) {

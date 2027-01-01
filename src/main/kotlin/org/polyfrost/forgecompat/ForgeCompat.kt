@@ -235,10 +235,9 @@ object ForgeCompat : PreLaunchEntrypoint {
             }
         }
         val start = System.nanoTime()
-        if (!essentialJars.isEmpty()) {
-            Essential.load(essentialJars, outDir)
+        if (essentialJars.isNotEmpty() && Essential.load(essentialJars, outDir)) {
             LOGGER.info("Loaded Essential in {} ms", millisSince(start))
-        } else if (essentialApi) {
+        } else if (essentialApi || essentialJars.isNotEmpty()) {
             Essential.loadApi(outDir)
             LOGGER.info("Loaded Essential API shim in {} ms", millisSince(start))
         }
