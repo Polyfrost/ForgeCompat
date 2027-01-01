@@ -25,6 +25,13 @@ class MixinTargetsTest {
     }
 
     @Test
+    fun `a shared srg name without a descriptor is mapped for the class it belongs to`() {
+        assertEquals("m_64176336*", map("func_148833_a*"))
+        assertEquals("L$VELOCITY_PACKET;m_64176336", map("Lnet/minecraft/network/play/server/S12PacketEntityVelocity;func_148833_a"))
+        assertEquals("m_64176336", map(MAPPINGS.toInt.mapValue("func_148833_a") as String))
+    }
+
+    @Test
     fun `a MixinExtras expression is not read as a target`() {
         assertEquals("func_999999999_example(1)", map("func_999999999_example(1)"))
     }
@@ -43,6 +50,7 @@ class MixinTargetsTest {
         const val PLAYER = "net/minecraft/unmapped/C_57778754"
         const val BLOCK_POS = "net/minecraft/unmapped/C_32594356"
         const val PACKET_LISTENER = "net/minecraft/unmapped/C_23730550"
+        val VELOCITY_PACKET get() = MAPPINGS.mcpToRuntime("net/minecraft/network/play/server/S12PacketEntityVelocity")
         const val LIVING_RENDERER = "net/minecraft/unmapped/C_71252617"
         const val LIVING_ENTITY = "net/minecraft/unmapped/C_74425583"
 

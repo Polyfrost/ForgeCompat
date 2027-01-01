@@ -186,6 +186,15 @@ final class Mappings {
     }
 
     @Nullable
+    String srgMethodIn(String owner, String srg) {
+        String prefix = toInt.mapType(mixinTargets.getOrDefault(owner, owner)) + "/" + srg + "(";
+        for (Map.Entry<String, String> method : srgMethods.entrySet()) {
+            if (method.getKey().startsWith(prefix)) return method.getValue();
+        }
+        return null;
+    }
+
+    @Nullable
     String srgMethod(String owner, String name, String desc) {
         HierarchyRemapper srg = (HierarchyRemapper) toSrg();
         return srg.find(srg.methods, owner, "/" + name + desc);

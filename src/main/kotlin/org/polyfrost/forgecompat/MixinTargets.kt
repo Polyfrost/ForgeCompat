@@ -7,7 +7,7 @@ internal object MixinTargets {
     private val DESC_CLASS = Pattern.compile("L([\\w/$]+);")
     private val SRG_NAME = Pattern.compile("\\b(?:func|field)_\\d+_[a-zA-Z]+_?\\b")
     private const val TYPE = "\\[*(?:[BCDFIJSZ]|L[\\w/$]+;)"
-    private val SRG_REFERENCE = Pattern.compile("((?:L[\\w/$]+;)?(?:func|field)_\\d+_\\w+)([*+]|\\{[\\d,]*})?(\\((?:$TYPE)*\\)(?:V|$TYPE)|:$TYPE)?")
+    private val SRG_REFERENCE = Pattern.compile("(?:L([\\w/$]+);)?((?:func|field)_\\d+_\\w+)([*+]|\\{[\\d,]*})?(\\((?:$TYPE)*\\)(?:V|$TYPE)|:$TYPE)?")
     private const val FORGE_DRAW_SCREEN = "Lnet/minecraftforge/client/ForgeHooksClient;drawScreen(Lnet/minecraft/client/gui/GuiScreen;IIF)V"
     private const val FORGE_FONT_COLOR = "Lnet/minecraft/client/gui/FontRenderer;setColor(FFFF)V"
     private const val FORGE_ITEM_STACK = "<init>(Lnet/minecraft/item/Item;IILnet/minecraft/nbt/NBTTagCompound;)V"
@@ -24,14 +24,24 @@ internal object MixinTargets {
 
         target.contains("net/minecraftforge/") || (target.contains("net/minecraft/") && target !in mappings.refmapKeys) -> mapMcpNames(target, mappings)
 
-        else -> target
+        else -> mapGloballyMappedName(target, mixin, mappings)
+    }
+
+    private fun mapGloballyMappedName(name: String, mixin: String, mappings: Mappings): String {
+        if (name in mappings.refmapKeys) return name
+        val srg = mappings.srgMethodName(name) ?: return name
+        return mappings.srgMethodIn(mixin, srg) ?: name
     }
 
     private fun mapSrgReference(target: String, mixin: String, mappings: Mappings): String {
         val reference = SRG_REFERENCE.matcher(target).apply { matches() }
-        val quantifier = reference.group(2).orEmpty()
-        val desc = reference.group(3).orEmpty()
-        val mapped = mapMcpNames(mappings.mapReference(reference.group(1) + desc, mixin), mappings)
+        val owner: String? = reference.group(1)
+        val ownerPrefix = if (owner == null) "" else "L$owner;"
+        val name = reference.group(2)
+        val quantifier = reference.group(3).orEmpty()
+        val desc = reference.group(4).orEmpty()
+        val method = if (desc.isEmpty()) mappings.srgMethodIn(owner ?: mixin, name) else null
+        val mapped = mapMcpNames(if (method == null) mappings.mapReference(ownerPrefix + name + desc, mixin) else ownerPrefix + method, mappings)
         val nameEnd = mapped.indexOfAny(charArrayOf('(', ':')).takeIf { it >= 0 } ?: mapped.length
         return mapped.substring(0, nameEnd) + quantifier + mapped.substring(nameEnd)
     }
