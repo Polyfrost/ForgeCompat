@@ -42,6 +42,7 @@ class MixinTargetsTest {
         val target = "func_71407_l()V"
         MAPPINGS.refmapKeys.add(target)
         assertEquals(target, map(target))
+        assertEquals(" func_71407_l ()V ", map(" func_71407_l ()V "))
     }
 
     private fun map(target: String) = MixinTargets.map(target, MIXIN, MAPPINGS)

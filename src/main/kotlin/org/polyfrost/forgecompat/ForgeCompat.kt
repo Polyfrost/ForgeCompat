@@ -123,6 +123,7 @@ object ForgeCompat : PreLaunchEntrypoint {
     private const val MIXIN = "Lorg/spongepowered/asm/mixin/Mixin;"
     private const val SHADOW = "Lorg/spongepowered/asm/mixin/Shadow;"
     private const val OVERWRITE = "Lorg/spongepowered/asm/mixin/Overwrite;"
+    private const val EXPRESSION = "Lcom/llamalad7/mixinextras/expression/Expression"
     private val PLAIN_MIXIN_VALUES = setOf("id", "slice", "stringValue")
     private const val OVERWRITE_MIXINS = "net/ccbluex/liquidbounce/injection/forge/mixins/"
 
@@ -1024,7 +1025,8 @@ object ForgeCompat : PreLaunchEntrypoint {
 
         override fun visitAnnotation(desc: String, visible: Boolean): AnnotationVisitor? {
             val next = super.visitAnnotation(desc, visible)
-            return if (desc.startsWith("Lorg/spongepowered/") || desc.startsWith("Lcom/llamalad7/")) forgeTargets(next, hooks.className) else next
+            val hasTargets = desc.startsWith("Lorg/spongepowered/") || (desc.startsWith("Lcom/llamalad7/") && !desc.startsWith(EXPRESSION))
+            return if (hasTargets) forgeTargets(next, hooks.className) else next
         }
 
         override fun visitMaxs(maxStack: Int, maxLocals: Int) = super.visitMaxs(maxStack + extraStack, maxLocals)

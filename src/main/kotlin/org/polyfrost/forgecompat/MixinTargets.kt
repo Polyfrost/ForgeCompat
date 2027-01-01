@@ -20,7 +20,8 @@ internal object MixinTargets {
 
         target == FORGE_ITEM_STACK -> "<init>(L${mappings.mcpToRuntime("net/minecraft/item/Item")};II)V"
 
-        target !in mappings.refmapKeys && SRG_REFERENCE.matcher(withoutSpaces(target)).matches() -> mapSrgReference(withoutSpaces(target), mixin, mappings)
+        target !in mappings.refmapKeys && withoutSpaces(target) !in mappings.refmapKeys && SRG_REFERENCE.matcher(withoutSpaces(target)).matches() ->
+            mapSrgReference(withoutSpaces(target), mixin, mappings)
 
         target.contains("net/minecraftforge/") || (target.contains("net/minecraft/") && target !in mappings.refmapKeys) -> mapMcpNames(target, mappings)
 
