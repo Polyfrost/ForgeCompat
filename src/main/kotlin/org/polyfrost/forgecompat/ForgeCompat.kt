@@ -117,17 +117,14 @@ object ForgeCompat : PreLaunchEntrypoint {
     // class name -> modid
     private val MOD_CLASSES = LinkedHashMap<String, String>()
     private const val HOOKS = "org/polyfrost/forgecompat/Hooks"
-    private val DESC_CLASS = Pattern.compile("L([\\w/$]+);")
-    private val SRG_NAME = Pattern.compile("\\b(?:func|field)_\\d+_[a-zA-Z]+_?\\b")
     private val REFMAP_VALUE = Pattern.compile("(:\\s*\")([^\"]*)\"")
     private val REFMAP_KEY = Pattern.compile("\"([^\"]*)\"\\s*:\\s*\"")
-    private const val FORGE_DRAW_SCREEN = "Lnet/minecraftforge/client/ForgeHooksClient;drawScreen(Lnet/minecraft/client/gui/GuiScreen;IIF)V"
-    private const val FORGE_FONT_COLOR = "Lnet/minecraft/client/gui/FontRenderer;setColor(FFFF)V"
-    private const val FORGE_ITEM_STACK = "<init>(Lnet/minecraft/item/Item;IILnet/minecraft/nbt/NBTTagCompound;)V"
     private val MOD_DESC = Type.getDescriptor(Mod::class.java)
     private const val MIXIN = "Lorg/spongepowered/asm/mixin/Mixin;"
     private const val SHADOW = "Lorg/spongepowered/asm/mixin/Shadow;"
     private const val OVERWRITE = "Lorg/spongepowered/asm/mixin/Overwrite;"
+    private const val EXPRESSION = "Lcom/llamalad7/mixinextras/expression/Expression"
+    private val PLAIN_MIXIN_VALUES = setOf("id", "slice", "stringValue")
     private const val OVERWRITE_MIXINS = "net/ccbluex/liquidbounce/injection/forge/mixins/"
 
     // Fabric mods can't inject into an overwritten method, so these are stripped and redone as injectors in mixin.overwrite
@@ -885,7 +882,7 @@ object ForgeCompat : PreLaunchEntrypoint {
     private fun remapRefmap(bytes: ByteArray, mappings: Mappings): ByteArray {
         val matcher = REFMAP_VALUE.matcher(String(bytes))
         val out = StringBuilder()
-        while (matcher.find()) matcher.appendReplacement(out, Matcher.quoteReplacement(matcher.group(1) + mappings.mapReference(matcher.group(2)) + "\""))
+        while (matcher.find()) matcher.appendReplacement(out, Matcher.quoteReplacement(matcher.group(1) + mappings.mapReference(matcher.group(2), "") + "\""))
         matcher.appendTail(out)
         return out.toString().toByteArray()
     }
@@ -937,36 +934,14 @@ object ForgeCompat : PreLaunchEntrypoint {
         ): AnnotationVisitor? = null
     }
 
-    private fun forgeTargets(next: AnnotationVisitor?): AnnotationVisitor? = if (next == null) null else ForgeTargets(next)
+    private fun forgeTargets(next: AnnotationVisitor?, mixin: String): AnnotationVisitor? = if (next == null) null else ForgeTargets(next, mixin)
 
-    private class ForgeTargets(next: AnnotationVisitor) : AnnotationVisitor(Opcodes.ASM9, next) {
-        override fun visit(name: String?, value: Any) = super.visit(name, if (value is String) mapTarget(value) else value)
+    private class ForgeTargets(next: AnnotationVisitor, private val mixin: String) : AnnotationVisitor(Opcodes.ASM9, next) {
+        override fun visit(name: String?, value: Any) = super.visit(name, if (value is String && name !in PLAIN_MIXIN_VALUES) MixinTargets.map(value, mixin, mappings()) else value)
 
-        override fun visitAnnotation(name: String?, desc: String): AnnotationVisitor? = forgeTargets(super.visitAnnotation(name, desc))
+        override fun visitAnnotation(name: String?, desc: String): AnnotationVisitor? = forgeTargets(super.visitAnnotation(name, desc), mixin)
 
-        override fun visitArray(name: String?): AnnotationVisitor? = forgeTargets(super.visitArray(name))
-
-        private fun mapTarget(target: String): String {
-            val mappings = ForgeCompat.mappings()
-            return when {
-                // the vanilla call stays in place so Fabric mixins can target it, see GameRendererMixin
-                target == FORGE_DRAW_SCREEN -> "L${mappings.mcpToRuntime("net/minecraft/client/gui/GuiScreen")};${mappings.srgToRuntime("func_73863_a")}(IIF)V"
-
-                target == FORGE_FONT_COLOR -> "L${mappings.mcpToRuntime("net/minecraft/client/renderer/GlStateManager")};${mappings.srgToRuntime("func_179131_c")}(FFFF)V"
-
-                target == FORGE_ITEM_STACK -> "<init>(L${mappings.mcpToRuntime("net/minecraft/item/Item")};II)V"
-
-                target.contains("net/minecraftforge/") || (target.contains("net/minecraft/") && target !in mappings.refmapKeys) -> mapMcpNames(target, mappings)
-
-                else -> target
-            }
-        }
-
-        // targets on Forge-added members are left out of refmaps, so their MCP class names are mapped here
-        private fun mapMcpNames(target: String, mappings: Mappings): String {
-            val classes = DESC_CLASS.matcher(target).replaceAll { Matcher.quoteReplacement("L${mappings.mcpToRuntime(it.group(1)) ?: it.group(1)};") }
-            return SRG_NAME.matcher(classes).replaceAll { Matcher.quoteReplacement(mappings.srgToRuntime(it.group()) ?: it.group()) }
-        }
+        override fun visitArray(name: String?): AnnotationVisitor? = forgeTargets(super.visitArray(name), mixin)
     }
 
     private class HookVisitor(next: ClassVisitor) : ClassVisitor(Opcodes.ASM9, next) {
@@ -978,7 +953,8 @@ object ForgeCompat : PreLaunchEntrypoint {
         val spawnEgg = mappings.mcpToRuntime("net/minecraft/item/ItemMonsterPlacer")
         val creativeTab = mappings.mcpToRuntime("net/minecraft/creativetab/CreativeTabs")
 
-        private var className: String? = null
+        var className = ""
+            private set
         var mixinTarget: String? = null
 
         override fun visit(version: Int, access: Int, name: String, signature: String?, superName: String?, interfaces: Array<String>?) {
@@ -1049,7 +1025,8 @@ object ForgeCompat : PreLaunchEntrypoint {
 
         override fun visitAnnotation(desc: String, visible: Boolean): AnnotationVisitor? {
             val next = super.visitAnnotation(desc, visible)
-            return if (desc.startsWith("Lorg/spongepowered/") || desc.startsWith("Lcom/llamalad7/")) forgeTargets(next) else next
+            val hasTargets = desc.startsWith("Lorg/spongepowered/") || (desc.startsWith("Lcom/llamalad7/") && !desc.startsWith(EXPRESSION))
+            return if (hasTargets) forgeTargets(next, hooks.className) else next
         }
 
         override fun visitMaxs(maxStack: Int, maxLocals: Int) = super.visitMaxs(maxStack + extraStack, maxLocals)

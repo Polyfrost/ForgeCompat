@@ -65,7 +65,7 @@ final class Mappings {
         if (instance == null) {
             long start = System.nanoTime();
             try {
-                instance = new Mappings();
+                instance = new Mappings(FabricLoader.getInstance().getMappingResolver());
             } catch (IOException e) {
                 throw new RuntimeException("Failed to load ForgeCompat mappings", e);
             }
@@ -78,8 +78,7 @@ final class Mappings {
         return new BufferedReader(new InputStreamReader(new GZIPInputStream(Mappings.class.getResourceAsStream(resource)), StandardCharsets.UTF_8));
     }
 
-    private Mappings() throws IOException {
-        MappingResolver resolver = FabricLoader.getInstance().getMappingResolver();
+    Mappings(MappingResolver resolver) throws IOException {
         boolean identity = resolver.getCurrentRuntimeNamespace().equals("intermediary");
         Map<String, String> notchToIntermediary = new HashMap<>();
         Map<String, String> notchToMcp = new HashMap<>();
@@ -187,6 +186,15 @@ final class Mappings {
     }
 
     @Nullable
+    String srgMethodIn(String owner, String srg) {
+        String prefix = toInt.mapType(mixinTargets.getOrDefault(owner, owner)) + "/" + srg + "(";
+        for (Map.Entry<String, String> method : srgMethods.entrySet()) {
+            if (method.getKey().startsWith(prefix)) return method.getValue();
+        }
+        return null;
+    }
+
+    @Nullable
     String srgMethod(String owner, String name, String desc) {
         HierarchyRemapper srg = (HierarchyRemapper) toSrg();
         return srg.find(srg.methods, owner, "/" + name + desc);
@@ -236,9 +244,10 @@ final class Mappings {
         return found;
     }
 
-    String mapReference(String ref) {
+    /** @param defaultOwner class to look members up in when the reference doesn't name one */
+    String mapReference(String ref, String defaultOwner) {
         int semi = ref.startsWith("L") ? ref.indexOf(';') : -1;
-        String owner = semi < 0 ? "" : ref.substring(1, semi);
+        String owner = semi < 0 ? defaultOwner : ref.substring(1, semi);
         String member = ref.substring(semi + 1);
         int paren = member.indexOf('(');
         int colon = member.indexOf(':');
