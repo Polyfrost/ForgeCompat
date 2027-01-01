@@ -935,7 +935,7 @@ object ForgeCompat : PreLaunchEntrypoint {
     private fun forgeTargets(next: AnnotationVisitor?, mixin: String): AnnotationVisitor? = if (next == null) null else ForgeTargets(next, mixin)
 
     private class ForgeTargets(next: AnnotationVisitor, private val mixin: String) : AnnotationVisitor(Opcodes.ASM9, next) {
-        override fun visit(name: String?, value: Any) = super.visit(name, if (value is String && name != "stringValue") MixinTargets.map(value, mixin, mappings()) else value)
+        override fun visit(name: String?, value: Any) = super.visit(name, if (value is String && name != "stringValue" && name != "id") MixinTargets.map(value, mixin, mappings()) else value)
 
         override fun visitAnnotation(name: String?, desc: String): AnnotationVisitor? = forgeTargets(super.visitAnnotation(name, desc), mixin)
 
