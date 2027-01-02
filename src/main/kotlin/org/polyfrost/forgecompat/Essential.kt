@@ -13,6 +13,7 @@ import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.attribute.FileTime
 import java.security.MessageDigest
+import java.util.Properties
 import java.util.function.Supplier
 import java.util.zip.ZipFile
 
@@ -29,7 +30,7 @@ internal object Essential {
             update(jars, dir)
         } catch (e: Exception) {
             ForgeCompat.LOGGER.error("Failed to get Essential from its loader", e)
-            jars.find(::isEssential) ?: return false
+            jars.find { tried(it, ::isEssential) == true } ?: return false
         }
         val mtime = Files.getLastModifiedTime(modJar)
         ZipFile(modJar.toFile()).use { mod ->
@@ -79,6 +80,13 @@ internal object Essential {
         zip.getInputStream(entry).use(::parseObject).get("id")?.asString == "essential"
     }
 
+    private fun isContainer(jar: Path): Boolean = ZipFile(jar.toFile()).use { zip ->
+        val entry = zip.getEntry("essential-loader.properties") ?: return false
+        val properties = Properties()
+        zip.getInputStream(entry).use(properties::load)
+        properties.getProperty("modSlug") == "essential" && properties.getProperty("pinnedFile") != null
+    }
+
     private fun isCached(out: Path, mtime: FileTime): Boolean = Files.exists(out) && Files.getLastModifiedTime(out).toMillis() == mtime.toMillis()
 
     @Suppress("DEPRECATION") // the game may run Gson 2.2.4, which lacks the static JsonParser methods
@@ -86,20 +94,45 @@ internal object Essential {
 
     private fun update(jars: List<Path>, dir: Path): Path {
         val stage2 = dir.resolve("stage2.jar")
-        val embedded = jars.firstNotNullOfOrNull(::embeddedStage2)
-        if (embedded != null) Files.write(stage2, embedded) else downloadStage2(stage2)
+        val pinned = jars.find { tried(it, ::isContainer) == true }
+        for (jar in jars) {
+            val essential = tried(jar) {
+                embeddedStage2(it)?.let { bytes ->
+                    Files.write(stage2, bytes)
+                    runUpdater(stage2, pinned)
+                }
+            }
+            if (essential != null) return essential
+        }
+        downloadStage2(stage2)
+        return runUpdater(stage2, pinned)
+    }
+
+    private fun <T> tried(jar: Path, action: (Path) -> T): T? = try {
+        action(jar)
+    } catch (e: Exception) {
+        ForgeCompat.LOGGER.warn("Failed to read Essential from {}", jar.fileName, e)
+        null
+    }
+
+    private fun runUpdater(stage2: Path, pinned: Path?): Path {
         try {
-            URLClassLoader(arrayOf(stage2.toUri().toURL()), Essential::class.java.classLoader).use { loader ->
+            val urls = listOfNotNull(stage2, pinned).map { it.toUri().toURL() }
+            URLClassLoader(urls.toTypedArray(), Essential::class.java.classLoader).use { loader ->
                 val updater = loader.loadClass("gg.essential.loader.stage2.EssentialModUpdater").getConstructor().newInstance() as Supplier<*>
 
                 @Suppress("DEPRECATION") // the game may run Gson 2.2.4, which lacks the static JsonParser methods
                 val mods = JsonParser().parse(updater.get() as String).asJsonArray
                 for (element in mods) {
                     val mod = element.asJsonObject
-                    if (mod.get("id").asString == "essential") return Path.of(mod.get("file").asString)
+                    if (mod.get("id").asString != "essential") continue
+                    val jar = Path.of(mod.get("file").asString)
+                    if (isEssential(jar)) return jar
                 }
             }
         } catch (e: ReflectiveOperationException) {
+            throw IOException("Failed to run Essential loader", e)
+        } catch (e: LinkageError) {
             throw IOException("Failed to run Essential loader", e)
         }
         throw IOException("Essential loader did not provide Essential")
